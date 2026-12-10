@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PUBLIC_MODE = "link"
+PUBLIC_MODE = "form"
 
 TARIFFS = json.loads((ROOT / "server" / "tariffs.json").read_text(encoding="utf-8"))["tariffs"]
 BY_N = {t["n"]: t for t in TARIFFS}

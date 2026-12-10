@@ -177,7 +177,7 @@
     </header>
     <p class="banner banner--err" data-err hidden></p>
 
-    <form class="buy" action="#" data-buy data-mode="link">
+    <form class="buy" method="post" action="/api/pay/init" data-buy data-mode="form">
       <fieldset class="box">
         <legend class="box__t"><span>1</span> Выбери тариф</legend>
         <div class="term">
@@ -240,11 +240,23 @@
         </details>
       </fieldset>
 
+      <fieldset class="box">
+        <legend class="box__t"><span>2</span> Куда прислать доступ</legend>
+        <div class="fields">
+          <label class="field"><span class="field__l">Почта</span>
+            <input type="email" name="email" required maxlength="64" autocomplete="email" inputmode="email" placeholder="you@mail.ru"></label>
+          <label class="field"><span class="field__l">Ник в&nbsp;Telegram</span>
+            <span class="field__at"><input type="text" name="tg" required maxlength="33" pattern="@?[A-Za-z0-9_]{5,32}" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@nickname" title="Ник в Telegram: латиница, цифры и _, от 5 символов"></span></label>
+        </div>
+        <p class="hint">Доступ к&nbsp;приложению и&nbsp;закрытому каналу пришлём на&nbsp;почту и&nbsp;в&nbsp;Telegram в&nbsp;течение 24&nbsp;часов после оплаты. Чек придёт на&nbsp;почту.</p>
+        <label class="agree"><input type="checkbox" name="consent" value="1" required>
+          <span>Принимаю условия <a href="https://telegra.ph/Publichnaya-oferta-na-zaklyuchenie-abonentskogo-dogovora-na-okazanie-uslug-po-dostupu-k-informacionnym-materialam-v-Telegram-kan-08-24-3" target="_blank" rel="noopener">оферты</a> и&nbsp;даю согласие на&nbsp;обработку персональных данных по&nbsp;<a href="https://telegra.ph/Politika-obrabotki-personalnyh-dannyh-politika-konfidencialnosti-10-29" target="_blank" rel="noopener">политике</a></span></label>
+      </fieldset>
       <div class="checkout">
         <p class="sum" aria-live="polite"><span class="sum__pick" data-pick>3&nbsp;месяца · без&nbsp;чата</span><span class="sum__total">к&nbsp;оплате <b data-total>990&nbsp;₽</b> <s data-total-old hidden></s></span></p>
-        <a class="pay" href="https://t.me/VasKristiSub_Bot?start=sp_xORmHB0ps6tOCYzK" data-pay><span>оплатить</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <button class="pay" type="submit"><span>оплатить</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
-      <p class="note">Вопросы по&nbsp;оплате и&nbsp;доступу&nbsp;— <a href="/support">в&nbsp;поддержку</a>.</p>
+      <p class="note">Оплата картой на&nbsp;защищённой странице Т-Банка. Вопросы по&nbsp;оплате и&nbsp;доступу&nbsp;— <a href="/support">в&nbsp;поддержку</a>.</p>
     </form>
   </main>
 

@@ -182,9 +182,10 @@ def handle_notify(data: dict) -> bool:
             log.error("notify: сумма %s не совпадает с заказом %s", data.get("Amount"), order_id)
             return True
         # CONFIRMED — финальный статус оплаты, его не перетираем промежуточными
-        if row["status"] != "CONFIRMED" or status in ("REFUNDED", "PARTIAL_REFUNDED"):
+        keep = row["status"] == "CONFIRMED" and status not in ("REFUNDED", "PARTIAL_REFUNDED")
+        if not keep:
             con.execute("update orders set status=?, updated=? where order_id=?", (status, now(), order_id))
-    log.info("notify %s → %s", order_id, status)
+    log.info("notify %s → %s%s", order_id, status, " (оставлен CONFIRMED)" if keep else "")
     if status == "CONFIRMED":
         threading.Thread(target=send_pending, daemon=True).start()
     return True
