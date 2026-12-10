@@ -237,23 +237,23 @@ main > section { position: relative; }
 .access__ava img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .access__title { font-size: 26px; line-height: 1.05; }
 .access__by { margin-top: 4px; font-size: 12.5px; color: var(--ink-3); }
-.opt {
-  position: relative; display: grid; grid-template-columns: 1fr auto; align-items: end; column-gap: 12px;
-  margin-top: 10px; padding: 16px 16px 14px 18px; border-radius: 20px;
-  background: var(--milk); color: var(--ink); text-decoration: none; border: 1px solid var(--line);
-  transition: transform .4s var(--ease), box-shadow .4s;
-}
-.opt:hover { transform: translateY(-2px); box-shadow: 0 16px 30px -18px rgba(29, 27, 20, .4); }
-.opt--best { background: var(--olive-deep); color: var(--milk); border-color: transparent; }
-.opt__top { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; }
-.opt__name { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; opacity: .85; }
-.opt__tag { padding: 4px 10px; border-radius: 99px; background: var(--lime); color: var(--olive-deep); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
-.opt__price { grid-column: 1; margin-top: 6px; font-family: var(--display); font-size: 40px; line-height: 1.05; }
-.opt__note { grid-column: 1; margin-top: 4px; font-size: 13px; line-height: 1.4; opacity: .8; }
-.opt__go { grid-column: 2; grid-row: 2 / 4; align-self: center; width: 44px; height: 44px; padding: 11px; border-radius: 50%; background: var(--lime); color: var(--olive-deep); transition: transform .5s var(--ease); }
-.opt:not(.opt--best) .opt__go { background: var(--ink); color: var(--milk); }
-.opt:hover .opt__go { transform: rotate(-45deg); }
+/* компактный выбор тарифа в шите доступа (цены и ссылки — из карточек #pricing) */
+.sheet-tariffs { margin-top: 14px; }
+.sheet-tariffs .term-switch { display: flex; width: 100%; margin-bottom: 10px; }
+.sheet-tariffs .term-switch button { flex: 1; justify-content: center; }
+.opts { display: grid; gap: 8px; }
+.opt { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 12px; row-gap: 3px; width: 100%; padding: 14px 16px; border: 0; border-radius: 18px; background: var(--milk); color: var(--ink); text-align: left; font: inherit; cursor: pointer; box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow .3s, background-color .3s; }
+.opt.is-selected { background: var(--paper); box-shadow: inset 0 0 0 2px var(--olive); }
+.opt:focus-visible { outline: 2px solid var(--clay); outline-offset: 2px; }
+.opt__dot { grid-row: 1 / 3; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(29, 27, 20, .35); transition: box-shadow .3s; }
+.opt.is-selected .opt__dot { box-shadow: inset 0 0 0 6px var(--olive); }
+.opt__name { grid-column: 2; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
+.opt__what { grid-column: 2; font-size: 13px; line-height: 1.3; color: var(--ink-3); }
+.opt__price { grid-column: 3; grid-row: 1 / 3; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.opt__price b { font-family: var(--display); font-stretch: 62.5%; font-weight: 400; font-size: 34px; line-height: .9; color: var(--olive-deep); white-space: nowrap; }
+.opt__price s { font-size: 13px; color: var(--ink-3); white-space: nowrap; }
 .access__note { margin-top: 12px; font-size: 12.5px; line-height: 1.45; color: var(--ink-3); text-align: center; }
+.access__note a { color: var(--olive); text-decoration: underline; text-underline-offset: 3px; }
 
 /* кнопка-таблетка (в шите отзывов) */
 .pill-btn { display: inline-flex; align-items: center; gap: 14px; height: 58px; padding: 0 9px 0 26px; border: 0; border-radius: 999px; background: var(--ink); color: var(--milk); cursor: pointer; font-family: var(--display); font-size: 23px; line-height: 1; transition: background-color .35s; }
@@ -557,18 +557,60 @@ main > section { position: relative; }
 .pricing__title { font-size: clamp(44px, min(5.6vw, 9.4vh), 100px); line-height: 1.02; margin-bottom: clamp(10px, 2vh, 18px); }
 .pricing__title em { color: var(--lime); }
 .pricing__sub { max-width: 48ch; margin: 0 auto; font-size: clamp(15px, 1.15vw, 17px); color: rgba(247, 245, 236, .86); }
-.plans-tabs { display: none; }
-.plans { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 380px)); gap: clamp(16px, 2vw, 28px); align-items: center; }
-.plan { position: relative; text-align: center; color: var(--ink); padding: clamp(24px, 4vh, 42px) clamp(22px, 2.4vw, 36px) clamp(20px, 3vh, 30px); background: rgba(247, 245, 236, .95); border-radius: 8px; outline: 1px solid rgba(29, 27, 20, .14); outline-offset: -12px; }
-.plan--best { background: var(--paper); }
-.plan__flag { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); padding: 7px 14px; border-radius: 99px; background: var(--lime); color: var(--olive-deep); font-size: 11.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
-.plan__name { font-family: var(--sans); font-size: 12.5px; font-weight: 600; letter-spacing: .16em; line-height: 1.3; text-transform: uppercase; color: var(--ink-3); }
-.plan__price { margin: clamp(6px, 1.2vh, 12px) 0 6px; font-family: var(--display); font-size: clamp(54px, min(5.4vw, 8.8vh), 92px); line-height: 1.02; white-space: nowrap; color: var(--olive-deep); }
-.plan__price span { font-size: .5em; }
-.plan__per { font-size: 14px; color: var(--ink-2); }
-.plan__list { margin: clamp(12px, 2.2vh, 22px) 0 clamp(14px, 2.6vh, 24px); padding-top: clamp(10px, 2vh, 18px); border-top: 1px solid var(--line); text-align: left; }
-.plan__list li { position: relative; padding: clamp(3px, .5vh, 5px) 0 clamp(3px, .5vh, 5px) 26px; font-size: 15px; color: var(--ink-2); }
-.plan__list li::before { content: ""; position: absolute; left: 2px; top: 11px; width: 12px; height: 6px; border-left: 1.5px solid var(--olive); border-bottom: 1.5px solid var(--olive); transform: rotate(-45deg); }
+/* выбор тарифа: срок (год / 3 месяца) × вариант (без чата / с чатом) */
+.tariffs { position: relative; display: flex; flex-direction: column; align-items: center; width: min(100%, 820px); }
+.term-switch { display: inline-flex; gap: 2px; margin-bottom: clamp(18px, 3vh, 28px); padding: 4px; border-radius: 999px; background: rgba(247, 245, 236, .14); box-shadow: inset 0 0 0 1px rgba(247, 245, 236, .12); }
+.term-switch button { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 20px; border: 0; border-radius: 999px; background: transparent; color: var(--milk); font: 500 15px/1 var(--sans); cursor: pointer; transition: background-color .35s, color .35s, box-shadow .35s; }
+.term-switch button[aria-checked="true"] { background: var(--milk); color: var(--ink); }
+.term-switch button:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+.term-switch__tag { padding: 4px 8px; border-radius: 99px; background: var(--lime); color: var(--olive-deep); font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.term-switch--light { background: var(--cream); box-shadow: none; }
+.term-switch--light button { color: var(--ink-2); }
+.term-switch--light button[aria-checked="true"] { background: var(--paper); color: var(--ink); box-shadow: 0 2px 10px -4px rgba(29, 27, 20, .35); }
+.term-switch--light button:focus-visible { outline-color: var(--clay); }
+
+.tariffs__cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 1.8vw, 24px); width: 100%; align-items: start; }
+.tariff { position: relative; color: var(--ink); background: rgba(247, 245, 236, .9); border-radius: 10px; outline: 1px solid rgba(29, 27, 20, .14); outline-offset: -10px; cursor: pointer; transition: background-color .35s, box-shadow .35s, outline-color .35s; }
+.tariff.is-selected { background: var(--paper); outline: 2px solid var(--olive); box-shadow: 0 30px 70px -34px rgba(0, 0, 0, .8); }
+.tariff__main { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 12px; padding: clamp(22px, 3.4vh, 32px) clamp(22px, 2.4vw, 32px) 0; cursor: pointer; }
+.tariff__radio { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.tariff__dot { width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(29, 27, 20, .35); transition: box-shadow .3s; }
+.tariff.is-selected .tariff__dot { box-shadow: inset 0 0 0 7px var(--olive); }
+.tariff__radio:focus-visible ~ .tariff__dot { outline: 2px solid var(--clay); outline-offset: 3px; }
+.tariff__name { font-size: 13px; font-weight: 600; letter-spacing: .16em; line-height: 1.2; text-transform: uppercase; color: var(--ink-2); }
+.tariff__what { grid-column: 2; margin-top: 3px; font-size: 14px; line-height: 1.35; color: var(--ink-3); }
+.tariff__price { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-top: clamp(12px, 2.2vh, 20px); }
+.tariff__price b { font-family: var(--display); font-stretch: 62.5%; font-weight: 400; font-size: clamp(54px, min(5vw, 8.6vh), 86px); line-height: .9; color: var(--olive-deep); white-space: nowrap; }
+.tariff__price s, .checkout s { font-size: 17px; color: var(--ink-3); text-decoration-thickness: 1.5px; white-space: nowrap; }
+.tariff__per { grid-column: 1 / -1; margin-top: 8px; font-size: 14px; color: var(--ink-2); }
+.tariff__more { display: inline-flex; align-items: center; gap: 6px; margin: 6px clamp(22px, 2.4vw, 32px) 0; padding: 10px 0 clamp(18px, 2.8vh, 26px); border: 0; background: none; color: var(--olive); font: 500 14.5px/1 var(--sans); cursor: pointer; }
+.tariff__more:hover { color: var(--olive-deep); }
+.tariff__more:focus-visible { outline: 2px solid var(--clay); outline-offset: 2px; border-radius: 4px; }
+.tariff__more i { position: relative; width: 16px; height: 16px; }
+.tariff__more i::before { content: ""; position: absolute; left: 4px; top: 2px; width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform .4s var(--ease); }
+.tariff__more[aria-expanded="true"] i::before { transform: translateY(4px) rotate(-135deg); }
+.tariff__incl { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s var(--ease); }
+.tariff__incl.is-open { grid-template-rows: 1fr; }
+.incl { min-height: 0; overflow: hidden; margin: 0 clamp(22px, 2.4vw, 32px); }
+.incl::before { content: ""; display: block; height: 1px; margin-top: -8px; margin-bottom: 10px; background: var(--line); }
+.incl::after { content: ""; display: block; height: clamp(18px, 2.8vh, 26px); }
+.incl li { position: relative; padding: 5px 0 5px 28px; font-size: 15px; line-height: 1.35; color: var(--ink-2); }
+.incl li::before { content: ""; position: absolute; left: 3px; top: 10px; width: 12px; height: 6px; border-left: 1.5px solid var(--olive); border-bottom: 1.5px solid var(--olive); transform: rotate(-45deg); }
+.incl li.incl__no { color: var(--ink-3); }
+.incl li.incl__no::before, .incl li.incl__no::after { content: ""; position: absolute; left: 3px; top: 13px; width: 13px; height: 1.5px; border: 0; background: var(--clay); transform: rotate(45deg); }
+.incl li.incl__no::after { transform: rotate(-45deg); }
+
+.checkout { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; margin-top: clamp(14px, 2.4vh, 22px); padding: 10px 10px 10px 26px; border-radius: 999px; background: var(--paper); color: var(--ink); box-shadow: 0 24px 60px -22px rgba(0, 0, 0, .85); }
+.checkout__sum { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.checkout__pick { font-size: 12.5px; font-weight: 600; letter-spacing: .14em; line-height: 1.2; text-transform: uppercase; color: var(--ink-3); }
+.checkout__total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-size: 14px; color: var(--ink-2); }
+.checkout__total b { font-family: var(--display); font-stretch: 62.5%; font-weight: 400; font-size: 36px; line-height: .95; color: var(--olive-deep); white-space: nowrap; }
+.checkout s { font-size: 15px; }
+.checkout__pay { flex: none; min-width: 210px; }
+.checkout--sheet { position: static; flex-direction: column; align-items: stretch; gap: 12px; margin-top: 14px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.checkout--sheet .checkout__sum { flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding: 0 4px; }
+.checkout--sheet .checkout__pay { min-width: 0; }
+.tariffs__note { margin-top: 14px; font-size: 13px; line-height: 1.45; color: rgba(247, 245, 236, .72); text-align: center; }
 .btn { display: flex; align-items: center; justify-content: space-between; gap: 14px; height: 56px; padding: 0 9px 0 26px; border-radius: 999px; text-decoration: none; font-family: var(--display); font-size: 22px; line-height: 1; transition: background-color .35s, color .35s; }
 .btn span { padding-bottom: 3px; }
 .btn svg { width: 38px; height: 38px; padding: 10px; border-radius: 50%; background: rgba(255, 255, 255, .18); transition: transform .5s var(--ease); }
@@ -783,12 +825,27 @@ main > section { position: relative; }
 
   .pricing__title { font-size: clamp(40px, 11vw, 52px); }
   .pricing__sub { font-size: 15px; }
-  .plans-tabs { position: relative; display: inline-flex; gap: 2px; margin-bottom: 26px; padding: 4px; border-radius: 999px; background: rgba(247, 245, 236, .14); }
-  .plans-tabs button { height: 40px; padding: 0 20px; border: 0; border-radius: 999px; background: transparent; color: var(--milk); font-size: 14px; font-weight: 500; cursor: pointer; transition: background-color .4s, color .4s; }
-  .plans-tabs button.on { background: var(--milk); color: var(--ink); }
-  .plans { grid-template-columns: 1fr; width: 100%; max-width: 400px; }
-  .plan { display: none; }
-  .plan.is-active { display: block; }
+  .tariffs { width: 100%; max-width: 440px; }
+  .term-switch { display: flex; width: 100%; margin-bottom: 16px; }
+  .term-switch button { flex: 1; justify-content: center; padding: 0 12px; }
+  .tariffs__cards { grid-template-columns: 1fr; gap: 12px; }
+  .tariff__main { padding: 20px 20px 0; }
+  .tariff__price { margin-top: 12px; }
+  .tariff__price b { font-size: 50px; }
+  .tariff__more { margin: 2px 20px 0; padding-bottom: 16px; }
+  .incl { margin: 0 20px; }
+  .incl li { font-size: 14.5px; }
+  .checkout { gap: 10px; padding: 8px 8px 8px 18px; }
+  .checkout__pick { font-size: 11px; letter-spacing: .1em; }
+  .checkout__total { font-size: 13px; }
+  .checkout__total b { font-size: 30px; }
+  .checkout:not(.checkout--sheet) .checkout__lbl { display: none; }
+  .checkout:not(.checkout--sheet) .checkout__total { flex-wrap: nowrap; }
+  .checkout s { font-size: 13px; }
+  .checkout__pay { min-width: 0; height: 52px; gap: 8px; padding-left: 18px; font-size: 21px; }
+  .checkout__pay svg { width: 36px; height: 36px; }
+  .checkout--sheet .checkout__pay { height: 56px; }
+  .tariffs__note { font-size: 12.5px; }
 
   /* FAQ на телефоне не закрепляем: открытый ответ не должен обрезаться */
   .faq { height: auto; }
@@ -821,14 +878,13 @@ main > section { position: relative; }
    ШРИФТЫ ПЕРВОЙ ВЕРСИИ: Noto Serif Display (узкий) — заголовки и акценты,
    Lobster — только название «Что поесть» (логотип, прелоадер)
    ========================================================= */
-.menu__links a, .dock__label, .opt__price, .pill-btn, .rsheet__cta-text, .float b, .steps__count,
-.spin__badge b, .about__stats dt, .more-btn__label, .plan__price, .btn, .final__sign { font-stretch: 62.5%; }
-.dock__label, .pill-btn, .more-btn__label, .btn, .rsheet__cta-text, .final__sign, .steps__num, .plan__price span { font-style: italic; }
+.menu__links a, .dock__label, .pill-btn, .rsheet__cta-text, .float b, .steps__count,
+.spin__badge b, .about__stats dt, .more-btn__label, .btn, .final__sign { font-stretch: 62.5%; }
+.dock__label, .pill-btn, .more-btn__label, .btn, .rsheet__cta-text, .final__sign, .steps__num { font-style: italic; }
 .dock__label { font-size: 24px; }
 .menu__links a { font-size: 34px; line-height: 1.06; }
 .menu__links a:hover span { font-style: italic; }
 .access__title { font-size: 28px; line-height: 1; }
-.opt__price { font-size: 44px; line-height: 1; }
 .float b { font-size: clamp(25px, 3.2vh, 31px); line-height: 1; }
 .hero__title { font-size: clamp(52px, min(7.4vw, 13vh), 150px); line-height: .9; max-width: none; }
 .hero__statement { font-size: clamp(46px, min(8vw, 13vh), 148px); line-height: .96; }
@@ -845,7 +901,6 @@ main > section { position: relative; }
 .rsheet__title { font-size: clamp(36px, 4.4vw, 52px); }
 .more-btn__label, .pill-btn { font-size: 24px; }
 .pricing__title { font-size: clamp(46px, min(6vw, 9.6vh), 110px); line-height: .9; }
-.plan__price { font-size: clamp(56px, min(6vw, 9.4vh), 100px); line-height: .9; }
 .btn { font-size: 23px; }
 .faq__title { font-size: clamp(46px, 16cqi, 116px); line-height: .92; }
 .final__title { font-size: clamp(42px, min(6.2vw, 10.4vh), 118px); line-height: .94; }

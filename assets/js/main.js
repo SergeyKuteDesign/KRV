@@ -560,15 +560,92 @@
       upd();
     });
 
-    /* ---------- ТАРИФЫ: вкладки на телефоне ---------- */
-    const tabs = $$('[data-plan-tab]');
-    const plans = $$('[data-plan]');
-    tabs.forEach((b) => b.addEventListener('click', () => {
-      const i = +b.dataset.planTab;
-      tabs.forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', String(x === b)); });
-      plans.forEach((p, k) => p.classList.toggle('is-active', k === i));
-      gsap.fromTo(plans[i], { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.6, ease: 'expo.out' });
-    }));
+    /* ---------- ТАРИФЫ ----------
+       Источник цен и ссылок — data-атрибуты карточек [data-tariff] в #pricing.
+       Выбор общий для блока тарифов и шита доступа: срок (year | q) × вариант (solo | chat).
+       Карточка выбирает тариф, «Что входит» только раскрывает состав (открыта одна карточка). */
+    (() => {
+      const box = $('[data-tariffs]');
+      if (!box) return;
+      const cards = $$('[data-tariff]', box);
+      const scopes = [box, $('[data-sheet-tariffs]')].filter(Boolean);
+      const TERM = { year: { label: 'Год', per: 'за\u00A0год', months: 12 }, q: { label: '3\u00A0месяца', per: 'за\u00A03\u00A0месяца', months: 3 } };
+      const rub = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00A0') + '\u00A0₽';
+      const info = (card, term) => ({
+        price: +card.dataset[term + 'Price'],
+        old: +(card.dataset[term + 'Old'] || 0),
+        href: card.dataset[term + 'Href'],
+        name: card.dataset.name,
+      });
+      const state = { term: 'year', pick: 'solo' };
+      const setPrice = (wrap, t) => {
+        $('[data-price]', wrap).textContent = rub(t.price);
+        const s = $('[data-old]', wrap);
+        s.hidden = !t.old;
+        if (t.old) { s.textContent = rub(t.old); s.setAttribute('aria-label', 'прежняя цена ' + rub(t.old)); }
+      };
+      const render = () => {
+        const { term, pick } = state;
+        box.dataset.term = term;
+        cards.forEach((card) => {
+          const t = info(card, term), on = card.dataset.tariff === pick;
+          setPrice($('.tariff__price', card), t);
+          $('[data-per]', card).textContent = TERM[term].per + ' · ≈\u00A0' + rub(Math.round(t.price / TERM[term].months)) + ' в\u00A0месяц';
+          card.classList.toggle('is-selected', on);
+          $('.tariff__radio', card).checked = on;
+        });
+        const cur = info(cards.find((c) => c.dataset.tariff === pick), term);
+        scopes.forEach((sc) => {
+          $$('[data-term-btn]', sc).forEach((b) => b.setAttribute('aria-checked', String(b.dataset.termBtn === term)));
+          $$('[data-opt]', sc).forEach((o) => {
+            const on = o.dataset.opt === pick;
+            o.classList.toggle('is-selected', on);
+            o.setAttribute('aria-checked', String(on));
+            setPrice(o, info(cards.find((c) => c.dataset.tariff === o.dataset.opt), term));
+          });
+          $$('[data-checkout]', sc).forEach((co) => {
+            $('[data-pick]', co).textContent = TERM[term].label + ' · ' + cur.name.toLowerCase().replace(' ', '\u00A0');
+            $('[data-total]', co).textContent = rub(cur.price);
+            const s = $('[data-total-old]', co);
+            s.hidden = !cur.old;
+            if (cur.old) { s.textContent = rub(cur.old); s.setAttribute('aria-label', 'прежняя цена ' + rub(cur.old)); }
+            const pay = $('[data-pay]', co);
+            pay.href = cur.href;
+            pay.setAttribute('aria-label', 'Оплатить ' + rub(cur.price) + ': ' + TERM[term].label + ', ' + cur.name.toLowerCase());
+          });
+        });
+      };
+      const set = (k, v) => { if (state[k] !== v) { state[k] = v; render(); } };
+
+      scopes.forEach((sc) => {
+        $$('[data-term-btn]', sc).forEach((b) => b.addEventListener('click', () => set('term', b.dataset.termBtn)));
+        // радиогруппа срока: стрелки переключают (как у нативных радио)
+        $$('[role="radiogroup"]', sc).forEach((g) => g.addEventListener('keydown', (e) => {
+          if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+          const items = $$('[role="radio"]', g);
+          if (!items.length) return;
+          e.preventDefault();
+          const i = items.indexOf(document.activeElement), d = (e.key === 'ArrowLeft' || e.key === 'ArrowUp') ? -1 : 1;
+          const n = items[(Math.max(i, 0) + d + items.length) % items.length];
+          n.click(); n.focus();
+        }));
+        $$('[data-opt]', sc).forEach((o) => o.addEventListener('click', () => set('pick', o.dataset.opt)));
+      });
+      cards.forEach((card) => {
+        card.addEventListener('click', (e) => { if (!e.target.closest('[data-incl-toggle]')) set('pick', card.dataset.tariff); });
+        $('.tariff__radio', card).addEventListener('change', () => set('pick', card.dataset.tariff));
+        const btn = $('[data-incl-toggle]', card);
+        btn.addEventListener('click', () => {
+          const open = btn.getAttribute('aria-expanded') !== 'true';
+          cards.forEach((c) => {
+            const b = $('[data-incl-toggle]', c), on = open && c === card;
+            b.setAttribute('aria-expanded', String(on));
+            $('[data-incl]', c).classList.toggle('is-open', on);
+          });
+        });
+      });
+      render();
+    })();
 
     /* ---------- FAQ ---------- */
     $$('[data-faq] details').forEach((d) => {
@@ -729,7 +806,7 @@
       /* PRICING */
       reveal($$('[data-reveal]', $('#pricing')), '#pricing');
       gsap.fromTo('.pricing__bg img', { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: '#pricing', start: 'top bottom', end: 'bottom top', scrub: true } });
-      gsap.fromTo('[data-plan], .plans-tabs', { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 1.1, stagger: 0.12, ease: 'expo.out', scrollTrigger: { trigger: '.plans', start: 'top 90%', ...rev } });
+      gsap.fromTo('#pricing .term-switch, [data-tariff], #pricing .checkout', { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 1.1, stagger: 0.1, ease: 'expo.out', clearProps: 'transform', scrollTrigger: { trigger: '.tariffs', start: 'top 90%', ...rev } });
       // в блоке тарифов кнопка внизу не нужна — там свои
       ScrollTrigger.create({ trigger: '#pricing', start: 'top 70%', end: 'bottom 30%', onToggle: (self) => dock.classList.toggle('is-away', self.isActive) });
 

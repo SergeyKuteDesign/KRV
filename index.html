@@ -50,15 +50,21 @@
       { "@type": "Person", "@id": "https://vaskristi.ru/#kristina", "name": "Кристина Василиу", "alternateName": "vas_kristi", "jobTitle": "Нутрициолог, автор проекта «Что поесть»", "sameAs": ["https://www.instagram.com/vas_kristi"] },
       {
         "@type": "Product",
-        "name": "Что поесть — доступ к рационам с КБЖУ",
-        "description": "Закрытый Telegram-канал: 60+ готовых рационов на 2–3 дня, 220+ рецептов с видео, списки продуктов, КБЖУ и граммовки.",
+        "name": "Что поесть — приложение и закрытый канал с рационами",
+        "description": "Доступ к приложению и закрытому Telegram-каналу на год или 3 месяца: все рационы и рецепты, трекер питания, список покупок, пошаговое приготовление. Новые рационы входят в подписку. В тарифе «С чатом» — закрытый чат с ответами автора.",
         "image": "https://vaskristi.ru/assets/img/og-image.jpg",
         "brand": { "@type": "Brand", "name": "Что поесть" },
         "offers": [
-          { "@type": "Offer", "name": "Доступ навсегда", "price": "1790", "priceCurrency": "RUB", "availability": "https://schema.org/InStock", "url": "https://t.me/VasKristiSub_Bot?start=sp_7bh0Mf1V8AbDvkL4",
+          { "@type": "Offer", "name": "Год, без чата", "price": "1990", "priceCurrency": "RUB", "availability": "https://schema.org/InStock", "url": "https://vaskristi.ru/buy/3tarif",
             "shippingDetails": { "@type": "OfferShippingDetails", "shippingRate": { "@type": "MonetaryAmount", "value": "0", "currency": "RUB" }, "shippingDestination": { "@type": "DefinedRegion", "addressCountry": "RU" }, "deliveryTime": { "@type": "ShippingDeliveryTime", "handlingTime": { "@type": "QuantitativeValue", "minValue": 0, "maxValue": 1, "unitCode": "DAY" }, "transitTime": { "@type": "QuantitativeValue", "minValue": 0, "maxValue": 0, "unitCode": "DAY" } } },
             "hasMerchantReturnPolicy": { "@type": "MerchantReturnPolicy", "applicableCountry": "RU", "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted" } },
-          { "@type": "Offer", "name": "Доступ на 3 месяца", "price": "1190", "priceCurrency": "RUB", "availability": "https://schema.org/InStock", "url": "https://t.me/VasKristiSub_Bot?start=sp_mEO5LJCvZ7n72Svi",
+          { "@type": "Offer", "name": "Год, с чатом", "price": "2490", "priceCurrency": "RUB", "availability": "https://schema.org/InStock", "url": "https://vaskristi.ru/buy/4tarif",
+            "shippingDetails": { "@type": "OfferShippingDetails", "shippingRate": { "@type": "MonetaryAmount", "value": "0", "currency": "RUB" }, "shippingDestination": { "@type": "DefinedRegion", "addressCountry": "RU" }, "deliveryTime": { "@type": "ShippingDeliveryTime", "handlingTime": { "@type": "QuantitativeValue", "minValue": 0, "maxValue": 1, "unitCode": "DAY" }, "transitTime": { "@type": "QuantitativeValue", "minValue": 0, "maxValue": 0, "unitCode": "DAY" } } },
+            "hasMerchantReturnPolicy": { "@type": "MerchantReturnPolicy", "applicableCountry": "RU", "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted" } },
+          { "@type": "Offer", "name": "3 месяца, без чата", "price": "990", "priceCurrency": "RUB", "availability": "https://schema.org/InStock", "url": "https://vaskristi.ru/buy/1tarif",
+            "shippingDetails": { "@type": "OfferShippingDetails", "shippingRate": { "@type": "MonetaryAmount", "value": "0", "currency": "RUB" }, "shippingDestination": { "@type": "DefinedRegion", "addressCountry": "RU" }, "deliveryTime": { "@type": "ShippingDeliveryTime", "handlingTime": { "@type": "QuantitativeValue", "minValue": 0, "maxValue": 1, "unitCode": "DAY" }, "transitTime": { "@type": "QuantitativeValue", "minValue": 0, "maxValue": 0, "unitCode": "DAY" } } },
+            "hasMerchantReturnPolicy": { "@type": "MerchantReturnPolicy", "applicableCountry": "RU", "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted" } },
+          { "@type": "Offer", "name": "3 месяца, с чатом", "price": "1190", "priceCurrency": "RUB", "availability": "https://schema.org/InStock", "url": "https://vaskristi.ru/buy/2tarif",
             "shippingDetails": { "@type": "OfferShippingDetails", "shippingRate": { "@type": "MonetaryAmount", "value": "0", "currency": "RUB" }, "shippingDestination": { "@type": "DefinedRegion", "addressCountry": "RU" }, "deliveryTime": { "@type": "ShippingDeliveryTime", "handlingTime": { "@type": "QuantitativeValue", "minValue": 0, "maxValue": 1, "unitCode": "DAY" }, "transitTime": { "@type": "QuantitativeValue", "minValue": 0, "maxValue": 0, "unitCode": "DAY" } } },
             "hasMerchantReturnPolicy": { "@type": "MerchantReturnPolicy", "applicableCountry": "RU", "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted" } }
         ]
@@ -72,7 +78,8 @@
           { "@type": "Question", "name": "Как подобрать калорийность?", "acceptedAnswer": { "@type": "Answer", "text": "Рационы рассчитаны на 1400–1800 ккал. Выбери ближайший к своей норме или пересчитай порции готовым промптом из канала — под похудение, поддержание или набор." } },
           { "@type": "Question", "name": "Где покупать продукты?", "acceptedAnswer": { "@type": "Answer", "text": "К каждому рациону есть список с граммовками и ссылками на Пятёрочку, Перекрёсток, Ленту, Магнит и другие сети." } },
           { "@type": "Question", "name": "Подойдёт для семьи?", "acceptedAnswer": { "@type": "Answer", "text": "Да. Готовишь одно на всех, порции у каждого свои. Мужья и дети едят с удовольствием." } },
-          { "@type": "Question", "name": "Будут автоматические списания?", "acceptedAnswer": { "@type": "Answer", "text": "На тарифе «навсегда» — нет, это разовый платёж. Тариф «3 месяца» продлевается автоматически, отменить продление можно в боте в любой момент." } }
+          { "@type": "Question", "name": "Чем тарифы отличаются?", "acceptedAnswer": { "@type": "Answer", "text": "Только сроком и чатом. В любом тарифе — приложение и закрытый канал: все рационы и рецепты, трекер питания, список покупок, пошаговое приготовление. В тарифе «С чатом» ещё закрытый чат, где Кристина отвечает на вопросы." } },
+          { "@type": "Question", "name": "Как проходит оплата?", "acceptedAnswer": { "@type": "Answer", "text": "В Telegram-боте: он покажет сумму и условия тарифа до оплаты, а после оплаты откроет доступ к закрытому каналу." } }
         ]
       }
     ]
@@ -124,7 +131,7 @@
   <button class="dock" type="button" data-dock aria-haspopup="dialog" aria-controls="access" aria-expanded="false">
     <span class="dock__ava" aria-hidden="true"><img src="assets/img/mascot-96.webp" alt="" width="96" height="96"></span>
     <span class="dock__label">получить доступ</span>
-    <span class="dock__price">от&nbsp;1&nbsp;190&nbsp;₽</span>
+    <span class="dock__price">от&nbsp;990&nbsp;₽</span>
   </button>
 
   <div class="access sheet" id="access" role="dialog" aria-modal="true" aria-labelledby="access-title" data-access hidden>
@@ -138,19 +145,35 @@
           <p class="access__by">Кристина · закрытый канал «Что&nbsp;поесть»</p>
         </div>
       </div>
-      <a class="opt opt--best" href="https://t.me/VasKristiSub_Bot?start=sp_7bh0Mf1V8AbDvkL4" target="_blank" rel="noopener">
-        <span class="opt__top"><span class="opt__name">Навсегда</span><span class="opt__tag">выгоднее</span></span>
-        <span class="opt__price">1&nbsp;790&nbsp;₽</span>
-        <span class="opt__note">один платёж, все&nbsp;новые рационы без&nbsp;доплат</span>
-        <svg class="opt__go" aria-hidden="true"><use href="#arrow"/></svg>
-      </a>
-      <a class="opt" href="https://t.me/VasKristiSub_Bot?start=sp_mEO5LJCvZ7n72Svi" target="_blank" rel="noopener">
-        <span class="opt__top"><span class="opt__name">3&nbsp;месяца</span></span>
-        <span class="opt__price">1&nbsp;190&nbsp;₽</span>
-        <span class="opt__note">≈ 400&nbsp;₽ в&nbsp;месяц, продление можно отменить в&nbsp;боте</span>
-        <svg class="opt__go" aria-hidden="true"><use href="#arrow"/></svg>
-      </a>
-      <p class="access__note">Оплата в&nbsp;Telegram-боте&nbsp;— ссылка на&nbsp;закрытый канал придёт сразу после оплаты.</p>
+      <!-- компактный выбор тарифа: цены и ссылки берутся из карточек блока #pricing, выбор общий -->
+      <div class="sheet-tariffs" data-sheet-tariffs>
+        <div class="term-switch term-switch--light" role="radiogroup" aria-label="Срок доступа">
+          <button type="button" role="radio" aria-checked="true" data-term-btn="year">Год <span class="term-switch__tag">выгоднее</span></button>
+          <button type="button" role="radio" aria-checked="false" data-term-btn="q">3&nbsp;месяца</button>
+        </div>
+        <div class="opts" role="radiogroup" aria-label="Вариант тарифа">
+          <button class="opt is-selected" type="button" role="radio" aria-checked="true" data-opt="solo">
+            <span class="opt__dot" aria-hidden="true"></span>
+            <span class="opt__name">Без&nbsp;чата</span>
+            <span class="opt__what">приложение + канал</span>
+            <span class="opt__price"><b data-price>1&nbsp;990&nbsp;₽</b> <s data-old>2&nbsp;490&nbsp;₽</s></span>
+          </button>
+          <button class="opt" type="button" role="radio" aria-checked="false" data-opt="chat">
+            <span class="opt__dot" aria-hidden="true"></span>
+            <span class="opt__name">С&nbsp;чатом</span>
+            <span class="opt__what">приложение + канал + закрытый чат</span>
+            <span class="opt__price"><b data-price>2&nbsp;490&nbsp;₽</b> <s data-old>2&nbsp;990&nbsp;₽</s></span>
+          </button>
+        </div>
+        <div class="checkout checkout--sheet" data-checkout>
+          <p class="checkout__sum" aria-live="polite">
+            <span class="checkout__pick" data-pick>Год · без&nbsp;чата</span>
+            <span class="checkout__total"><span class="checkout__lbl">к&nbsp;оплате</span> <b data-total>1&nbsp;990&nbsp;₽</b> <s data-total-old>2&nbsp;490&nbsp;₽</s></span>
+          </p>
+          <a class="btn btn--clay checkout__pay" href="/buy/3tarif" target="_blank" rel="noopener" data-pay><span>оплатить</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+      </div>
+      <p class="access__note">Оплата в&nbsp;Telegram-боте. <a href="#pricing" data-to-pricing>Что&nbsp;входит в&nbsp;тарифы</a></p>
     </div>
   </div>
 
@@ -428,28 +451,79 @@
       <div class="pricing__bg" aria-hidden="true"><img src="assets/img/food-16-wide.webp" alt="" width="1920" height="1080" loading="lazy" decoding="async"></div>
       <header class="pricing__head">
         <h2 class="pricing__title" id="pricing-title" data-reveal>Выбери <em>свой&nbsp;доступ</em></h2>
-        <p class="pricing__sub" data-reveal>Вся база рационов&nbsp;— в&nbsp;обоих тарифах. Ссылку на&nbsp;канал бот пришлёт сразу после оплаты.</p>
+        <p class="pricing__sub" data-reveal>Приложение и&nbsp;закрытый Telegram-канал на&nbsp;весь оплаченный срок. Выбери срок и&nbsp;нужен&nbsp;ли тебе чат.</p>
       </header>
-      <div class="plans-tabs" role="tablist" aria-label="Тариф" data-plan-tabs>
-        <button type="button" role="tab" aria-selected="true" class="on" data-plan-tab="0">Навсегда</button>
-        <button type="button" role="tab" aria-selected="false" data-plan-tab="1">3&nbsp;месяца</button>
-      </div>
-      <div class="plans" data-plans>
-        <article class="plan plan--best is-active" data-plan>
-          <span class="plan__flag">выгоднее всего</span>
-          <h3 class="plan__name">Навсегда</h3>
-          <p class="plan__price">1&nbsp;790&nbsp;<span>₽</span></p>
-          <p class="plan__per">один платёж&nbsp;— и&nbsp;без&nbsp;продлений</p>
-          <ul class="plan__list"><li>все&nbsp;60+ рационов и&nbsp;220+ рецептов</li><li>новые рационы без&nbsp;доплат</li><li>никаких автосписаний</li></ul>
-          <a class="btn btn--clay" href="https://t.me/VasKristiSub_Bot?start=sp_7bh0Mf1V8AbDvkL4" target="_blank" rel="noopener"><span>взять навсегда</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
-        </article>
-        <article class="plan" data-plan>
-          <h3 class="plan__name">3&nbsp;месяца</h3>
-          <p class="plan__price">1&nbsp;190&nbsp;<span>₽</span></p>
-          <p class="plan__per">≈ 400&nbsp;₽ в&nbsp;месяц&nbsp;— дешевле одной доставки</p>
-          <ul class="plan__list"><li>вся база рационов и&nbsp;рецептов</li><li>автопродление раз&nbsp;в&nbsp;3&nbsp;месяца</li><li>отмена продления в&nbsp;боте</li></ul>
-          <a class="btn btn--ghost" href="https://t.me/VasKristiSub_Bot?start=sp_mEO5LJCvZ7n72Svi" target="_blank" rel="noopener"><span>попробовать 3&nbsp;месяца</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
-        </article>
+
+      <!-- Тарифы. Цены и ссылки — только здесь, в data-атрибутах карточек (шит доступа берёт их отсюда же).
+           Срок: data-term="year" | "q" (3 месяца). Карточка = выбор, «Что входит» раскрывает состав, не меняя выбор. -->
+      <div class="tariffs" data-tariffs data-term="year">
+        <div class="term-switch" role="radiogroup" aria-label="Срок доступа">
+          <button type="button" role="radio" aria-checked="true" data-term-btn="year">Год <span class="term-switch__tag">выгоднее</span></button>
+          <button type="button" role="radio" aria-checked="false" data-term-btn="q">3&nbsp;месяца</button>
+        </div>
+
+        <div class="tariffs__cards" role="radiogroup" aria-label="Вариант тарифа">
+          <div class="tariff is-selected" data-tariff="solo" data-name="Без чата"
+               data-year-price="1990" data-year-old="2490" data-year-href="/buy/3tarif"
+               data-q-price="990" data-q-href="/buy/1tarif">
+            <label class="tariff__main">
+              <input class="tariff__radio" type="radio" name="tariff" value="solo" checked>
+              <span class="tariff__dot" aria-hidden="true"></span>
+              <span class="tariff__name">Без&nbsp;чата</span>
+              <span class="tariff__what">приложение + закрытый канал</span>
+              <span class="tariff__price"><b data-price>1&nbsp;990&nbsp;₽</b> <s data-old>2&nbsp;490&nbsp;₽</s></span>
+              <span class="tariff__per" data-per>за&nbsp;год · ≈&nbsp;166&nbsp;₽ в&nbsp;месяц</span>
+            </label>
+            <button class="tariff__more" type="button" aria-expanded="false" aria-controls="incl-solo" data-incl-toggle>Что&nbsp;входит<i aria-hidden="true"></i></button>
+            <div class="tariff__incl" id="incl-solo" data-incl>
+              <ul class="incl">
+                <li>Приложение «Что&nbsp;поесть»</li>
+                <li>Закрытый Telegram-канал</li>
+                <li>Все&nbsp;рационы и&nbsp;рецепты</li>
+                <li>Трекер питания</li>
+                <li>Список покупок</li>
+                <li>Пошаговое приготовление</li>
+                <li>Новые рационы&nbsp;— в&nbsp;подписке</li>
+                <li class="incl__no">Закрытый чат, где&nbsp;я&nbsp;отвечаю на&nbsp;вопросы <span class="sr-only">— не&nbsp;входит</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="tariff" data-tariff="chat" data-name="С чатом"
+               data-year-price="2490" data-year-old="2990" data-year-href="/buy/4tarif"
+               data-q-price="1190" data-q-href="/buy/2tarif">
+            <label class="tariff__main">
+              <input class="tariff__radio" type="radio" name="tariff" value="chat">
+              <span class="tariff__dot" aria-hidden="true"></span>
+              <span class="tariff__name">С&nbsp;чатом</span>
+              <span class="tariff__what">приложение + канал + закрытый чат</span>
+              <span class="tariff__price"><b data-price>2&nbsp;490&nbsp;₽</b> <s data-old>2&nbsp;990&nbsp;₽</s></span>
+              <span class="tariff__per" data-per>за&nbsp;год · ≈&nbsp;208&nbsp;₽ в&nbsp;месяц</span>
+            </label>
+            <button class="tariff__more" type="button" aria-expanded="false" aria-controls="incl-chat" data-incl-toggle>Что&nbsp;входит<i aria-hidden="true"></i></button>
+            <div class="tariff__incl" id="incl-chat" data-incl>
+              <ul class="incl">
+                <li>Приложение «Что&nbsp;поесть»</li>
+                <li>Закрытый Telegram-канал</li>
+                <li>Все&nbsp;рационы и&nbsp;рецепты</li>
+                <li>Трекер питания</li>
+                <li>Список покупок</li>
+                <li>Пошаговое приготовление</li>
+                <li>Новые рационы&nbsp;— в&nbsp;подписке</li>
+                <li>Закрытый чат, где&nbsp;я&nbsp;отвечаю на&nbsp;вопросы</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="checkout" data-checkout>
+          <p class="checkout__sum" aria-live="polite">
+            <span class="checkout__pick" data-pick>Год · без&nbsp;чата</span>
+            <span class="checkout__total"><span class="checkout__lbl">к&nbsp;оплате</span> <b data-total>1&nbsp;990&nbsp;₽</b> <s data-total-old>2&nbsp;490&nbsp;₽</s></span>
+          </p>
+          <a class="btn btn--clay checkout__pay" href="/buy/3tarif" target="_blank" rel="noopener" data-pay><span>оплатить</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+        <p class="tariffs__note">Оплата в&nbsp;Telegram-боте @VasKristiSub_Bot. Сумму и&nbsp;условия тарифа бот покажет до&nbsp;оплаты.</p>
       </div>
     </section>
 
@@ -467,7 +541,9 @@
           <details><summary><span>Как&nbsp;подобрать калорийность?</span><i aria-hidden="true"></i></summary><div class="faq__a"><p>Рационы рассчитаны на&nbsp;1400–1800&nbsp;ккал. Выбери ближайший к&nbsp;своей норме или&nbsp;пересчитай порции готовым промптом из&nbsp;канала&nbsp;— под&nbsp;похудение, поддержание или&nbsp;набор.</p></div></details>
           <details><summary><span>Где&nbsp;покупать продукты?</span><i aria-hidden="true"></i></summary><div class="faq__a"><p>К&nbsp;каждому рациону есть список с&nbsp;граммовками и&nbsp;ссылками на&nbsp;Пятёрочку, Перекрёсток, Ленту, Магнит и&nbsp;другие сети. Добавляешь в&nbsp;корзину&nbsp;— и&nbsp;готово.</p></div></details>
           <details><summary><span>Подойдёт для&nbsp;семьи?</span><i aria-hidden="true"></i></summary><div class="faq__a"><p>Да. Готовишь одно на&nbsp;всех, порции у&nbsp;каждого свои. Мужья и&nbsp;дети едят с&nbsp;удовольствием.</p></div></details>
-          <details><summary><span>Будут автоматические списания?</span><i aria-hidden="true"></i></summary><div class="faq__a"><p>На&nbsp;тарифе «навсегда»&nbsp;— нет, это&nbsp;разовый платёж. «3&nbsp;месяца» продлевается автоматически, отменить можно в&nbsp;боте в&nbsp;любой момент.</p></div></details>
+          <details><summary><span>Чем&nbsp;тарифы отличаются?</span><i aria-hidden="true"></i></summary><div class="faq__a"><p>Только&nbsp;сроком и&nbsp;чатом. В&nbsp;любом тарифе&nbsp;— приложение и&nbsp;закрытый канал: все&nbsp;рационы и&nbsp;рецепты, трекер питания, список покупок, пошаговое приготовление. В&nbsp;тарифе «С&nbsp;чатом» ещё&nbsp;закрытый чат, где&nbsp;я&nbsp;отвечаю на&nbsp;вопросы.</p></div></details>
+          <details><summary><span>Как&nbsp;проходит оплата?</span><i aria-hidden="true"></i></summary><div class="faq__a"><p>В&nbsp;Telegram-боте: он&nbsp;покажет сумму и&nbsp;условия тарифа до&nbsp;оплаты, а&nbsp;после оплаты откроет доступ к&nbsp;закрытому каналу.</p></div></details>
+          <details><summary><span>Я&nbsp;покупала доступ навсегда. Что&nbsp;изменится?</span><i aria-hidden="true"></i></summary><div class="faq__a"><p>Ничего: твой&nbsp;бессрочный доступ к&nbsp;каналу сохраняется. Новые тарифы&nbsp;— только&nbsp;для&nbsp;новых покупок.</p></div></details>
         </div>
       </div>
     </section>
