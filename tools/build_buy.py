@@ -72,7 +72,7 @@ def checkout(sel: int, mode: str) -> str:
             per = round(x["price"] / x["months"])
             what = "приложение + канал + закрытый чат" if x["chat"] else "приложение + закрытый канал"
             cards.append(f"""          <label class="opt">
-            <input type="radio" name="tariff" value="{n}" {"checked " if n == sel else ""}data-label="{label(x)}" data-price="{rub(x['price'])}" data-old="{rub(x['old']) if x['old'] else ''}" data-href="{x['toolsy']}" data-path="/buy/{n}tarif">
+            <input type="radio" name="tariff" value="{n}" {"checked " if n == sel else ""}data-label="{label(x)}" data-price="{rub(x['price'])}" data-old="{rub(x['old']) if x['old'] else ''}" {f'data-href="{x["toolsy"]}" ' if not form else ''}data-path="/buy/{n}tarif">
             <span class="opt__dot" aria-hidden="true"></span>
             <span class="opt__name">{variant(x).capitalize()}</span>
             <span class="opt__what">{what}</span>
