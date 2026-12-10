@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Год · с чатом — 2&nbsp;490&nbsp;₽ · Что поесть</title>
-  <meta name="description" content="Тариф «Год, с чатом»: Приложение, закрытый Telegram-канал и закрытый чат на год. Стоимость 2&nbsp;490&nbsp;₽.">
+  <meta name="description" content="Тарифы «Что поесть»: приложение и закрытый Telegram-канал на год или 3 месяца, с чатом или без. Выбери тариф и оплати на сайте.">
   <meta name="robots" content="noindex, follow">
   <link rel="canonical" href="https://vaskristi.ru/buy/4tarif">
   <meta name="theme-color" content="#F7F5EC">
@@ -92,6 +92,72 @@
       .pay { justify-content: space-between; }
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
+    .intro, .buy, .banner { width: min(100%, 760px); }
+    .intro .name { font-size: clamp(44px, 9vw, 76px); }
+    .intro .name em, .res .name em { font-style: italic; color: var(--olive); }
+    .lead { margin-top: 12px; max-width: 48ch; font-size: clamp(16px, 1.4vw, 18px); color: var(--ink-2); }
+    .banner { padding: 12px 18px; border-radius: 16px; font-size: 14.5px; }
+    .banner--test { background: var(--lime); color: var(--olive-deep); }
+    .banner--err { background: #F6E1D8; color: var(--clay-deep); }
+    .buy { display: flex; flex-direction: column; gap: 14px; }
+    .box { margin: 0; padding: clamp(18px, 3vw, 28px); border: 0; border-radius: 24px; background: var(--paper); box-shadow: 0 0 0 1px rgba(29, 27, 20, .06), 0 24px 44px -32px rgba(29, 27, 20, .45); min-width: 0; }
+    .box__t { float: left; width: 100%; display: flex; align-items: center; gap: 10px; padding: 0; margin-bottom: 14px; font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
+    .box__t span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--olive-deep); color: var(--lime); font-size: 13px; letter-spacing: 0; }
+    .box__t + * { clear: both; }
+    .term + .term { margin-top: 16px; }
+    .term__t { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-family: var(--display); font-stretch: 62.5%; font-size: 26px; line-height: 1; color: var(--ink); }
+    .tag { padding: 4px 8px; border-radius: 99px; background: var(--lime); color: var(--olive-deep); font-family: var(--sans); font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+    .term__opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .opt { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 10px; padding: 16px 16px 14px; border-radius: 18px; background: var(--milk); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; transition: box-shadow .3s, background-color .3s; }
+    .opt:hover { box-shadow: inset 0 0 0 1px rgba(29, 27, 20, .3); }
+    .opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .opt:has(input:checked) { background: var(--paper); box-shadow: inset 0 0 0 2px var(--olive); }
+    .opt:has(input:focus-visible) { outline: 2px solid var(--clay); outline-offset: 2px; }
+    .opt__dot { width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(29, 27, 20, .35); transition: box-shadow .3s; }
+    .opt:has(input:checked) .opt__dot { box-shadow: inset 0 0 0 6px var(--olive); }
+    .opt__name { font-size: 12.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
+    .opt__what { grid-column: 2; margin-top: 2px; font-size: 13.5px; line-height: 1.3; color: var(--ink-3); }
+    .opt__price { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; margin-top: 12px; }
+    .opt__price b { font-family: var(--display); font-stretch: 62.5%; font-weight: 400; font-size: clamp(40px, 5vw, 50px); line-height: .9; color: var(--olive-deep); white-space: nowrap; }
+    .opt__price s { font-size: 15px; }
+    .opt__per { grid-column: 1 / -1; margin-top: 6px; font-size: 13px; color: var(--ink-2); }
+    .cmp { margin-top: 16px; border-top: 1px solid var(--line); }
+    .cmp summary { display: flex; align-items: center; gap: 8px; padding: 14px 0 2px; list-style: none; cursor: pointer; font-size: 14.5px; font-weight: 500; color: var(--olive); }
+    .cmp summary::-webkit-details-marker { display: none; }
+    .cmp summary i { position: relative; width: 14px; height: 14px; }
+    .cmp summary i::before { content: ""; position: absolute; left: 3px; top: 1px; width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform .3s; }
+    .cmp[open] summary i::before { transform: translateY(4px) rotate(-135deg); }
+    .cmp table { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 14.5px; }
+    .cmp th, .cmp td { padding: 7px 0; text-align: center; border-bottom: 1px solid var(--line); }
+    .cmp tbody th { text-align: left; font-weight: 400; color: var(--ink-2); padding-right: 10px; }
+    .cmp thead th { font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); width: 22%; }
+    .cmp i { position: relative; display: inline-block; width: 16px; height: 16px; vertical-align: middle; }
+    .cmp i.y::before { content: ""; position: absolute; left: 2px; top: 3px; width: 12px; height: 6px; border-left: 1.5px solid var(--olive); border-bottom: 1.5px solid var(--olive); transform: rotate(-45deg); }
+    .cmp i.n::before, .cmp i.n::after { content: ""; position: absolute; left: 1px; top: 7px; width: 14px; height: 1.5px; background: var(--clay); transform: rotate(45deg); }
+    .cmp i.n::after { transform: rotate(-45deg); }
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .field__l { font-size: 13px; font-weight: 500; color: var(--ink-2); }
+    .field input { width: 100%; height: 52px; padding: 0 16px; border: 0; border-radius: 14px; background: var(--milk); box-shadow: inset 0 0 0 1px rgba(29, 27, 20, .2); color: var(--ink); font: 400 16px/1 var(--sans); transition: box-shadow .25s; }
+    .field input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--olive); }
+    .field input:user-invalid { box-shadow: inset 0 0 0 2px var(--clay); }
+    .hint { margin-top: 12px; font-size: 13.5px; line-height: 1.45; color: var(--ink-3); }
+    .agree { display: flex; align-items: flex-start; gap: 10px; margin-top: 14px; font-size: 13.5px; line-height: 1.45; color: var(--ink-2); cursor: pointer; }
+    .agree input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--olive); }
+    .agree a { color: var(--olive); }
+    .buy .checkout { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 2; margin-top: 0; background: var(--paper); box-shadow: 0 0 0 1px rgba(29, 27, 20, .08), 0 20px 50px -24px rgba(29, 27, 20, .55); }
+    button.pay { border: 0; cursor: pointer; }
+    .buy .note { margin-top: 0; }
+    .res__go { margin-top: 26px; }
+    @media (max-width: 640px) {
+      .term__opts, .fields { grid-template-columns: 1fr; }
+      .opt { grid-template-columns: auto minmax(0, 1fr) auto; padding: 14px 16px; }
+      .opt__price { grid-column: 3; grid-row: 1 / 3; flex-direction: column; align-items: flex-end; margin-top: 0; gap: 2px; }
+      .opt__price b { font-size: 36px; }
+      .opt__price s { font-size: 13px; }
+      .opt__per { grid-column: 2 / -1; margin-top: 4px; font-size: 12.5px; }
+      .cmp table { font-size: 13.5px; }
+    }
   </style>
 </head>
 <body>
@@ -100,49 +166,108 @@
       <img src="/assets/img/mascot-96.webp" width="96" height="96" alt="">
       <span aria-hidden="true">Что&nbsp;поесть</span>
     </a>
-    <a class="back" href="/#pricing">Все&nbsp;тарифы</a>
+    <a class="back" href="/support">Поддержка</a>
   </header>
 
   <main class="wrap">
-    <article class="card">
-      <p class="kicker">Тариф</p>
-      <h1 class="name">Год · с&nbsp;чатом</h1>
-      <p class="what">Приложение, закрытый Telegram-канал и&nbsp;закрытый чат на&nbsp;год.</p>
-      <p class="price"><b>2&nbsp;490&nbsp;₽</b> <s aria-label="прежняя цена 2&nbsp;990&nbsp;₽">2&nbsp;990&nbsp;₽</s></p>
-      <p class="per">за&nbsp;год · ≈&nbsp;208&nbsp;₽ в&nbsp;месяц</p>
+    <header class="intro">
+      <p class="kicker">Тарифы</p>
+      <h1 class="name">Оформление <em>доступа</em></h1>
+      <p class="lead">Приложение и&nbsp;закрытый Telegram-канал на&nbsp;весь оплаченный срок. Выбери срок и&nbsp;нужен&nbsp;ли тебе чат.</p>
+    </header>
+    <p class="banner banner--err" data-err hidden></p>
 
-      <section class="incl" aria-labelledby="incl-title">
-        <h2 class="incl__t" id="incl-title">Что&nbsp;входит</h2>
-        <ul>
-          <li>Приложение «Что&nbsp;поесть»</li>
-          <li>Закрытый Telegram-канал</li>
-          <li>Все&nbsp;рационы и&nbsp;рецепты</li>
-          <li>Трекер питания</li>
-          <li>Список покупок</li>
-          <li>Пошаговое приготовление</li>
-          <li>Новые рационы&nbsp;— в&nbsp;подписке</li>
-          <li>Закрытый чат, где&nbsp;я&nbsp;отвечаю на&nbsp;вопросы</li>
-        </ul>
-      </section>
+    <form class="buy" action="#" data-buy data-mode="link">
+      <fieldset class="box">
+        <legend class="box__t"><span>1</span> Выбери тариф</legend>
+        <div class="term">
+          <p class="term__t">Год <span class="tag">выгоднее</span></p>
+          <div class="term__opts">
+          <label class="opt">
+            <input type="radio" name="tariff" value="3" data-label="Год · без чата" data-price="1&nbsp;990&nbsp;₽" data-old="2&nbsp;490&nbsp;₽" data-href="https://t.me/VasKristiSub_Bot?start=sp_0KZntD1ihu4YSkx8" data-path="/buy/3tarif">
+            <span class="opt__dot" aria-hidden="true"></span>
+            <span class="opt__name">Без&nbsp;чата</span>
+            <span class="opt__what">приложение + закрытый канал</span>
+            <span class="opt__price"><b>1&nbsp;990&nbsp;₽</b> <s aria-label="прежняя цена 2&nbsp;490&nbsp;₽">2&nbsp;490&nbsp;₽</s></span>
+            <span class="opt__per">за&nbsp;год · ≈&nbsp;166&nbsp;₽ в&nbsp;месяц</span>
+          </label>
+          <label class="opt">
+            <input type="radio" name="tariff" value="4" checked data-label="Год · с чатом" data-price="2&nbsp;490&nbsp;₽" data-old="2&nbsp;990&nbsp;₽" data-href="https://t.me/VasKristiSub_Bot?start=sp_NYasJd9levx5D3ee" data-path="/buy/4tarif">
+            <span class="opt__dot" aria-hidden="true"></span>
+            <span class="opt__name">С&nbsp;чатом</span>
+            <span class="opt__what">приложение + канал + закрытый чат</span>
+            <span class="opt__price"><b>2&nbsp;490&nbsp;₽</b> <s aria-label="прежняя цена 2&nbsp;990&nbsp;₽">2&nbsp;990&nbsp;₽</s></span>
+            <span class="opt__per">за&nbsp;год · ≈&nbsp;208&nbsp;₽ в&nbsp;месяц</span>
+          </label>
+          </div>
+        </div>
+        <div class="term">
+          <p class="term__t">3&nbsp;месяца</p>
+          <div class="term__opts">
+          <label class="opt">
+            <input type="radio" name="tariff" value="1" data-label="3 месяца · без чата" data-price="990&nbsp;₽" data-old="" data-href="https://t.me/VasKristiSub_Bot?start=sp_xORmHB0ps6tOCYzK" data-path="/buy/1tarif">
+            <span class="opt__dot" aria-hidden="true"></span>
+            <span class="opt__name">Без&nbsp;чата</span>
+            <span class="opt__what">приложение + закрытый канал</span>
+            <span class="opt__price"><b>990&nbsp;₽</b></span>
+            <span class="opt__per">за&nbsp;3&nbsp;месяца · ≈&nbsp;330&nbsp;₽ в&nbsp;месяц</span>
+          </label>
+          <label class="opt">
+            <input type="radio" name="tariff" value="2" data-label="3 месяца · с чатом" data-price="1&nbsp;190&nbsp;₽" data-old="" data-href="https://t.me/VasKristiSub_Bot?start=sp_saxlV2XhHkm5o5Ot" data-path="/buy/2tarif">
+            <span class="opt__dot" aria-hidden="true"></span>
+            <span class="opt__name">С&nbsp;чатом</span>
+            <span class="opt__what">приложение + канал + закрытый чат</span>
+            <span class="opt__price"><b>1&nbsp;190&nbsp;₽</b></span>
+            <span class="opt__per">за&nbsp;3&nbsp;месяца · ≈&nbsp;397&nbsp;₽ в&nbsp;месяц</span>
+          </label>
+          </div>
+        </div>
+        <details class="cmp">
+          <summary>Что&nbsp;входит в&nbsp;тарифы<i aria-hidden="true"></i></summary>
+          <table>
+            <thead><tr><td></td><th scope="col">Без&nbsp;чата</th><th scope="col">С&nbsp;чатом</th></tr></thead>
+            <tbody>
+            <tr><th scope="row">Приложение «Что&nbsp;поесть»</th><td><i class="y" aria-label="есть"></i></td><td><i class="y" aria-label="есть"></i></td></tr>
+            <tr><th scope="row">Закрытый Telegram-канал</th><td><i class="y" aria-label="есть"></i></td><td><i class="y" aria-label="есть"></i></td></tr>
+            <tr><th scope="row">Все&nbsp;рационы и&nbsp;рецепты</th><td><i class="y" aria-label="есть"></i></td><td><i class="y" aria-label="есть"></i></td></tr>
+            <tr><th scope="row">Трекер питания</th><td><i class="y" aria-label="есть"></i></td><td><i class="y" aria-label="есть"></i></td></tr>
+            <tr><th scope="row">Список покупок</th><td><i class="y" aria-label="есть"></i></td><td><i class="y" aria-label="есть"></i></td></tr>
+            <tr><th scope="row">Пошаговое приготовление</th><td><i class="y" aria-label="есть"></i></td><td><i class="y" aria-label="есть"></i></td></tr>
+            <tr><th scope="row">Новые рационы&nbsp;— в&nbsp;подписке</th><td><i class="y" aria-label="есть"></i></td><td><i class="y" aria-label="есть"></i></td></tr>
+            <tr><th scope="row">Закрытый чат, где&nbsp;я&nbsp;отвечаю на&nbsp;вопросы</th><td><i class="n" aria-label="нет"></i></td><td><i class="y" aria-label="есть"></i></td></tr>
+            </tbody>
+          </table>
+        </details>
+      </fieldset>
 
       <div class="checkout">
-        <p class="sum"><span class="sum__pick">Год · с&nbsp;чатом</span><span class="sum__total">к&nbsp;оплате <b>2&nbsp;490&nbsp;₽</b> <s aria-label="прежняя цена 2&nbsp;990&nbsp;₽">2&nbsp;990&nbsp;₽</s></span></p>
-        <a class="pay" href="https://t.me/VasKristiSub_Bot?start=sp_NYasJd9levx5D3ee" aria-label="Оплатить 2&nbsp;490&nbsp;₽: Год, с чатом"><span>оплатить</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <p class="sum" aria-live="polite"><span class="sum__pick" data-pick>Год · с&nbsp;чатом</span><span class="sum__total">к&nbsp;оплате <b data-total>2&nbsp;490&nbsp;₽</b> <s data-total-old>2&nbsp;990&nbsp;₽</s></span></p>
+        <a class="pay" href="https://t.me/VasKristiSub_Bot?start=sp_NYasJd9levx5D3ee" data-pay><span>оплатить</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </div>
       <p class="note">Вопросы по&nbsp;оплате и&nbsp;доступу&nbsp;— <a href="/support">в&nbsp;поддержку</a>.</p>
-    </article>
-
-    <nav class="sw" aria-label="Другие тарифы">
-      <p class="sw__t">Другие тарифы</p>
-      <div class="sw__list">
-        <a class="sw__i" href="/buy/3tarif"><span>Год · без&nbsp;чата</span><b>1&nbsp;990&nbsp;₽</b></a>
-        <a class="sw__i" href="/buy/4tarif" aria-current="page"><span>Год · с&nbsp;чатом</span><b>2&nbsp;490&nbsp;₽</b></a>
-        <a class="sw__i" href="/buy/1tarif"><span>3&nbsp;месяца · без&nbsp;чата</span><b>990&nbsp;₽</b></a>
-        <a class="sw__i" href="/buy/2tarif"><span>3&nbsp;месяца · с&nbsp;чатом</span><b>1&nbsp;190&nbsp;₽</b></a>
-      </div>
-    </nav>
+    </form>
   </main>
 
+  <script>
+    (function () {
+      var f = document.querySelector('[data-buy]'); if (!f) return;
+      var q = function (s) { return f.querySelector(s); };
+      function upd() {
+        var r = f.querySelector('input[name=tariff]:checked'); if (!r) return;
+        q('[data-pick]').textContent = r.dataset.label;
+        q('[data-total]').textContent = r.dataset.price;
+        var s = q('[data-total-old]'); s.hidden = !r.dataset.old; s.textContent = r.dataset.old;
+        var a = q('[data-pay]'); if (a) a.href = r.dataset.href;
+        if (f.dataset.mode !== 'test' && history.replaceState) history.replaceState(null, '', r.dataset.path + location.search);
+      }
+      f.addEventListener('change', function (e) { if (e.target.name === 'tariff') upd(); });
+      if (f.dataset.mode !== 'link') f.addEventListener('submit', function () { var b = q('button.pay'); setTimeout(function () { b.disabled = true; b.querySelector('span').textContent = 'переходим к оплате…'; }, 0); });
+      var err = new URLSearchParams(location.search).get('err'), box = document.querySelector('[data-err]');
+      var msg = { form: 'Проверь почту и ник в Telegram — похоже, в них ошибка.', pay: 'Не получилось открыть оплату. Попробуй ещё раз через минуту или напиши в поддержку.', limit: 'Слишком много попыток подряд. Подожди пару минут и попробуй снова.' };
+      if (err && msg[err] && box) { box.textContent = msg[err]; box.hidden = false; }
+      window.addEventListener('pageshow', function () { var b = q('button.pay'); if (b) { b.disabled = false; b.querySelector('span').textContent = 'оплатить'; } });
+    })();
+  </script>
   <footer class="foot">
     <nav>
       <a href="/support">Поддержка</a>

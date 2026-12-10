@@ -1,0 +1,28 @@
+# Обработчик оплаты vaskristi.ru (server/pay.py). Установка:
+#   cp /var/www/vaskristi.ru/server/vaskristi-pay.service /etc/systemd/system/ && systemctl daemon-reload && systemctl enable --now vaskristi-pay
+[Unit]
+Description=vaskristi.ru payments (T-Bank acquiring)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 /var/www/vaskristi.ru/server/pay.py
+EnvironmentFile=/etc/vaskristi/tbank.env
+EnvironmentFile=-/etc/vaskristi/pay.env
+Environment=PYTHONUNBUFFERED=1
+DynamicUser=yes
+StateDirectory=vaskristi-pay
+Restart=always
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=128M
+
+[Install]
+WantedBy=multi-user.target

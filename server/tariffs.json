@@ -1,0 +1,9 @@
+{
+  "_comment": "Тарифы — единый источник для страниц /buy (tools/build_buy.py) и обработчика оплаты (server/pay.py). Цены в рублях. В index.html (карточки [data-tariff] и JSON-LD) цены продублированы — при смене поправить и там.",
+  "tariffs": [
+    {"n": 1, "term": "3 месяца", "term_for": "на 3 месяца", "months": 3, "chat": false, "price": 990, "old": null, "toolsy": "https://t.me/VasKristiSub_Bot?start=sp_xORmHB0ps6tOCYzK"},
+    {"n": 2, "term": "3 месяца", "term_for": "на 3 месяца", "months": 3, "chat": true, "price": 1190, "old": null, "toolsy": "https://t.me/VasKristiSub_Bot?start=sp_saxlV2XhHkm5o5Ot"},
+    {"n": 3, "term": "Год", "term_for": "на год", "months": 12, "chat": false, "price": 1990, "old": 2490, "toolsy": "https://t.me/VasKristiSub_Bot?start=sp_0KZntD1ihu4YSkx8"},
+    {"n": 4, "term": "Год", "term_for": "на год", "months": 12, "chat": true, "price": 2490, "old": 2990, "toolsy": "https://t.me/VasKristiSub_Bot?start=sp_NYasJd9levx5D3ee"}
+  ]
+}
