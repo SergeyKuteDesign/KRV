@@ -46,8 +46,8 @@
 
 `server/pay.py` — обработчик на стандартной библиотеке Python, служба systemd `vaskristi-pay` (`server/vaskristi-pay.service`), nginx проксирует `/api/pay/` на `127.0.0.1:8020`.
 - `POST /api/pay/init` — проверяет форму, создаёт заказ (SQLite в `/var/lib/vaskristi-pay`), вызывает `Init` с чеком 54-ФЗ и отправляет на платёжную страницу банка.
-- `POST /api/pay/notify` — уведомления Т-Банка: проверка подписи, сохранение статуса; на `CONFIRMED` — сообщение в Telegram (кто, тариф, почта, ник). Если Telegram недоступен — повтор каждые 2 минуты.
-- Секреты только на сервере: `/etc/vaskristi/tbank.env` (терминалы), `/etc/vaskristi/pay.env` (`TBANK_TAXATION`, `TG_TOKEN`, `TG_CHAT`, при необходимости `TG_PROXY`, `TBANK_CAFILE`). Описание переменных — в начале `pay.py`.
+- `POST /api/pay/notify` — уведомления Т-Банка: проверка подписи, сохранение статуса; на `CONFIRMED` — письмо на почту (тариф, сумма, почта и ник покупателя; «Ответить» пишет покупателю). Отправка через SMTP mail.ru; если не ушло — повтор каждые 2 минуты. Telegram тоже поддержан, но с сервера в РФ `api.telegram.org` недоступен без прокси.
+- Секреты только на сервере: `/etc/vaskristi/tbank.env` (терминалы), `/etc/vaskristi/pay.env` (`TBANK_TAXATION=usn_income`, `TBANK_FFD=1.2`, `TBANK_CAFILE` — корневой сертификат Минцифры в `/usr/local/share/vaskristi/`, `SMTP_USER`, `SMTP_PASSWORD`, `NOTIFY_EMAIL`). Описание переменных — в начале `pay.py`.
 - Доступ к каналу и приложению после оплаты выдаётся вручную, в течение 24 часов.
 
 ## Механики

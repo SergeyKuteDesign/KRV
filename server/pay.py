@@ -5,7 +5,7 @@
   POST /api/pay/init    — форма со страницы /buy/… (tariff, email, tg, consent[, test]) →
                           Init в Т-Банке (с чеком 54-ФЗ) → 303 на платёжную страницу банка.
   POST /api/pay/notify  — уведомления Т-Банка (JSON). Проверяем подпись, сохраняем статус,
-                          на CONFIRMED шлём сообщение в Telegram. Отвечаем «OK».
+                          на CONFIRMED шлём письмо (и в Telegram, если настроен). Отвечаем «OK».
   GET  /api/pay/health  — «ok».
 
 Настройки — переменные окружения (systemd: EnvironmentFile=/etc/vaskristi/tbank.env и pay.env):
@@ -15,7 +15,12 @@
   TBANK_TAX        — НДС позиции, по умолчанию none
   TBANK_FFD        — версия ФФД кассы: 1.2 (по умолчанию) или 1.05
   TBANK_CAFILE     — доп. корневой сертификат (Russian Trusted Root CA) для securepay.tinkoff.ru
-  TG_TOKEN, TG_CHAT — бот и чат для уведомлений об оплатах
+  SMTP_USER, SMTP_PASSWORD — ящик, с которого уходят письма об оплатах (для mail.ru — пароль
+                   для внешних приложений, не основной пароль)
+  SMTP_HOST, SMTP_PORT — по умолчанию smtp.mail.ru:465 (SSL)
+  NOTIFY_EMAIL     — куда слать письма об оплатах (можно несколько через запятую), по умолчанию SMTP_USER
+  TG_TOKEN, TG_CHAT — бот и чат для уведомлений об оплатах (необязательно; с сервера в РФ
+                   api.telegram.org обычно недоступен — тогда нужен TG_PROXY)
   TG_API           — базовый адрес Bot API (по умолчанию https://api.telegram.org)
   TG_PROXY         — https-прокси для Bot API, если api.telegram.org недоступен с сервера
   PAY_DB           — путь к SQLite (по умолчанию $STATE_DIRECTORY/orders.db)
@@ -28,12 +33,15 @@ import logging
 import os
 import re
 import secrets
+import smtplib
 import sqlite3
 import ssl
 import threading
 import time
 import urllib.parse
 import urllib.request
+from email.message import EmailMessage
+from email.utils import formataddr
 from datetime import datetime, timezone, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -182,12 +190,58 @@ def handle_notify(data: dict) -> bool:
     return True
 
 
-# ---------- Telegram ----------
+# ---------- уведомления: почта и Telegram ----------
+def mail_send(r) -> bool:
+    user, pwd = env("SMTP_USER"), env("SMTP_PASSWORD")
+    to = [x.strip() for x in (env("NOTIFY_EMAIL") or user or "").split(",") if x.strip()]
+    t = TARIFFS[r["tariff"]]
+    tariff = f"{t['term']}, {'с чатом' if t['chat'] else 'без чата'}"
+    m = EmailMessage()
+    m["Subject"] = f"{'[ТЕСТ] ' if r['test'] else ''}Оплата {r['amount'] // 100} ₽ — {tariff} — {r['email']}"
+    m["From"] = formataddr(("Оплаты vaskristi.ru", user))
+    m["To"] = ", ".join(to)
+    m["Reply-To"] = r["email"]
+    m.set_content(
+        "\n".join([
+            "ТЕСТОВАЯ оплата (тестовый терминал, деньги не списаны)" if r["test"] else "Новая оплата на vaskristi.ru",
+            "",
+            f"Тариф: {tariff}",
+            f"Сумма: {r['amount'] // 100} ₽",
+            f"Почта: {r['email']}",
+            f"Telegram: @{r['tg']} (https://t.me/{r['tg']})",
+            f"Заказ: {r['order_id']}",
+            f"Время: {r['updated'] or r['created']} МСК",
+            "",
+            "Выдай доступ к приложению и закрытому каналу в течение 24 часов.",
+            "Ответ на это письмо уйдёт покупателю.",
+        ]))
+    try:
+        with smtplib.SMTP_SSL(env("SMTP_HOST", "smtp.mail.ru"), int(env("SMTP_PORT", "465")), timeout=20,
+                              context=ssl.create_default_context()) as s:
+            s.login(user, pwd)
+            s.send_message(m)
+        return True
+    except Exception as e:  # сеть/логин — повторим позже
+        log.warning("почта: %s %s", type(e).__name__, str(e)[:120])
+        return False
+
+
+def notify(r) -> bool:
+    """True, если уведомление ушло хотя бы по одному настроенному каналу."""
+    sent, channels = False, 0
+    if env("SMTP_USER") and env("SMTP_PASSWORD"):
+        channels += 1
+        sent = mail_send(r) or sent
+    if env("TG_TOKEN") and env("TG_CHAT"):
+        channels += 1
+        sent = tg_send(order_text(r)) or sent
+    if not channels:
+        log.warning("уведомления не настроены (SMTP_USER/SMTP_PASSWORD) — заказ %s ждёт", r["order_id"])
+    return sent
+
+
 def tg_send(text: str) -> bool:
     tok, chat = env("TG_TOKEN"), env("TG_CHAT")
-    if not tok or not chat:
-        log.warning("TG_TOKEN/TG_CHAT не заданы — уведомление не отправлено")
-        return False
     url = env("TG_API", "https://api.telegram.org").rstrip("/") + f"/bot{tok}/sendMessage"
     data = urllib.parse.urlencode({"chat_id": chat, "text": text, "parse_mode": "HTML", "disable_web_page_preview": "true"}).encode()
     handlers = [urllib.request.ProxyHandler({"https": env("TG_PROXY")})] if env("TG_PROXY") else []
@@ -221,7 +275,7 @@ def send_pending():
         with _db_lock, db() as con:
             rows = con.execute("select * from orders where status='CONFIRMED' and notified=0 order by created").fetchall()
         for r in rows:
-            if tg_send(order_text(r)):
+            if notify(r):
                 with _db_lock, db() as con:
                     con.execute("update orders set notified=1 where order_id=?", (r["order_id"],))
     finally:
