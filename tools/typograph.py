@@ -6,6 +6,7 @@
     в конце строки не висят «и», «в», «для», «или» и т. п.;
   • перед тире, «же», «ли», «бы» — неразрывный пробел;
   • число приклеивается к следующему слову или числу («13 кг», «1 190 ₽», «3 дня»);
+  • диапазон «1,5–2» и «Telegram-канал» не рвутся на строки (невидимый U+2060 после тире);
   • в заголовках h1–h3 последнее короткое слово не уходит на строку одно.
 
 Запуск после правки текстов:  python tools/typograph.py
@@ -22,6 +23,7 @@ RE_AFTER = re.compile(r"(^|[\s («\"„])(" + SHORT + r")[ \t\n\r]+", re.I)
 RE_PARTICLE = re.compile(r"[ \t\n\r]+(же|ли|бы)(?=[\s .,!?…»]|$)", re.I)
 RE_DASH = re.compile(r"[ \t\n\r]+([—–])")
 RE_NUM = re.compile(r"(\d)[ \t\n\r]+(?=[\dА-Яа-яЁёA-Za-z₽%+≈])")
+RE_RANGE = re.compile(r"(?<=\d)([–-])(?=\d)|(?<=Telegram)(-)(?=канал)")
 SKIP = {"script", "style", "svg", "code", "pre", "textarea", "title"}
 HEAD = {"h1", "h2", "h3"}
 TOKEN = re.compile(r"(<!--.*?-->|<[^>]+>)", re.S)
@@ -34,6 +36,7 @@ def fix(text: str) -> str:
     t = RE_PARTICLE.sub(lambda m: NB + m.group(1), t)
     t = RE_DASH.sub(lambda m: NB + m.group(1), t)
     t = RE_NUM.sub(lambda m: m.group(1) + NB, t)
+    t = RE_RANGE.sub(lambda m: m.group(0) + "\u2060", t.replace("&#8288;", "\u2060").replace("\u2060", ""))
     return t
 
 
@@ -74,7 +77,7 @@ def process(html: str) -> str:
         if head_last is not None:
             head_last = i
     out = "".join(parts)
-    return out.replace(NB, "&nbsp;")
+    return out.replace(NB, "&nbsp;").replace("\u2060", "&#8288;")
 
 
 def main():
