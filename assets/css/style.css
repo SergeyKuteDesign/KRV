@@ -525,8 +525,8 @@ main > section { position: relative; }
 
 /* узкий планшет: четыре кнопки шагов помещаются в ряд без прокрутки */
 @media (min-width: 768px) and (max-width: 860px) {
-  .steps__tabs { gap: 5px; padding-inline: 16px; }
-  .step-tab__text { padding: 0 12px 0 8px; }
+  .steps__tabs { gap: 5px; padding-inline: 8px; }
+  .step-tab__text { padding: 0 10px 0 6px; }
 }
 @media (max-width: 767px) {
   :root { --nav-h: 54px; --inset: 8px; --pad: 72px; --r-xl: 30px; --r-l: 26px; --r-m: 20px; }
