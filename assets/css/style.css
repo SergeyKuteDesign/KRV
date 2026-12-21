@@ -379,6 +379,7 @@ main > section { position: relative; }
 .why__card--clay { background: var(--blush); color: #46281B; }
 .why__card--sage { background: var(--sage); color: var(--olive-deep); }
 .why__card--olive { background: var(--olive); color: var(--milk); }
+.why__card--olive p { opacity: .94; }
 
 /* =========================================================
    ЛЕНТЫ — canvas, текст течёт по волне
