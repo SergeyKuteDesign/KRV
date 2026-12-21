@@ -515,7 +515,7 @@
        ===================================================== */
     {
       const sec = $('[data-steps]');
-      const slides = $$('[data-step]', sec), tabs = $$('[data-step-tab]', sec);
+      const slides = $$('[data-step]', sec), tabs = $$('[data-step-tab]', sec), strip = $('[data-steps-tabs]', sec);
       let cur = 0;
       const show = (i) => {
         i = (i + slides.length) % slides.length;
@@ -523,6 +523,8 @@
         cur = i;
         slides.forEach((s, k) => { s.classList.toggle('is-active', k === i); s.inert = k !== i; });
         tabs.forEach((b, k) => { b.classList.toggle('is-active', k === i); b.setAttribute('aria-selected', String(k === i)); b.tabIndex = k === i ? 0 : -1; });
+        // на телефоне кнопки не помещаются в ряд и листаются вбок: активную подвозим в середину (страницу не трогаем)
+        if (strip.scrollWidth > strip.clientWidth) strip.scrollTo({ left: tabs[i].offsetLeft - (strip.clientWidth - tabs[i].offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
       };
       slides.forEach((s, k) => { s.inert = k !== 0; });
       tabs.forEach((b, i) => {
@@ -562,47 +564,31 @@
 
     /* ---------- ТАРИФЫ ----------
        Источник цен и ссылок — data-атрибуты карточек [data-tariff] в #pricing.
-       Срок общий для блока и шита; в блоке у каждой карточки своя кнопка оплаты,
-       в шите выбранный вариант (solo | chat) подставляется в одну кнопку. */
+       Срок общий для блока и окна «Выбери доступ»; у каждого тарифа своя кнопка оплаты. */
     {
       const box = $('[data-tariffs]'), sheet = $('[data-sheet-tariffs]');
-      const cards = $$('[data-tariff]', box), optEls = $$('[data-opt]', sheet);
-      const TERM = { year: { label: 'год', per: 'за\u00A0год' }, q: { label: '3\u00A0месяца', per: 'за\u00A03\u00A0месяца' } };
+      const cards = $$('[data-tariff]', box), offers = $$('[data-offer]', sheet);
+      const TERM = { year: 'год', q: '3\u00A0месяца' };
       const rub = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00A0') + '\u00A0₽';
-      const state = { term: 'year', pick: 'solo' };
-      const info = (id) => {
-        const d = cards.find((c) => c.dataset.tariff === id).dataset;
-        return { price: rub(d[state.term + 'Price']), old: d[state.term + 'Old'] ? rub(d[state.term + 'Old']) : '', href: d[state.term + 'Href'], name: d.name.toLowerCase() };
-      };
-      const setPay = (a, t) => {
-        a.href = t.href;
-        $('[data-total]', a).textContent = t.price;
-        a.setAttribute('aria-label', `Оплатить ${t.price}: ${TERM[state.term].label}, ${t.name}`);
+      let term = 'year';
+      const fill = (el, d) => {
+        const price = rub(d[term + 'Price']), was = d[term + 'Old'], old = $('[data-old]', el), pay = $('[data-pay]', el);
+        $('[data-price]', el).textContent = price;
+        old.hidden = !was;
+        if (was) { old.textContent = rub(was); old.setAttribute('aria-label', 'прежняя цена ' + rub(was)); }
+        pay.href = d[term + 'Href'];
+        pay.setAttribute('aria-label', `Оплатить ${price}: ${TERM[term]}, ${d.name.toLowerCase()}`);
       };
       const render = () => {
-        box.dataset.term = state.term;
         [box, sheet].forEach((sc) => $$('[data-term-btn]', sc).forEach((b) => {
-          const on = b.dataset.termBtn === state.term;
+          const on = b.dataset.termBtn === term;
           b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1;
         }));
-        cards.forEach((card) => {
-          const t = info(card.dataset.tariff), old = $('[data-old]', card);
-          $('[data-price]', card).textContent = t.price;
-          old.hidden = !t.old; old.textContent = t.old;
-          if (t.old) old.setAttribute('aria-label', 'прежняя цена ' + t.old);
-          $('[data-per]', card).textContent = TERM[state.term].per;
-          setPay($('[data-pay]', card), t);
-        });
-        optEls.forEach((o) => {
-          const on = o.dataset.opt === state.pick;
-          o.classList.toggle('is-selected', on); o.setAttribute('aria-checked', String(on)); o.tabIndex = on ? 0 : -1;
-          $('[data-price]', o).textContent = info(o.dataset.opt).price;
-        });
-        setPay($('[data-pay]', sheet), info(state.pick));
+        cards.forEach((c) => fill(c, c.dataset));
+        offers.forEach((o) => fill(o, cards.find((c) => c.dataset.tariff === o.dataset.offer).dataset));
       };
-      const set = (k, v) => { if (state[k] !== v) { state[k] = v; render(); } };
       [box, sheet].forEach((sc) => {
-        $$('[data-term-btn]', sc).forEach((b) => b.addEventListener('click', () => set('term', b.dataset.termBtn)));
+        $$('[data-term-btn]', sc).forEach((b) => b.addEventListener('click', () => { term = b.dataset.termBtn; render(); }));
         // стрелки переключают радиогруппу, как у нативных радио
         $$('[role="radiogroup"]', sc).forEach((g) => g.addEventListener('keydown', (e) => {
           const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
@@ -612,7 +598,6 @@
           n.click(); n.focus();
         }));
       });
-      optEls.forEach((o) => o.addEventListener('click', () => set('pick', o.dataset.opt)));
       render();
     }
 
@@ -655,10 +640,13 @@
       });
 
       /* отзывы: заголовок бледнеет, когда на него наезжают карточки, — тексты на фото читаются */
-      gsap.fromTo('[data-reviews-title]', { opacity: 1 }, { opacity: 0.1, ease: 'none', scrollTrigger: { trigger: '[data-rv]', start: 'top 74%', end: 'top 38%', scrub: true } });
+      gsap.fromTo('[data-reviews-title]', { opacity: 1 }, {
+        opacity: () => (isDesk() ? 0.1 : 0), ease: 'none',
+        scrollTrigger: { trigger: '[data-rv]', start: () => (isDesk() ? 'top 70%' : 'top 34%'), end: () => (isDesk() ? 'top 36%' : 'top 14%'), scrub: true, invalidateOnRefresh: true },
+      });
 
       /* общая кнопка внизу не нужна там, где есть свои: шаги, тарифы; подвал не перекрываем */
-      ScrollTrigger.create({ trigger: '#how', start: 'top 65%', end: 'bottom 65%', onToggle: (self) => setAway('how', self.isActive) });
+      ScrollTrigger.create({ trigger: '#how', start: 'top 92%', end: 'bottom 65%', onToggle: (self) => setAway('how', self.isActive) });
       ScrollTrigger.create({ trigger: '#pricing', start: 'top 75%', end: 'bottom 30%', onToggle: (self) => setAway('pricing', self.isActive) });
       ScrollTrigger.create({ trigger: '[data-footer]', start: 'top bottom-=30', end: 'bottom top', onToggle: (self) => setAway('footer', self.isActive) });
 

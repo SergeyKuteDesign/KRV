@@ -130,23 +130,37 @@
       <span class="sheet__handle" data-drag-handle aria-hidden="true"></span>
       <button class="sheet__close" type="button" data-close aria-label="Закрыть"><svg><use href="#close"/></svg></button>
       <h2 class="access__title" id="access-title">Выбери&nbsp;доступ</h2>
-      <!-- цены и ссылки берутся из карточек блока #pricing, срок и вариант общие -->
+      <!-- цены и ссылки берутся из карточек блока #pricing, срок общий; у каждого тарифа своя кнопка -->
       <div class="sheet-tariffs" data-sheet-tariffs>
         <div class="term-switch" role="radiogroup" aria-label="Срок доступа">
           <button type="button" role="radio" aria-checked="true" data-term-btn="year">Год</button>
           <button type="button" role="radio" aria-checked="false" data-term-btn="q">3&nbsp;месяца</button>
         </div>
-        <div class="opts" role="radiogroup" aria-label="Вариант тарифа">
-          <button class="opt is-selected" type="button" role="radio" aria-checked="true" data-opt="solo">
-            <span class="opt__name">Без&nbsp;чата</span><b class="opt__price" data-price>1&nbsp;990&nbsp;₽</b>
-          </button>
-          <button class="opt" type="button" role="radio" aria-checked="false" data-opt="chat">
-            <span class="opt__name">С&nbsp;чатом</span><b class="opt__price" data-price>2&nbsp;490&nbsp;₽</b>
-          </button>
+        <div class="offers">
+          <article class="offer offer--solo" data-offer="solo">
+            <div class="offer__top">
+              <h3 class="offer__name">Без&nbsp;чата</h3>
+              <p class="offer__price"><s data-old>2&nbsp;490&nbsp;₽</s> <b data-price>1&nbsp;990&nbsp;₽</b></p>
+              <a class="btn btn--clay" href="/buy/3tarif" target="_blank" rel="noopener" data-pay>Оплатить</a>
+            </div>
+            <ul class="offer__incl">
+              <li><svg aria-hidden="true"><use href="#check"/></svg>Приложение и&nbsp;закрытый Telegram-&#8288;канал</li>
+              <li><svg aria-hidden="true"><use href="#check"/></svg>Рационы, видеорецепты и&nbsp;списки покупок</li>
+            </ul>
+          </article>
+          <article class="offer offer--chat" data-offer="chat">
+            <div class="offer__top">
+              <h3 class="offer__name">С&nbsp;чатом</h3>
+              <p class="offer__price"><s data-old>2&nbsp;990&nbsp;₽</s> <b data-price>2&nbsp;490&nbsp;₽</b></p>
+              <a class="btn btn--lime" href="/buy/4tarif" target="_blank" rel="noopener" data-pay>Оплатить</a>
+            </div>
+            <ul class="offer__incl">
+              <li><svg aria-hidden="true"><use href="#check"/></svg>Всё, что&nbsp;в&nbsp;тарифе без&nbsp;чата</li>
+              <li><svg aria-hidden="true"><use href="#check"/></svg>Общий чат и&nbsp;мои&nbsp;ответы на&nbsp;вопросы</li>
+            </ul>
+          </article>
         </div>
-        <a class="btn btn--clay" href="/buy/3tarif" target="_blank" rel="noopener" data-pay>Оплатить <span data-total>1&nbsp;990&nbsp;₽</span></a>
       </div>
-      <a class="access__more" href="#pricing">Что&nbsp;входит в&nbsp;тарифы</a>
     </div>
   </div>
 
@@ -208,6 +222,7 @@
           <h2 class="hero__say">Представь, что&nbsp;тебе больше не&nbsp;нужно думать, <em>что&nbsp;приготовить</em></h2>
           <p class="hero__pain">Ты&nbsp;устала не&nbsp;от&nbsp;готовки, а&nbsp;от&nbsp;вечного «Что&nbsp;поесть?». Каждый день одно и&nbsp;то&nbsp;же: придумать меню, подбить под&nbsp;КБЖУ, купить продукты. А&nbsp;хочется просто открыть холодильник и&nbsp;знать, что&nbsp;сегодня на&nbsp;ужин.</p>
           <p class="hero__pain hero__pain--strong">Со&nbsp;всем этим я&nbsp;уже&nbsp;разобралась за&nbsp;тебя.</p>
+          <a class="hero__more" href="#how"><span class="sr-only">Дальше: как&nbsp;это&nbsp;работает</span><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 6.5l10 8 10-8"/><path d="M6 17l10 8 10-8"/></svg></a>
         </div>
         <div class="hero__media" data-hero-media>
           <!-- кадр из видео виден сразу; само видео грузится после загрузки страницы и плавно проявляется поверх.
@@ -257,10 +272,10 @@
         </article>
       </div>
       <div class="steps__tabs" role="tablist" aria-label="Шаги" data-steps-tabs>
-        <button class="step-tab is-active" type="button" role="tab" id="step-tab-1" aria-controls="step-1" aria-selected="true" data-step-tab><img src="assets/img/step-1-thumb.webp" alt="" width="165" height="126" loading="lazy" decoding="async"><span class="step-tab__num" aria-hidden="true">1</span><span class="step-tab__text">Выбираешь рацион</span><span class="step-tab__fill" aria-hidden="true"><span class="step-tab__num">1</span><span class="step-tab__text">Выбираешь рацион</span></span></button>
-        <button class="step-tab" type="button" role="tab" id="step-tab-2" aria-controls="step-2" aria-selected="false" tabindex="-1" data-step-tab><img src="assets/img/step-2-thumb.webp" alt="" width="165" height="126" loading="lazy" decoding="async"><span class="step-tab__num" aria-hidden="true">2</span><span class="step-tab__text">Покупаешь по&nbsp;списку</span><span class="step-tab__fill" aria-hidden="true"><span class="step-tab__num">2</span><span class="step-tab__text">Покупаешь по&nbsp;списку</span></span></button>
-        <button class="step-tab" type="button" role="tab" id="step-tab-3" aria-controls="step-3" aria-selected="false" tabindex="-1" data-step-tab><img src="assets/img/step-3-thumb.webp" alt="" width="165" height="126" loading="lazy" decoding="async"><span class="step-tab__num" aria-hidden="true">3</span><span class="step-tab__text">Готовишь по&nbsp;видео</span><span class="step-tab__fill" aria-hidden="true"><span class="step-tab__num">3</span><span class="step-tab__text">Готовишь по&nbsp;видео</span></span></button>
-        <button class="step-tab" type="button" role="tab" id="step-tab-4" aria-controls="step-4" aria-selected="false" tabindex="-1" data-step-tab><img src="assets/img/step-4-thumb.webp" alt="" width="165" height="126" loading="lazy" decoding="async"><span class="step-tab__num" aria-hidden="true">4</span><span class="step-tab__text">Ешь три&nbsp;дня</span><span class="step-tab__fill" aria-hidden="true"><span class="step-tab__num">4</span><span class="step-tab__text">Ешь три&nbsp;дня</span></span></button>
+        <button class="step-tab is-active" type="button" role="tab" id="step-tab-1" aria-controls="step-1" aria-selected="true" data-step-tab><img src="assets/img/step-1-thumb.webp" alt="" width="165" height="126" loading="lazy" decoding="async"><span class="step-tab__text">Выбираешь рацион</span><span class="step-tab__fill" aria-hidden="true"><span class="step-tab__text">Выбираешь рацион</span></span></button>
+        <button class="step-tab" type="button" role="tab" id="step-tab-2" aria-controls="step-2" aria-selected="false" tabindex="-1" data-step-tab><img src="assets/img/step-2-thumb.webp" alt="" width="165" height="126" loading="lazy" decoding="async"><span class="step-tab__text">Покупаешь по&nbsp;списку</span><span class="step-tab__fill" aria-hidden="true"><span class="step-tab__text">Покупаешь по&nbsp;списку</span></span></button>
+        <button class="step-tab" type="button" role="tab" id="step-tab-3" aria-controls="step-3" aria-selected="false" tabindex="-1" data-step-tab><img src="assets/img/step-3-thumb.webp" alt="" width="165" height="126" loading="lazy" decoding="async"><span class="step-tab__text">Готовишь по&nbsp;видео</span><span class="step-tab__fill" aria-hidden="true"><span class="step-tab__text">Готовишь по&nbsp;видео</span></span></button>
+        <button class="step-tab" type="button" role="tab" id="step-tab-4" aria-controls="step-4" aria-selected="false" tabindex="-1" data-step-tab><img src="assets/img/step-4-thumb.webp" alt="" width="165" height="126" loading="lazy" decoding="async"><span class="step-tab__text">Ешь три&nbsp;дня</span><span class="step-tab__fill" aria-hidden="true"><span class="step-tab__text">Ешь три&nbsp;дня</span></span></button>
       </div>
     </section>
 
@@ -269,20 +284,24 @@
       <h2 class="why__title" id="why-title" data-reveal>Почему <em>это&nbsp;работает</em></h2>
       <div class="why__grid">
         <article class="why__card why__card--lime">
-          <div class="why__copy"><h3>Дефицит без&nbsp;голода</h3><p>Привычная еда, посчитанная так, что&nbsp;ты&nbsp;сыта, а&nbsp;вес уходит.</p></div>
-          <img class="why__img" src="assets/img/why-1.webp" alt="Рацион с сэндвичами, салатом и шоколадкой" width="640" height="640" loading="lazy" decoding="async">
+          <img class="why__img" src="assets/img/reason-1-1200.webp" srcset="assets/img/reason-1-720.webp 720w, assets/img/reason-1-1200.webp 1200w" sizes="(min-width: 768px) 46vw, 94vw" alt="Рацион с сэндвичами, салатом и шоколадкой" width="1200" height="750" loading="lazy" decoding="async">
+          <h3>Дефицит без&nbsp;голода</h3>
+          <p>Привычная еда, посчитанная так, что&nbsp;ты&nbsp;сыта, а&nbsp;вес уходит.</p>
         </article>
         <article class="why__card why__card--clay">
-          <div class="why__copy"><h3>Десерты в&nbsp;каждом&nbsp;рационе</h3><p>Без&nbsp;запретов и&nbsp;чувства вины: сладкое уже&nbsp;вписано в&nbsp;калории.</p></div>
-          <img class="why__img" src="assets/img/why-2.webp" alt="Рацион с пирожными, печеньем и рулетами" width="640" height="640" loading="lazy" decoding="async">
+          <img class="why__img" src="assets/img/reason-2-1200.webp" srcset="assets/img/reason-2-720.webp 720w, assets/img/reason-2-1200.webp 1200w" sizes="(min-width: 768px) 46vw, 94vw" alt="Рацион с пирожными, печеньем и рулетами" width="1200" height="750" loading="lazy" decoding="async">
+          <h3>Десерты в&nbsp;каждом&nbsp;рационе</h3>
+          <p>Без&nbsp;запретов и&nbsp;чувства вины: сладкое уже&nbsp;вписано в&nbsp;калории.</p>
         </article>
         <article class="why__card why__card--sage">
-          <div class="why__copy"><h3>Меньше решений&nbsp;— меньше&nbsp;стресса</h3><p>Завтрак, обед, ужин и&nbsp;десерт уже&nbsp;ждут в&nbsp;холодильнике.</p></div>
-          <img class="why__img" src="assets/img/why-3.webp" alt="Стопки контейнеров с готовой едой" width="640" height="640" loading="lazy" decoding="async">
+          <img class="why__img" src="assets/img/reason-3-1200.webp" srcset="assets/img/reason-3-720.webp 720w, assets/img/reason-3-1200.webp 1200w" sizes="(min-width: 768px) 46vw, 94vw" alt="Стопки контейнеров с готовой едой" width="1200" height="750" loading="lazy" decoding="async">
+          <h3>Меньше решений&nbsp;— меньше&nbsp;стресса</h3>
+          <p>Завтрак, обед, ужин и&nbsp;десерт уже&nbsp;ждут в&nbsp;холодильнике.</p>
         </article>
         <article class="why__card why__card--olive">
-          <div class="why__copy"><h3>Одна готовка на&nbsp;всю&nbsp;семью</h3><p>Едят и&nbsp;мужчины, и&nbsp;маленькие привереды&nbsp;— порции у&nbsp;каждого свои.</p></div>
-          <img class="why__img" src="assets/img/why-4.webp" alt="Большой рацион: креветки с овощами, гречка, десерты" width="640" height="640" loading="lazy" decoding="async">
+          <img class="why__img" src="assets/img/reason-4-1200.webp" srcset="assets/img/reason-4-720.webp 720w, assets/img/reason-4-1200.webp 1200w" sizes="(min-width: 768px) 46vw, 94vw" alt="Большой рацион: креветки с овощами, гречка, десерты" width="1200" height="750" loading="lazy" decoding="async">
+          <h3>Одна готовка на&nbsp;всю&nbsp;семью</h3>
+          <p>Едят и&nbsp;мужчины, и&nbsp;маленькие привереды&nbsp;— порции у&nbsp;каждого свои.</p>
         </article>
       </div>
     </section>
@@ -372,26 +391,26 @@
                data-year-price="1990" data-year-old="2490" data-year-href="/buy/3tarif"
                data-q-price="990" data-q-href="/buy/1tarif">
             <h3 class="tariff__name">Без&nbsp;чата</h3>
-            <p class="tariff__price"><b data-price>1&nbsp;990&nbsp;₽</b> <s data-old>2&nbsp;490&nbsp;₽</s><span class="tariff__per" data-per>за&nbsp;год</span></p>
+            <p class="tariff__price"><b data-price>1&nbsp;990&nbsp;₽</b> <s data-old>2&nbsp;490&nbsp;₽</s></p>
             <ul class="tariff__incl">
               <li><svg aria-hidden="true"><use href="#check"/></svg>Приложение и&nbsp;закрытый Telegram-&#8288;канал</li>
               <li><svg aria-hidden="true"><use href="#check"/></svg>Все&nbsp;рационы и&nbsp;видеорецепты</li>
               <li><svg aria-hidden="true"><use href="#check"/></svg>Списки покупок и&nbsp;трекер питания</li>
               <li><svg aria-hidden="true"><use href="#check"/></svg>Новые рационы в&nbsp;подписке</li>
             </ul>
-            <a class="btn btn--clay" href="/buy/3tarif" target="_blank" rel="noopener" data-pay>Оплатить <span data-total>1&nbsp;990&nbsp;₽</span></a>
+            <a class="btn btn--clay" href="/buy/3tarif" target="_blank" rel="noopener" data-pay>Оплатить</a>
           </article>
           <article class="tariff tariff--chat" data-tariff="chat" data-name="С чатом"
                data-year-price="2490" data-year-old="2990" data-year-href="/buy/4tarif"
                data-q-price="1190" data-q-href="/buy/2tarif">
             <h3 class="tariff__name">С&nbsp;чатом</h3>
-            <p class="tariff__price"><b data-price>2&nbsp;490&nbsp;₽</b> <s data-old>2&nbsp;990&nbsp;₽</s><span class="tariff__per" data-per>за&nbsp;год</span></p>
+            <p class="tariff__price"><b data-price>2&nbsp;490&nbsp;₽</b> <s data-old>2&nbsp;990&nbsp;₽</s></p>
             <ul class="tariff__incl">
               <li><svg aria-hidden="true"><use href="#check"/></svg>Всё, что&nbsp;в&nbsp;тарифе без&nbsp;чата</li>
               <li><svg aria-hidden="true"><use href="#check"/></svg>Общий чат с&nbsp;участницами</li>
               <li><svg aria-hidden="true"><use href="#check"/></svg>Отвечаю на&nbsp;вопросы о&nbsp;готовке и&nbsp;питании</li>
             </ul>
-            <a class="btn btn--lime" href="/buy/4tarif" target="_blank" rel="noopener" data-pay>Оплатить <span data-total>2&nbsp;490&nbsp;₽</span></a>
+            <a class="btn btn--lime" href="/buy/4tarif" target="_blank" rel="noopener" data-pay>Оплатить</a>
           </article>
         </div>
         <p class="tariffs__note">Вопросы по&nbsp;оплате&nbsp;— <a href="/support">в&nbsp;поддержку</a></p>

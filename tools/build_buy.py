@@ -25,21 +25,19 @@ BY_N = {t["n"]: t for t in TARIFFS}
 ROWS = [("Год", [3, 4]), ("3 месяца", [1, 2])]
 DEFAULT_N = 3
 
+# состав тот же, что в блоке «Выбери свой доступ» на главной
 INCLUDED = [
-    "Приложение «Что поесть»",
-    "Закрытый Telegram-канал",
-    "Все рационы и рецепты",
-    "Трекер питания",
-    "Список покупок",
-    "Пошаговое приготовление",
-    "Новые рационы — в подписке",
+    "Приложение и закрытый Telegram-канал",
+    "Все рационы и видеорецепты",
+    "Списки покупок и трекер питания",
+    "Новые рационы в подписке",
 ]
-CHAT = "Закрытый чат, где я отвечаю на вопросы"
+CHAT = ["Общий чат с участницами", "Отвечаю на вопросы о готовке и питании"]
 OFERTA = "https://telegra.ph/Publichnaya-oferta-na-zaklyuchenie-abonentskogo-dogovora-na-okazanie-uslug-po-dostupu-k-informacionnym-materialam-v-Telegram-kan-08-24-3"
 POLICY = "https://telegra.ph/Politika-obrabotki-personalnyh-dannyh-politika-konfidencialnosti-10-29"
 
 NB = "\u00a0"
-ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+CHECK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 
 
 def rub(n: int) -> str:
@@ -55,10 +53,6 @@ def label(t) -> str:
     return f"{t['term']} · {variant(t)}"
 
 
-def old_html(t) -> str:
-    return f' <s aria-label="прежняя цена {rub(t["old"])}">{rub(t["old"])}</s>' if t["old"] else ""
-
-
 def checkout(sel: int, mode: str) -> str:
     """mode: link | form | test"""
     t = BY_N[sel]
@@ -69,47 +63,45 @@ def checkout(sel: int, mode: str) -> str:
         cards = []
         for n in ns:
             x = BY_N[n]
-            per = round(x["price"] / x["months"])
-            what = "приложение + канал + закрытый чат" if x["chat"] else "приложение + закрытый канал"
-            cards.append(f"""          <label class="opt">
-            <input type="radio" name="tariff" value="{n}" {"checked " if n == sel else ""}data-label="{label(x)}" data-price="{rub(x['price'])}" data-old="{rub(x['old']) if x['old'] else ''}" {f'data-href="{x["toolsy"]}" ' if not form else ''}data-path="/buy/{n}tarif">
-            <span class="opt__dot" aria-hidden="true"></span>
-            <span class="opt__name">{variant(x).capitalize()}</span>
-            <span class="opt__what">{what}</span>
-            <span class="opt__price"><b>{rub(x['price'])}</b>{old_html(x)}</span>
-            <span class="opt__per">{x['term_for'].replace('на ', 'за ', 1)} · ≈{NB}{rub(per)} в{NB}месяц</span>
-          </label>""")
-        rows.append(f"""        <div class="term">
-          <p class="term__t">{title}{' <span class="tag">выгоднее</span>' if title == 'Год' else ''}</p>
+            old = f'<s aria-label="прежняя цена {rub(x["old"])}">{rub(x["old"])}</s>' if x["old"] else ""
+            cards.append(f"""            <label class="opt">
+              <input type="radio" name="tariff" value="{n}" {"checked " if n == sel else ""}data-label="{label(x)}" data-price="{rub(x['price'])}" data-old="{rub(x['old']) if x['old'] else ''}" {'data-chat ' if x["chat"] else ''}{f'data-href="{x["toolsy"]}" ' if not form else ''}data-path="/buy/{n}tarif">
+              <span class="opt__name">{variant(x).capitalize()}</span>
+              <span class="opt__mark">{CHECK}</span>
+              <span class="opt__price"><b>{rub(x['price'])}</b> {old}</span>
+            </label>""")
+        rows.append(f"""        <div class="term" role="group" aria-label="{title}">
+          <p class="term__t">{title}</p>
           <div class="term__opts">
 {chr(10).join(cards)}
           </div>
         </div>""")
-    cmp_rows = "\n".join(f'            <tr><th scope="row">{html.escape(x)}</th><td><i class="y" aria-label="есть"></i></td><td><i class="y" aria-label="есть"></i></td></tr>' for x in INCLUDED)
-    cmp_rows += f'\n            <tr><th scope="row">{CHAT}</th><td><i class="n" aria-label="нет"></i></td><td><i class="y" aria-label="есть"></i></td></tr>'
+    incl = "\n".join(f"          <li>{CHECK}{html.escape(x)}</li>" for x in INCLUDED)
+    incl += "\n" + "\n".join(f'          <li data-chat-only{"" if t["chat"] else " hidden"}>{CHECK}{html.escape(x)}</li>' for x in CHAT)
 
     if form:
         contacts = f"""
-      <fieldset class="box">
-        <legend class="box__t"><span>2</span> Куда прислать доступ</legend>
-        <div class="fields">
-          <label class="field"><span class="field__l">Почта</span>
-            <input type="email" name="email" required maxlength="64" autocomplete="email" inputmode="email" placeholder="you@mail.ru"></label>
-          <label class="field"><span class="field__l">Ник в{NB}Telegram</span>
-            <span class="field__at"><input type="text" name="tg" required maxlength="33" pattern="@?[A-Za-z0-9_]{{5,32}}" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@nickname" title="Ник в Telegram: латиница, цифры и _, от 5 символов"></span></label>
-        </div>
-        <p class="hint">Доступ к{NB}приложению и{NB}закрытому каналу пришлём на{NB}почту и{NB}в{NB}Telegram в{NB}течение 24{NB}часов после оплаты. Чек придёт на{NB}почту.</p>
+        <fieldset class="box">
+          <legend class="box__t">Куда прислать доступ</legend>
+          <div class="fields">
+            <label class="field"><span class="field__l">Почта</span>
+              <input type="email" name="email" required maxlength="64" autocomplete="email" inputmode="email" placeholder="you@mail.ru"></label>
+            <label class="field"><span class="field__l">Ник в{NB}Telegram</span>
+              <input type="text" name="tg" required maxlength="33" pattern="@?[A-Za-z0-9_]{{5,32}}" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@nickname" title="Ник в Telegram: латиница, цифры и _, от 5 символов"></label>
+          </div>
+          <p class="hint">Доступ к{NB}приложению и{NB}закрытому каналу пришлём на{NB}почту и{NB}в{NB}Telegram в{NB}течение 24{NB}часов после оплаты. Чек придёт на{NB}почту.</p>
+        </fieldset>"""
+        agree = f"""
         <label class="agree"><input type="checkbox" name="consent" value="1" required>
-          <span>Принимаю условия <a href="{OFERTA}" target="_blank" rel="noopener">оферты</a> и{NB}даю согласие на{NB}обработку персональных данных по{NB}<a href="{POLICY}" target="_blank" rel="noopener">политике</a></span></label>
-      </fieldset>"""
-        pay = f'<button class="pay" type="submit"><span>оплатить</span>{ARROW}</button>'
-        note = f"Оплата картой на{NB}защищённой странице Т-Банка. Вопросы по{NB}оплате и{NB}доступу{NB}— <a href=\"/support\">в{NB}поддержку</a>."
+          <span>Принимаю условия <a href="{OFERTA}" target="_blank" rel="noopener">оферты</a> и{NB}даю согласие на{NB}обработку персональных данных по{NB}<a href="{POLICY}" target="_blank" rel="noopener">политике</a></span></label>"""
+        pay = '<button class="pay pay--lime" type="submit"><span>Оплатить</span></button>'
+        note = f"Оплата картой на{NB}защищённой странице <span class='nw'>Т-Банка</span>. Вопросы{NB}— <a href=\"/support\">в{NB}поддержку</a>"
         open_form = f'<form class="buy" method="post" action="/api/pay/init" data-buy data-mode="{mode}">' + ('\n      <input type="hidden" name="test" value="1">' if mode == "test" else "")
     else:
-        contacts = ""
-        pay = f'<a class="pay" href="{t["toolsy"]}" data-pay><span>оплатить</span>{ARROW}</a>'
-        note = f"Вопросы по{NB}оплате и{NB}доступу{NB}— <a href=\"/support\">в{NB}поддержку</a>."
-        open_form = f'<form class="buy" action="#" data-buy data-mode="link">'
+        contacts = agree = ""
+        pay = f'<a class="pay pay--lime" href="{t["toolsy"]}" data-pay><span>Оплатить</span></a>'
+        note = f"Вопросы по{NB}оплате и{NB}доступу{NB}— <a href=\"/support\">в{NB}поддержку</a>"
+        open_form = '<form class="buy" action="#" data-buy data-mode="link">'
     test_banner = '\n    <p class="banner banner--test">Тестовый режим: оплата через тестовый терминал Т-Банка, деньги не списываются.</p>' if mode == "test" else ""
     title = "Оформление доступа · Что поесть" if path == "/buy/" else f"{label(t)} — {rub(t['price'])} · Что поесть"
     robots = "noindex, nofollow" if mode == "test" else "noindex, follow"
@@ -117,33 +109,27 @@ def checkout(sel: int, mode: str) -> str:
                        robots=robots, path=path, css=CSS + BUY_CSS, back_href="/support", back="Поддержка")
     return head + f"""
   <main class="wrap">
-    <header class="intro">
-      <p class="kicker">Тарифы</p>
-      <h1 class="name">Оформление <em>доступа</em></h1>
-      <p class="lead">Приложение и{NB}закрытый Telegram-канал на{NB}весь оплаченный срок. Выбери срок и{NB}нужен{NB}ли тебе чат.</p>
-    </header>{test_banner}
-    <p class="banner banner--err" data-err hidden></p>
+    <h1 class="name">Оформление <em>доступа</em></h1>{test_banner}
+    <p class="banner banner--err" data-err role="alert" hidden></p>
 
     {open_form}
-      <fieldset class="box">
-        <legend class="box__t"><span>1</span> Выбери тариф</legend>
+      <div class="buy__main">
+        <fieldset class="box">
+          <legend class="box__t">Выбери тариф</legend>
+          <p class="box__sub">Приложение, закрытый канал и{NB}все рационы есть в{NB}любом тарифе. С{NB}чатом ещё отвечаю на{NB}твои вопросы.</p>
 {chr(10).join(rows)}
-        <details class="cmp">
-          <summary>Что входит в{NB}тарифы<i aria-hidden="true"></i></summary>
-          <table>
-            <thead><tr><td></td><th scope="col">Без{NB}чата</th><th scope="col">С{NB}чатом</th></tr></thead>
-            <tbody>
-{cmp_rows}
-            </tbody>
-          </table>
-        </details>
-      </fieldset>
-{contacts}
-      <div class="checkout">
-        <p class="sum" aria-live="polite"><span class="sum__pick" data-pick>{label(t)}</span><span class="sum__total">к{NB}оплате <b data-total>{rub(t['price'])}</b> <s data-total-old{'' if t['old'] else ' hidden'}>{rub(t['old']) if t['old'] else ''}</s></span></p>
-        {pay}
+        </fieldset>{contacts}
       </div>
-      <p class="note">{note}</p>
+
+      <aside class="total" aria-label="Твой заказ">
+        <p class="total__pick" data-pick aria-live="polite">{label(t)}</p>
+        <p class="total__price"><b data-total>{rub(t['price'])}</b> <s data-total-old{'' if t['old'] else ' hidden'}>{rub(t['old']) if t['old'] else ''}</s></p>
+        <ul class="total__incl">
+{incl}
+        </ul>{agree}
+        {pay}
+        <p class="note">{note}</p>
+      </aside>
     </form>
   </main>
 
@@ -160,19 +146,17 @@ def result_page(kind: str) -> str:
     head = HEAD.format(title=("Оплата прошла" if ok else "Оплата не прошла") + " · Что поесть", desc="Что поесть — оплата доступа.",
                        robots="noindex, nofollow", path=f"/buy/{kind}", css=CSS + SUP_CSS + BUY_CSS, back_href="/support", back="Поддержка")
     if ok:
-        body = f"""      <p class="kicker">Оплата</p>
-      <h1 class="name">Спасибо! <em>Оплата прошла</em></h1>
+        body = f"""      <h1 class="name">Спасибо! <em>Оплата прошла</em></h1>
       <p class="sup__lead">Доступ к{NB}приложению и{NB}закрытому каналу пришлём на{NB}почту и{NB}в{NB}Telegram, которые ты указала, в{NB}течение 24{NB}часов. Чек уже отправлен на{NB}почту.</p>
       <div class="sup__tip">
         <p class="sup__tip-t">Если за{NB}сутки ничего не{NB}пришло</p>
         <ul><li>проверь папку «Спам» в{NB}почте;</li><li>напиши <a href="/support">в{NB}поддержку</a>{NB}— укажи почту и{NB}ник, которые вводила при оплате.</li></ul>
       </div>
-      <p class="res__go"><a class="pay" href="/"><span>на{NB}главную</span>{ARROW}</a></p>"""
+      <p class="res__go"><a class="pay" href="/"><span>На{NB}главную</span></a></p>"""
     else:
-        body = f"""      <p class="kicker">Оплата</p>
-      <h1 class="name">Оплата <em>не{NB}прошла</em></h1>
+        body = f"""      <h1 class="name">Оплата <em>не{NB}прошла</em></h1>
       <p class="sup__lead">Деньги не{NB}списаны. Попробуй ещё раз или другой картой. Если не{NB}получается{NB}— напиши <a href="/support">в{NB}поддержку</a>, поможем.</p>
-      <p class="res__go"><a class="pay" href="/buy/"><span>попробовать ещё раз</span>{ARROW}</a></p>"""
+      <p class="res__go"><a class="pay" href="/buy/"><span>Попробовать ещё раз</span></a></p>"""
     return head + f"""
   <main class="wrap">
     <section class="sup res">
@@ -194,74 +178,36 @@ CSS = r"""    @font-face { font-family: "Lobster"; font-display: swap; src: url(
     @font-face { font-family: "Geist"; font-weight: 400 600; font-display: swap; src: url("/assets/fonts/geist-rub.woff2") format("woff2"); unicode-range: U+20BD; }
     @font-face { font-family: "Geist"; font-weight: 400 600; font-display: swap; src: url("/assets/fonts/geist-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
     @font-face { font-family: "Geist"; font-weight: 400 600; font-display: swap; src: url("/assets/fonts/geist-cyrillic.woff2") format("woff2"); unicode-range: U+0400-045F; }
-    :root { --milk: #F7F5EC; --paper: #FFFDF6; --cream: #EEE9DA; --ink: #1D1B14; --ink-2: #4B483B; --ink-3: #6B6754; --olive: #5E6A3A; --olive-deep: #2E3520; --lime: #DCE7A9; --clay: #96583F; --clay-deep: #7A4632; --line: rgba(29, 27, 20, .13);
-      --display: "Noto Serif Display", "Times New Roman", Georgia, serif; --sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; --g: clamp(16px, 4vw, 40px); }
+    :root { --milk: #F7F5EC; --paper: #FFFDF6; --cream: #EEE9DA; --ink: #1D1B14; --ink-2: #4B483B; --ink-3: #6B6754; --olive: #5E6A3A; --olive-deep: #2E3520; --lime: #DCE7A9; --clay: #96583F; --clay-deep: #7A4632;
+      --display: "Noto Serif Display", "Times New Roman", Georgia, serif; --sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; --g: clamp(16px, 4vw, 40px); --w: 1120px; }
     *, *::before, *::after { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
-    body { margin: 0; min-height: 100svh; display: flex; flex-direction: column; background: var(--milk); color: var(--ink); font: 400 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+    body { margin: 0; min-height: 100svh; display: flex; flex-direction: column; background: var(--cream); color: var(--ink); font: 400 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
     h1, h2, p, ul { margin: 0; padding: 0; }
     ul { list-style: none; }
     a { color: inherit; }
-    a:focus-visible { outline: 2px solid var(--clay); outline-offset: 3px; border-radius: 6px; }
-    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 2px solid var(--clay); outline-offset: 3px; border-radius: 6px; }
 
-    .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: min(100%, 1120px); margin: 0 auto; padding: 18px var(--g); }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: min(100%, calc(var(--w) + 2 * var(--g))); margin: 0 auto; padding: 18px var(--g); }
     .logo { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
     .logo img { width: 44px; height: 44px; }
     .logo span { font-family: "Lobster", Georgia, serif; font-size: 26px; line-height: 1; color: var(--olive-deep); }
-    .back { font-size: 14.5px; font-weight: 500; color: var(--olive); text-decoration: underline; text-underline-offset: 4px; }
+    .back { font-size: 15px; font-weight: 500; text-underline-offset: 5px; text-decoration-color: rgba(29, 27, 20, .3); }
 
-    .wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 22px; width: 100%; padding: clamp(8px, 3vh, 36px) var(--g) 40px; }
-    .card { width: min(100%, 560px); padding: clamp(26px, 4vh, 40px) clamp(22px, 4vw, 40px); background: var(--paper); border-radius: 12px; outline: 2px solid var(--olive); outline-offset: -10px; box-shadow: 0 30px 70px -40px rgba(29, 27, 20, .55); }
-    .kicker { font-size: 12.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
-    .name { margin-top: 6px; font-family: var(--display); font-stretch: 62.5%; font-weight: 400; font-size: clamp(42px, 9vw, 60px); line-height: .95; color: var(--ink); }
-    .what { margin-top: 10px; font-size: 15.5px; color: var(--ink-2); }
-    .price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-top: 18px; }
-    .price b { font-family: var(--display); font-stretch: 62.5%; font-weight: 400; font-size: clamp(60px, 14vw, 90px); line-height: .9; color: var(--olive-deep); white-space: nowrap; }
-    s { font-size: 17px; color: var(--ink-3); text-decoration-thickness: 1.5px; white-space: nowrap; }
-    .per { margin-top: 8px; font-size: 14.5px; color: var(--ink-2); }
-
-    .incl { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
-    .incl__t { font-size: 12.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 8px; }
-    .incl li { position: relative; padding: 5px 0 5px 28px; font-size: 15.5px; line-height: 1.35; color: var(--ink-2); }
-    .incl li::before { content: ""; position: absolute; left: 3px; top: 10px; width: 12px; height: 6px; border-left: 1.5px solid var(--olive); border-bottom: 1.5px solid var(--olive); transform: rotate(-45deg); }
-    .incl li.no { color: var(--ink-3); }
-    .incl li.no::before, .incl li.no::after { content: ""; position: absolute; left: 3px; top: 13px; width: 13px; height: 1.5px; border: 0; background: var(--clay); transform: rotate(45deg); }
-    .incl li.no::after { transform: rotate(-45deg); }
-
-    .checkout { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 24px; padding: 10px 10px 10px 22px; border-radius: 999px; background: var(--milk); box-shadow: inset 0 0 0 1px var(--line); }
-    .sum { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-    .sum__pick { font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
-    .sum__total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-size: 14px; color: var(--ink-2); }
-    .sum__total b { font-family: var(--display); font-stretch: 62.5%; font-weight: 400; font-size: 32px; line-height: .95; color: var(--olive-deep); white-space: nowrap; }
-    .sum__total s { font-size: 14px; }
-    .pay { flex: none; display: inline-flex; align-items: center; gap: 14px; height: 56px; padding: 0 9px 0 26px; border-radius: 999px; background: var(--clay); color: var(--milk); text-decoration: none; font-family: var(--display); font-stretch: 62.5%; font-style: italic; font-size: 24px; line-height: 1; transition: background-color .35s; }
-    .pay span { padding-bottom: 3px; }
-    .pay svg { width: 38px; height: 38px; padding: 10px; border-radius: 50%; background: rgba(255, 255, 255, .18); transition: transform .5s cubic-bezier(.22, 1, .36, 1); }
+    .wrap { flex: 1; width: min(100%, calc(var(--w) + 2 * var(--g))); margin: 0 auto; padding: clamp(8px, 3vh, 32px) var(--g) 48px; }
+    .name { font-family: var(--display); font-stretch: 62.5%; font-weight: 400; letter-spacing: -.01em; font-size: clamp(42px, 7vw, 84px); line-height: .95; text-wrap: balance; }
+    .name em { font-style: italic; color: var(--olive); }
+    .pay { display: flex; align-items: center; justify-content: center; width: 100%; height: 60px; padding: 0 30px 3px; border: 0; border-radius: 999px; background: var(--clay); color: var(--milk); text-decoration: none; font-family: var(--display); font-stretch: 62.5%; font-style: italic; font-size: 25px; line-height: 1; cursor: pointer; transition: background-color .25s; }
     .pay:hover { background: var(--clay-deep); }
-    .pay:hover svg { transform: rotate(-45deg); }
-    .note { margin-top: 14px; font-size: 13px; line-height: 1.45; color: var(--ink-3); text-align: center; }
+    .pay:focus-visible { border-radius: 999px; }
+    .pay--lime { background: var(--lime); color: var(--olive-deep); }
+    .pay--lime:hover { background: var(--paper); }
+    .pay:disabled { opacity: .7; cursor: default; }
 
-    .sw { width: min(100%, 560px); }
-    .sw__t { margin-bottom: 8px; font-size: 12.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); text-align: center; }
-    .sw__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .sw__i { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border-radius: 16px; background: var(--cream); text-decoration: none; transition: background-color .3s, box-shadow .3s; }
-    .sw__i span { font-size: 13.5px; color: var(--ink-2); }
-    .sw__i b { font-family: var(--display); font-stretch: 62.5%; font-weight: 400; font-size: 26px; line-height: 1; color: var(--olive-deep); }
-    .sw__i:hover { background: #E6E0CD; }
-    .sw__i[aria-current="page"] { background: var(--paper); box-shadow: inset 0 0 0 2px var(--olive); }
-
-    .foot { width: min(100%, 1120px); margin: 0 auto; padding: 20px var(--g) calc(24px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); font-size: 12.5px; color: var(--ink-3); }
+    .foot { width: min(100%, calc(var(--w) + 2 * var(--g))); margin: 0 auto; padding: 0 var(--g) calc(28px + env(safe-area-inset-bottom)); font-size: 13px; color: var(--ink-3); }
     .foot nav { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 8px; }
-    .foot a { text-decoration: underline; text-underline-offset: 3px; }
-
-    @media (max-width: 480px) {
-      .checkout { flex-direction: column; align-items: stretch; gap: 12px; padding: 14px; border-radius: 24px; }
-      .sum { flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding: 0 4px; }
-      .sum__pick { font-size: 11.5px; letter-spacing: .1em; }
-      .sum__total b { font-size: 30px; }
-      .pay { justify-content: space-between; }
-    }
+    .foot a { text-underline-offset: 3px; text-decoration-color: rgba(29, 27, 20, .3); }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }"""
 
 FOOT = """  <footer class="foot">
@@ -313,7 +259,6 @@ def support_page() -> str:
     return head + f"""
   <main class="wrap">
     <section class="sup">
-      <p class="kicker">Поддержка</p>
       <h1 class="name">Есть вопрос? <em>Напиши нам</em></h1>
       <p class="sup__lead">Оплата, доступ к{NB}закрытому каналу, приложение или{NB}рационы{NB}— поможем разобраться.</p>
 
@@ -322,13 +267,13 @@ def support_page() -> str:
           <span class="sup__ic sup__ic--tg" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 4.5 2.9 11.4c-.9.4-.9 1.6.1 1.9l4.4 1.4 1.7 5.3c.2.7 1.1.9 1.6.4l2.5-2.4 4.6 3.4c.6.4 1.4.1 1.6-.6L22.3 5.7c.2-.9-.6-1.6-1.3-1.2Z" fill="currentColor"/><path d="m8 14.4 9.6-6.3-7.4 7.4" fill="none" stroke="var(--paper)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <span class="sup__t">Telegram</span>
           <span class="sup__v">@{TG}</span>
-          <span class="sup__go">написать<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="sup__go">Написать</span>
         </a>
         <a class="sup__c" href="mailto:{EMAIL}">
           <span class="sup__ic sup__ic--mail" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m4 7.5 8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <span class="sup__t">Почта</span>
           <span class="sup__v sup__v--mail">{EMAIL}</span>
-          <span class="sup__go">написать<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="sup__go">Написать</span>
         </a>
       </div>
 
@@ -349,118 +294,123 @@ def support_page() -> str:
 
 
 SUP_CSS = r"""
-    .sup { width: min(100%, 720px); }
-    .sup .name { font-size: clamp(44px, 9vw, 76px); }
-    .sup .name em { font-style: italic; color: var(--olive); }
-    .sup__lead { margin-top: 14px; max-width: 46ch; font-size: clamp(16px, 1.4vw, 18px); color: var(--ink-2); }
-    .sup__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: clamp(24px, 4vh, 36px); }
-    .sup__c { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 16px; row-gap: 2px; padding: 22px; border-radius: 24px; background: var(--paper); text-decoration: none; box-shadow: 0 0 0 1px rgba(29, 27, 20, .06), 0 24px 44px -30px rgba(29, 27, 20, .5); transition: transform .45s cubic-bezier(.22, 1, .36, 1), box-shadow .45s; }
-    .sup__c:hover { transform: translateY(-3px); box-shadow: 0 0 0 1px rgba(29, 27, 20, .08), 0 30px 54px -30px rgba(29, 27, 20, .6); }
+    .sup { max-width: 760px; margin: 0 auto; }
+    .sup__lead { margin-top: 16px; max-width: 46ch; font-size: clamp(16px, 1.4vw, 18px); color: var(--ink-2); }
+    .sup__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: clamp(24px, 4vh, 36px); }
+    .sup__c { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 14px; row-gap: 2px; padding: 24px; border-radius: 30px; background: var(--paper); text-decoration: none; }
+    .sup__c:focus-visible { border-radius: 30px; }
     .sup__ic { grid-row: 1 / 3; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 18px; }
     .sup__ic svg { width: 28px; height: 28px; }
     .sup__ic--tg { background: var(--olive-deep); color: var(--lime); }
     .sup__ic--tg svg path:last-child { stroke: var(--olive-deep); }
     .sup__ic--mail { background: var(--lime); color: var(--olive-deep); }
-    .sup__t { font-size: 12.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
-    .sup__v { font-family: var(--display); font-stretch: 62.5%; font-size: clamp(26px, 2.6vw, 32px); line-height: 1.05; color: var(--ink); overflow-wrap: anywhere; }
-    .sup__v--mail { font-size: clamp(22px, 1.9vw, 26px); }
-    .sup__go { grid-column: 1 / -1; display: inline-flex; align-items: center; justify-content: space-between; margin-top: 18px; padding: 0 6px 0 18px; height: 46px; border-radius: 999px; background: var(--clay); color: var(--milk); font-family: var(--display); font-stretch: 62.5%; font-style: italic; font-size: 21px; transition: background-color .35s; }
-    .sup__go svg { width: 34px; height: 34px; padding: 9px; border-radius: 50%; background: rgba(255, 255, 255, .18); transition: transform .5s cubic-bezier(.22, 1, .36, 1); }
+    .sup__t { font-size: 15px; color: var(--ink-3); }
+    .sup__v { font-family: var(--display); font-stretch: 62.5%; font-size: 28px; line-height: 1.05; white-space: nowrap; }
+    .sup__v--mail { font-size: clamp(22px, 2vw, 25px); }
+    .sup__go { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; height: 54px; margin-top: 20px; padding-bottom: 3px; border-radius: 999px; background: var(--clay); color: var(--milk); font-family: var(--display); font-stretch: 62.5%; font-style: italic; font-size: 24px; line-height: 1; transition: background-color .25s; }
     .sup__c:hover .sup__go { background: var(--clay-deep); }
-    .sup__c:hover .sup__go svg { transform: rotate(-45deg); }
-    .sup__tip { margin-top: 22px; padding: 18px 22px; border-radius: 20px; background: var(--cream); }
-    .sup__tip-t { font-weight: 500; color: var(--ink); }
+    .sup__tip { margin-top: 12px; padding: 24px; border-radius: 30px; background: var(--milk); }
+    .sup__tip-t { font-weight: 500; }
     .sup__tip li { position: relative; margin-top: 6px; padding-left: 18px; font-size: 15px; color: var(--ink-2); }
-    .sup__tip li::before { content: ""; position: absolute; left: 2px; top: 10px; width: 6px; height: 6px; border-radius: 50%; background: var(--olive); }
-    @media (max-width: 640px) { .sup__list { grid-template-columns: 1fr; } }"""
+    .sup__tip li::before { content: ""; position: absolute; left: 2px; top: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--olive); }
+    @media (max-width: 640px) { .sup__list { grid-template-columns: 1fr; } .sup__c, .sup__tip { padding: 18px; border-radius: 26px; } }"""
 
 BUY_CSS = r"""
-    .intro, .buy, .banner { width: min(100%, 760px); }
-    .intro .name { font-size: clamp(44px, 9vw, 76px); }
-    .intro .name em, .res .name em { font-style: italic; color: var(--olive); }
-    .lead { margin-top: 12px; max-width: 48ch; font-size: clamp(16px, 1.4vw, 18px); color: var(--ink-2); }
-    .banner { padding: 12px 18px; border-radius: 16px; font-size: 14.5px; }
+    .banner { margin-top: 20px; padding: 14px 20px; border-radius: 20px; font-size: 15px; }
     .banner--test { background: var(--lime); color: var(--olive-deep); }
-    .banner--err { background: #F6E1D8; color: var(--clay-deep); }
-    .buy { display: flex; flex-direction: column; gap: 14px; }
-    .box { margin: 0; padding: clamp(18px, 3vw, 28px); border: 0; border-radius: 24px; background: var(--paper); box-shadow: 0 0 0 1px rgba(29, 27, 20, .06), 0 24px 44px -32px rgba(29, 27, 20, .45); min-width: 0; }
-    .box__t { float: left; width: 100%; display: flex; align-items: center; gap: 10px; padding: 0; margin-bottom: 14px; font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
-    .box__t span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--olive-deep); color: var(--lime); font-size: 13px; letter-spacing: 0; }
+    .banner--err { background: #F1D3C6; color: #5E2F1E; }
+
+    /* слева — выбор и контакты, справа — итог: тариф, цена, что входит, кнопка */
+    .buy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); align-items: start; gap: 12px; margin-top: clamp(22px, 4vh, 40px); }
+    .buy__main { display: grid; gap: 12px; min-width: 0; }
+    .box { min-width: 0; margin: 0; padding: clamp(20px, 2.6vw, 32px); border: 0; border-radius: 34px; background: var(--paper); }
+    .box__t { float: left; width: 100%; padding: 0; font-family: var(--display); font-stretch: 62.5%; font-size: 36px; line-height: 1; }
     .box__t + * { clear: both; }
-    .term + .term { margin-top: 16px; }
-    .term__t { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-family: var(--display); font-stretch: 62.5%; font-size: 26px; line-height: 1; color: var(--ink); }
-    .tag { padding: 4px 8px; border-radius: 99px; background: var(--lime); color: var(--olive-deep); font-family: var(--sans); font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
-    .term__opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .opt { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 10px; padding: 16px 16px 14px; border-radius: 18px; background: var(--milk); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; transition: box-shadow .3s, background-color .3s; }
-    .opt:hover { box-shadow: inset 0 0 0 1px rgba(29, 27, 20, .3); }
+    .box__sub { max-width: 52ch; padding-top: 12px; font-size: 16px; color: var(--ink-2); }
+    .term { margin-top: 24px; }
+    .term__t { margin-bottom: 10px; font-size: 16px; font-weight: 500; }
+    .term__opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .opt { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 26px; align-items: center; gap: 18px 8px; padding: 18px 18px 20px; border-radius: 24px; background: var(--cream); cursor: pointer; transition: background-color .25s; -webkit-tap-highlight-color: transparent; }
+    .opt:hover { background: #E6E0CD; }
     .opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-    .opt:has(input:checked) { background: var(--paper); box-shadow: inset 0 0 0 2px var(--olive); }
+    .opt__name { font-size: 16px; font-weight: 500; }
+    .opt__mark { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--paper); box-shadow: inset 0 0 0 1.5px rgba(29, 27, 20, .2); color: var(--lime); transition: background-color .25s; }
+    .opt__mark svg { width: 16px; height: 16px; opacity: 0; }
+    .opt__price { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+    .opt__price b { font-family: var(--display); font-stretch: 62.5%; font-weight: 400; font-size: 46px; line-height: .9; white-space: nowrap; }
+    s { font-size: 16px; color: var(--ink-3); white-space: nowrap; }
+    .opt:has(input:checked) { background: var(--lime); color: var(--olive-deep); }
+    .opt:has(input:checked) .opt__mark { background: var(--olive-deep); box-shadow: none; }
+    .opt:has(input:checked) .opt__mark svg { opacity: 1; }
+    .opt:has(input:checked) s { color: var(--olive-deep); }
     .opt:has(input:focus-visible) { outline: 2px solid var(--clay); outline-offset: 2px; }
-    .opt__dot { width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(29, 27, 20, .35); transition: box-shadow .3s; }
-    .opt:has(input:checked) .opt__dot { box-shadow: inset 0 0 0 6px var(--olive); }
-    .opt__name { font-size: 12.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
-    .opt__what { grid-column: 2; margin-top: 2px; font-size: 13.5px; line-height: 1.3; color: var(--ink-3); }
-    .opt__price { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; margin-top: 12px; }
-    .opt__price b { font-family: var(--display); font-stretch: 62.5%; font-weight: 400; font-size: clamp(40px, 5vw, 50px); line-height: .9; color: var(--olive-deep); white-space: nowrap; }
-    .opt__price s { font-size: 15px; }
-    .opt__per { grid-column: 1 / -1; margin-top: 6px; font-size: 13px; color: var(--ink-2); }
-    .cmp { margin-top: 16px; border-top: 1px solid var(--line); }
-    .cmp summary { display: flex; align-items: center; gap: 8px; padding: 14px 0 2px; list-style: none; cursor: pointer; font-size: 14.5px; font-weight: 500; color: var(--olive); }
-    .cmp summary::-webkit-details-marker { display: none; }
-    .cmp summary i { position: relative; width: 14px; height: 14px; }
-    .cmp summary i::before { content: ""; position: absolute; left: 3px; top: 1px; width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform .3s; }
-    .cmp[open] summary i::before { transform: translateY(4px) rotate(-135deg); }
-    .cmp table { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 14.5px; }
-    .cmp th, .cmp td { padding: 7px 0; text-align: center; border-bottom: 1px solid var(--line); }
-    .cmp tbody th { text-align: left; font-weight: 400; color: var(--ink-2); padding-right: 10px; }
-    .cmp thead th { font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); width: 22%; }
-    .cmp i { position: relative; display: inline-block; width: 16px; height: 16px; vertical-align: middle; }
-    .cmp i.y::before { content: ""; position: absolute; left: 2px; top: 3px; width: 12px; height: 6px; border-left: 1.5px solid var(--olive); border-bottom: 1.5px solid var(--olive); transform: rotate(-45deg); }
-    .cmp i.n::before, .cmp i.n::after { content: ""; position: absolute; left: 1px; top: 7px; width: 14px; height: 1.5px; background: var(--clay); transform: rotate(45deg); }
-    .cmp i.n::after { transform: rotate(-45deg); }
-    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-    .field__l { font-size: 13px; font-weight: 500; color: var(--ink-2); }
-    .field input { width: 100%; height: 52px; padding: 0 16px; border: 0; border-radius: 14px; background: var(--milk); box-shadow: inset 0 0 0 1px rgba(29, 27, 20, .2); color: var(--ink); font: 400 16px/1 var(--sans); transition: box-shadow .25s; }
-    .field input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--olive); }
-    .field input:user-invalid { box-shadow: inset 0 0 0 2px var(--clay); }
-    .hint { margin-top: 12px; font-size: 13.5px; line-height: 1.45; color: var(--ink-3); }
-    .agree { display: flex; align-items: flex-start; gap: 10px; margin-top: 14px; font-size: 13.5px; line-height: 1.45; color: var(--ink-2); cursor: pointer; }
-    .agree input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--olive); }
-    .agree a { color: var(--olive); }
-    .buy .checkout { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 2; margin-top: 0; background: var(--paper); box-shadow: 0 0 0 1px rgba(29, 27, 20, .08), 0 20px 50px -24px rgba(29, 27, 20, .55); }
-    button.pay { border: 0; cursor: pointer; }
-    .buy .note { margin-top: 0; }
-    .res__go { margin-top: 26px; }
+
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 8px; padding-top: 20px; }
+    .field { display: grid; gap: 8px; min-width: 0; }
+    .field__l { font-size: 15px; font-weight: 500; }
+    .field input { width: 100%; height: 56px; padding: 0 18px; border: 0; border-radius: 18px; background: var(--cream); color: var(--ink); font: 400 16px/1 var(--sans); }
+    .field input::placeholder { color: var(--ink-3); opacity: 1; }
+    .field input:focus { outline: 2px solid var(--olive); outline-offset: 0; border-radius: 18px; }
+    .field input:user-invalid { background: #F1D3C6; }
+    .hint { margin-top: 16px; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+
+    .total { position: sticky; top: 16px; padding: clamp(24px, 2.6vw, 32px); border-radius: 34px; background: var(--olive-deep); color: var(--milk); }
+    .total__pick { font-size: 17px; font-weight: 500; }
+    .total__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 16px; }
+    .total__price b { font-family: var(--display); font-stretch: 62.5%; font-weight: 400; font-size: clamp(60px, 6vw, 80px); line-height: .9; letter-spacing: -.01em; white-space: nowrap; color: var(--lime); }
+    .total__price s { font-size: 18px; color: rgba(247, 245, 236, .66); }
+    .total__incl { display: grid; gap: 11px; margin: 26px 0 28px; font-size: 16px; line-height: 1.4; }
+    .total__incl li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; }
+    .total__incl svg { width: 20px; height: 20px; margin-top: 1px; color: var(--lime); }
+    .agree { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; margin-bottom: 18px; font-size: 14px; line-height: 1.45; cursor: pointer; }
+    .agree input { width: 22px; height: 22px; margin: 0; accent-color: var(--lime); }
+    .agree a, .note a { text-underline-offset: 3px; text-decoration-color: rgba(247, 245, 236, .45); }
+    .total :focus-visible { outline-color: var(--lime); }
+    .note { margin-top: 16px; font-size: 14px; line-height: 1.45; text-align: center; color: rgba(247, 245, 236, .72); }
+    .nw { white-space: nowrap; }
+    .res .sup__tip { margin-top: 28px; }
+    .res__go { max-width: 320px; margin-top: 20px; }
+
+    @media (max-width: 900px) {
+      .buy { grid-template-columns: minmax(0, 1fr); }
+      .total { position: static; }
+    }
     @media (max-width: 640px) {
-      .term__opts, .fields { grid-template-columns: 1fr; }
-      .opt { grid-template-columns: auto minmax(0, 1fr) auto; padding: 14px 16px; }
-      .opt__price { grid-column: 3; grid-row: 1 / 3; flex-direction: column; align-items: flex-end; margin-top: 0; gap: 2px; }
-      .opt__price b { font-size: 36px; }
-      .opt__price s { font-size: 13px; }
-      .opt__per { grid-column: 2 / -1; margin-top: 4px; font-size: 12.5px; }
-      .cmp table { font-size: 13.5px; }
+      .wrap { padding-inline: 8px; }
+      .name, .banner { margin-inline: 8px; }
+      .sup .name, .sup__lead { margin-inline: 8px; }
+      .buy { gap: 8px; } .buy__main { gap: 8px; }
+      .box { padding: 24px 12px 12px; border-radius: 28px; }
+      .box__t, .box__sub, .term__t, .field__l { padding-inline: 8px; }
+      .box__t { font-size: 34px; }
+      .opt { gap: 16px 6px; padding: 14px 14px 16px; border-radius: 20px; }
+      .opt__price { flex-direction: column; align-items: flex-start; }
+      .opt__price b { font-size: 38px; }
+      s { font-size: 15px; }
+      .fields { grid-template-columns: minmax(0, 1fr); }
+      .hint { padding: 0 8px 12px; }
+      .total { padding: 26px 20px 22px; border-radius: 28px; }
     }"""
 
 JS = r"""    (function () {
       var f = document.querySelector('[data-buy]'); if (!f) return;
       var q = function (s) { return f.querySelector(s); };
-      function upd() {
+      function upd(byUser) {
         var r = f.querySelector('input[name=tariff]:checked'); if (!r) return;
         q('[data-pick]').textContent = r.dataset.label;
         q('[data-total]').textContent = r.dataset.price;
         var s = q('[data-total-old]'); s.hidden = !r.dataset.old; s.textContent = r.dataset.old;
+        f.querySelectorAll('[data-chat-only]').forEach(function (li) { li.hidden = !('chat' in r.dataset); });
         var a = q('[data-pay]'); if (a) a.href = r.dataset.href;
-        if (f.dataset.mode !== 'test' && history.replaceState) history.replaceState(null, '', r.dataset.path + location.search);
+        if (byUser && f.dataset.mode !== 'test' && history.replaceState) history.replaceState(null, '', r.dataset.path + location.search);
       }
-      f.addEventListener('change', function (e) { if (e.target.name === 'tariff') upd(); });
-      if (f.dataset.mode !== 'link') f.addEventListener('submit', function () { var b = q('button.pay'); setTimeout(function () { b.disabled = true; b.querySelector('span').textContent = 'переходим к оплате…'; }, 0); });
+      f.addEventListener('change', function (e) { if (e.target.name === 'tariff') upd(true); });
+      if (f.dataset.mode !== 'link') f.addEventListener('submit', function () { var b = q('button.pay'); setTimeout(function () { b.disabled = true; b.querySelector('span').textContent = 'Переходим к оплате…'; }, 0); });
       var err = new URLSearchParams(location.search).get('err'), box = document.querySelector('[data-err]');
       var msg = { form: 'Проверь почту и ник в Telegram — похоже, в них ошибка.', pay: 'Не получилось открыть оплату. Попробуй ещё раз через минуту или напиши в поддержку.', limit: 'Слишком много попыток подряд. Подожди пару минут и попробуй снова.' };
       if (err && msg[err] && box) { box.textContent = msg[err]; box.hidden = false; }
-      window.addEventListener('pageshow', function () { var b = q('button.pay'); if (b) { b.disabled = false; b.querySelector('span').textContent = 'оплатить'; } });
+      window.addEventListener('pageshow', function () { upd(false); var b = q('button.pay'); if (b) { b.disabled = false; b.querySelector('span').textContent = 'Оплатить'; } });
     })();"""
-
 
 
 def main():
