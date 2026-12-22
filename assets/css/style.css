@@ -279,9 +279,9 @@ main > section { position: relative; }
 /* =========================================================
    1. HERO — видео → карточка → фраза и текст
    ========================================================= */
-/* высота подобрана так, что верх зелёного блока показывается ровно тогда, когда фраза проявилась целиком:
-   видно, что страница продолжается, и нет «пустого» скролла */
-.hero { height: calc(var(--vh) * 3.22); background: var(--milk); }
+/* высота = сцена до полной фразы + полэкрана на въезд листа шагов + экран, под который лист заезжает
+   (лист едет вдвое быстрее скролла, см. «Ритм» в main.js) */
+.hero { height: calc(var(--vh) * 2.56); background: var(--milk); }
 .hero__sticky { position: sticky; top: 0; height: var(--vh); overflow: hidden; }
 .hero__media { position: absolute; inset: 0; z-index: 2; overflow: hidden; background: #191710; will-change: clip-path, transform; }
 /* рамка кадра прижата к верху: на широком экране видны лицо и продукты, а не середина тела.
@@ -301,6 +301,11 @@ main > section { position: relative; }
 .hero__eyebrow { margin-bottom: clamp(12px, 2vh, 20px); padding: 8px 16px; border-radius: 99px; background: rgba(247, 245, 236, .18); font-size: 14px; font-weight: 500; line-height: 1.3; }
 .hero__title { font-size: clamp(52px, min(7.2vw, 13vh), 134px); line-height: .9; }
 .hero__title em { display: block; color: var(--lime); }
+/* на компьютере текст стоит внутри стартовой карточки видео (ширина = min(экран − 32, (высота − 32) × 0,8)) */
+@media (min-width: 768px) {
+  .hero__content { padding-inline: calc(50% - min(50% - 16px, (var(--vh) - 32px) * .4) + 40px); }
+  .hero__title { font-size: min(clamp(52px, min(7.2vw, 13vh), 134px), calc((min(100vw - 32px, (var(--vh) - 32px) * .8) - 80px) / 6.6)); }
+}
 .hero__lead { max-width: 580px; margin-top: clamp(16px, 2.6vh, 26px); font-size: clamp(15px, 1.2vw, 18px); line-height: 1.5; }
 .hero__cta { display: block; width: 1px; height: 58px; margin-top: clamp(22px, 3.8vh, 38px); flex: none; }
 
@@ -362,6 +367,8 @@ main > section { position: relative; }
 .step p { max-width: 34ch; margin-top: clamp(14px, 2.6vh, 26px); font-size: clamp(17px, 1.4vw, 21px); line-height: 1.5; color: rgba(247, 245, 236, .86); }
 .step__img { height: min(calc(var(--vh) - 236px), 780px); min-height: 340px; aspect-ratio: 4 / 5; border-radius: var(--r-l); overflow: hidden; }
 .step__img img { width: 100%; height: 100%; object-fit: cover; }
+.step__img--top img { object-position: 50% 0; }
+.step p + p { margin-top: .6em; }
 
 .steps__stage { touch-action: pan-y; }
 .steps__tabs { position: absolute; z-index: 2; left: 0; right: 0; bottom: calc(var(--r-xl) + 24px); display: flex; gap: 8px; padding: 0 var(--g); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
@@ -374,7 +381,7 @@ main > section { position: relative; }
 /* белая заливка едет слева направо; внутри та же надпись тёмным — текст «перекрашивается» по ходу */
 .step-tab__fill { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; padding-left: var(--tw); background: var(--paper); color: var(--ink); clip-path: inset(0 100% 0 0 round 99px); }
 .step-tab.is-active .step-tab__fill { clip-path: inset(0 0 0 0 round 99px); }
-.steps.is-auto .step-tab.is-active .step-tab__fill { animation: step-fill 7s linear both; }
+.steps.is-auto .step-tab.is-active .step-tab__fill { animation: step-fill var(--dur, 7s) linear both; }
 .steps.is-auto.is-paused .step-tab__fill, .steps__tabs:has(:focus-visible) .step-tab__fill { animation-play-state: paused !important; }
 @keyframes step-fill { from { clip-path: inset(0 calc(100% - var(--tw)) 0 0 round 99px); } to { clip-path: inset(0 0 0 0 round 99px); } }
 .steps :focus-visible { outline-color: var(--lime); outline-offset: -2px; border-radius: 99px; }
@@ -382,7 +389,7 @@ main > section { position: relative; }
 /* =========================================================
    3. ПОЧЕМУ РАБОТАЕТ — четыре причины в одном блоке
    ========================================================= */
-.why { z-index: 4; margin-top: calc(-1 * var(--r-xl)); padding: var(--pad) var(--g) clamp(56px, 9vh, 96px); border-radius: var(--r-xl) var(--r-xl) 0 0; background: var(--milk); }
+.why { z-index: 4; margin-top: calc(-1 * var(--r-xl)); padding: var(--pad) var(--g); border-radius: var(--r-xl) var(--r-xl) 0 0; background: var(--milk); }
 .why__title { max-width: var(--wrap); margin: 0 auto clamp(28px, 5vh, 52px); font-size: clamp(46px, min(6vw, 10vh), 104px); }
 .why__title em { color: var(--olive); }
 .why__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: var(--wrap); margin: 0 auto; }
@@ -400,7 +407,7 @@ main > section { position: relative; }
 /* =========================================================
    ЛЕНТЫ — canvas, текст течёт по волне
    ========================================================= */
-.ribbons { z-index: 4; height: clamp(200px, 24vw, 350px); overflow: clip; background: var(--milk); contain: layout paint; }
+.ribbons { z-index: 4; height: clamp(200px, 24vw, 350px); margin-bottom: clamp(48px, 7vw, 112px); overflow: clip; background: var(--milk); contain: layout paint; }
 .ribbons__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 /* =========================================================
@@ -410,7 +417,7 @@ main > section { position: relative; }
 .inside__wrap { max-width: var(--wrap); margin: 0 auto; }
 .inside__head { margin-bottom: clamp(28px, 5vh, 52px); }
 .inside__title { font-size: clamp(46px, min(6vw, 10vh), 104px); }
-.inside__title em { display: block; color: var(--olive); white-space: nowrap; }
+.inside__title em { color: var(--olive); white-space: nowrap; }
 .inside__note { max-width: 44ch; margin-top: clamp(14px, 2.4vh, 22px); font-size: clamp(16px, 1.25vw, 19px); color: var(--ink-2); }
 .feat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .feat__item { padding: 10px 10px 26px; border-radius: var(--r-l); background: var(--paper); }
@@ -437,11 +444,11 @@ main > section { position: relative; }
 /* =========================================================
    6. ОТЗЫВЫ
    ========================================================= */
-.reviews { padding-bottom: var(--pad); }
-.reviews__titlewrap { position: sticky; top: calc(var(--vh) * .16); z-index: 0; height: calc(var(--vh) * .68); display: grid; place-items: center; padding: var(--nav-h) var(--g) 0; text-align: center; }
+.reviews { padding-block: var(--pad); }
+.reviews__titlewrap { position: sticky; top: calc(var(--nav-h) + 40px); z-index: 0; padding: 0 var(--g); text-align: center; }
 .reviews__title { font-size: clamp(56px, min(10vw, 17vh), 190px); line-height: .9; }
 .reviews__title em { color: var(--olive); }
-.rv { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: clamp(16px, 2.6vw, 40px); max-width: 1360px; margin: calc(-.16 * var(--vh)) auto 0; padding: 0 var(--g); }
+.rv { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: clamp(16px, 2.6vw, 40px); max-width: 1360px; margin: clamp(40px, 7vh, 72px) auto 0; padding: 0 var(--g); }
 .rv__col { display: grid; gap: clamp(16px, 2.6vw, 40px); }
 .rv__col:nth-child(2) { margin-top: 16vh; } .rv__col:nth-child(3) { margin-top: 6vh; }
 .rv__item { box-shadow: 0 30px 60px -34px rgba(29, 27, 20, .5); }
@@ -525,6 +532,7 @@ main > section { position: relative; }
 
 /* узкий планшет: четыре кнопки шагов помещаются в ряд без прокрутки */
 @media (min-width: 768px) and (max-width: 860px) {
+  .why__card h3 { font-size: 30px; }
   .steps__tabs { gap: 5px; padding-inline: 8px; }
   .step-tab__text { padding: 0 10px 0 6px; }
 }
@@ -569,7 +577,7 @@ main > section { position: relative; }
   .lb__thumb { width: 60px; height: 60px; border-radius: 14px; }
   .lb__thumbs { padding: 10px 12px calc(16px + env(safe-area-inset-bottom)); }
 
-  .hero { height: calc(var(--vh) * 3.08); }
+  .hero { height: calc(var(--vh) * 2.4); }
   .hero__frame { width: max(100% + 2px, calc(var(--vh) * 640 / 1248)); aspect-ratio: 640 / 1248; }
   .hero__title { font-size: clamp(44px, 13.6vw, 72px); }
   .hero__content { padding-bottom: clamp(28px, 6vh, 56px); }
@@ -597,14 +605,13 @@ main > section { position: relative; }
   .step-tab__text { padding: 0 18px 0 10px; }
 
   .why__title, .inside__title, .pricing__title, .faq__title { font-size: clamp(40px, 11.6vw, 54px); }
-  .why { padding-bottom: 40px; }
   .why__title { margin-bottom: 22px; }
   .why__grid { grid-template-columns: 1fr; gap: 8px; }
   .why__card { padding: 8px 8px 24px; border-radius: var(--r-xl); }
   .why__img { aspect-ratio: 3 / 2; border-radius: 22px; }
   .why__card h3 { margin: 20px 12px 0; font-size: 32px; }
   .why__card p { margin: 10px 12px 0; font-size: 16px; line-height: 1.45; }
-  .ribbons { height: 170px; }
+  .ribbons { height: 170px; margin: 0 0 48px; }
 
   /* горизонтальная карусель: соседняя карточка выглядывает и показывает, что можно листать */
   .inside { padding-bottom: 8px; }
@@ -627,8 +634,7 @@ main > section { position: relative; }
   .about__stats dd { margin-top: 6px; font-size: 12.5px; }
 
   /* заголовок сразу под Кристиной и прилипает под шапкой: карточки едут поверх, он тает */
-  .about { padding-bottom: 56px; }
-  .reviews__titlewrap { top: calc(var(--nav-h) + 34px); height: auto; padding: 0 var(--g); }
+  .reviews__titlewrap { top: calc(var(--nav-h) + 34px); }
   .reviews__title { font-size: clamp(52px, 15.6vw, 76px); }
   .rv { margin-top: 28px; display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
   .rv__col { display: contents; }
