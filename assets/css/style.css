@@ -282,7 +282,9 @@ main > section { position: relative; }
 /* точную высоту ставит JS (от низа текста фразы, см. «Ритм» в main.js); здесь — близкая к ней до запуска скриптов */
 .hero { height: calc(var(--vh) * 2.72); background: var(--milk); }
 .hero__sticky { position: sticky; top: 0; height: var(--vh); overflow: hidden; }
-.hero__media { position: absolute; inset: 0; z-index: 2; overflow: hidden; background: #191710; will-change: clip-path, transform; }
+.hero__media { position: absolute; inset: 0; z-index: 2; overflow: hidden; background: #191710; will-change: transform; }
+/* телефон: media — блок размером с итоговую карточку (размер и место ставит JS), сцену делает только transform */
+.hero__media.is-card { border-radius: 30px; }
 /* рамка кадра прижата к верху: на широком экране видны лицо и продукты, а не середина тела.
    Верхние 5,5% (телефон — 9%) кадра — продолжение стены: они прячутся под шапкой, а не голова (см. H.pad в main.js) */
 .hero__frame { position: absolute; top: 0; left: 50%; width: max(100% + 2px, calc(var(--vh) * 1080 / 1424)); aspect-ratio: 1080 / 1424; transform: translate3d(-50%, 0, 0); transform-origin: 0 0; will-change: transform; }
@@ -290,6 +292,10 @@ main > section { position: relative; }
 /* видео проявляется поверх кадра-картинки, только когда реально заиграло */
 .hero__video { opacity: 0; transition: opacity .8s ease; }
 .hero__media.is-playing .hero__video { opacity: 1; }
+/* когда видео проявилось, картинка под ним не нужна: при масштабе её не приходится перерисовывать */
+.hero__media.is-playing .hero__poster { visibility: hidden; transition: visibility 0s .8s; }
+/* картинка-заставка — свой слой: при масштабе кадра его просто растягивает видеокарта, без перерисовки */
+.hero__poster img { will-change: transform; }
 .hero__shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(18, 16, 10, .3) 0%, rgba(18, 16, 10, .42) 45%, rgba(18, 16, 10, .66) 100%); }
 .hero__content {
   position: absolute; inset: 0; z-index: 3;

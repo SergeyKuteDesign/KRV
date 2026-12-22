@@ -150,12 +150,26 @@
     const H = { W: 0, H: 0, cardW: 0, cardH: 0, cy: 0, dist: 1, ctaY: 0, dockH: 58, safe: 0, Fw: 1, k0: 1, k1: 1, pad0: 0, pad: 0, top0: 0, bot0: 0, side0: 0, r0: 0 };
     const floatDir = [[-1, -0.6, -14], [-1, 0.6, 12], [1, -0.6, 12], [1, 0.6, -12]];
     const floatSpeed = [1.25, 1.55, 1.1, 1.45];
+    // стиль пишется, только если значение поменялось: меньше пересчёта стилей и записей для Вебвизора
+    const css = (el, prop, v) => { const c = el._st || (el._st = {}); if (c[prop] !== v) { c[prop] = v; el.style[prop] = v; } };
     const measureHero = () => {
       H.W = heroSticky.clientWidth || innerWidth;
       // кадр сцены = 100svh: не меняется, когда панель браузера прячется
       H.H = heroSticky.clientHeight || innerHeight;
       if (isDesk()) { H.cardH = Math.min(H.H * 0.66, 740); H.cardW = H.cardH * 0.8; H.cy = H.H * 0.54; H.dist = H.H * 1.25; }
       else { H.cardW = Math.min(H.W * 0.84, H.H * 0.5); H.cardH = H.cardW * 1.34; H.cy = H.H * 0.5; H.dist = H.H * 1.1; }
+      // телефон: media — блок размером с итоговую карточку, со скруглением (класс is-card), сцену делает
+      // только transform. Рамке кадра ширину задаём сами: в CSS она считалась от ширины media (= экрана)
+      H.mob = !isDesk();
+      media.classList.toggle('is-card', H.mob);
+      if (H.mob) {
+        frame.style.width = Math.ceil(Math.max(H.W + 2, H.H * 640 / 1248)) + 'px';
+        Object.assign(media.style, { left: ((H.W - H.cardW) / 2).toFixed(1) + 'px', top: (H.cy - H.cardH / 2).toFixed(1) + 'px', width: H.cardW.toFixed(1) + 'px', height: H.cardH.toFixed(1) + 'px' });
+        css(media, 'clipPath', '');
+      } else {
+        frame.style.width = '';
+        Object.assign(media.style, { left: '', top: '', width: '', height: '' });
+      }
       // верх кадра (доля share) — продолжение стены под шапку; в карточке эту полосу прячем
       const Fh = frame.offsetHeight, share = isDesk() ? 78 / 1424 : 112 / 1248;
       H.Fw = frame.offsetWidth;
@@ -176,12 +190,12 @@
     // кнопка: в hero её двигает JS (от верха кадра), внизу экрана — CSS (bottom), чтобы
     // она ехала вместе с панелью браузера и не «телепортировалась» после resize
     let docked = false;
-    const dockAt = (y) => { dock.style.transform = `translate3d(-50%, ${y.toFixed(1)}px, 0)`; };
+    const dockAt = (y) => css(dock, 'transform', `translate3d(-50%, ${y.toFixed(1)}px, 0)`);
     const setDocked = (v) => {
       if (v === docked) return;
       docked = v;
       dock.classList.toggle('is-docked', v);
-      if (v) dock.style.transform = '';
+      if (v) css(dock, 'transform', '');
     };
     const renderHero = () => {
       const P = heroP;
@@ -189,31 +203,43 @@
       const Hh = H.H;
       const s = easeIO(clamp(P / 0.42));
       const f = easeIO(clamp((P - 0.5) / 0.46));
-      const topIn = lerp(H.top0, cy - cardH / 2, s), botIn = lerp(H.bot0, Hh - cy - cardH / 2, s), sideIn = lerp(H.side0, (W - cardW) / 2, s);
-      media.style.clipPath = `inset(${topIn.toFixed(1)}px ${sideIn.toFixed(1)}px ${botIn.toFixed(1)}px ${sideIn.toFixed(1)}px round ${lerp(H.r0, 30, s).toFixed(1)}px)`;
-      media.style.transform = `translate3d(0, ${(-f * (cy + cardH / 2 + 40)).toFixed(1)}px, 0)`;
-      media.style.visibility = f >= 1 ? 'hidden' : 'visible';
+      const topIn = lerp(H.top0, cy - cardH / 2, s);
+      const lift = (-f * (cy + cardH / 2 + 40)).toFixed(1);
       const k = lerp(H.k0, H.k1, s);
-      frame.style.transform = `translate3d(${(-H.Fw * k / 2).toFixed(2)}px, ${(topIn - lerp(H.pad0, H.pad, s)).toFixed(1)}px, 0) scale(${k.toFixed(5)})`;
-      shade.style.opacity = lerp(1, 0.2, s).toFixed(3);
+      if (H.mob) {
+        // Телефон: только transform. Карточка растянута на высоту экрана (лишняя ширина и скруглённые углы
+        // за краями экрана) и сжимается к своему размеру; кадр внутри масштабируется обратно, чтобы на экране
+        // стоять там же, где раньше. Раньше рамку резал clip-path, а его Safari на iPhone перерисовывает
+        // каждый кадр поверх видео: сцена шла рывками, ~15 кадров/с.
+        const S = lerp(Hh, cardH, s) / cardH, kl = k / S;
+        css(media, 'transform', `translate3d(0, ${lift}px, 0) scale(${S.toFixed(4)})`);
+        css(frame, 'transform', `translate3d(${(-H.Fw * kl / 2).toFixed(2)}px, ${((topIn - lerp(H.pad0, H.pad, s) - cy) / S + cardH / 2).toFixed(2)}px, 0) scale(${kl.toFixed(5)})`);
+      } else {
+        const botIn = lerp(H.bot0, Hh - cy - cardH / 2, s), sideIn = lerp(H.side0, (W - cardW) / 2, s);
+        css(media, 'clipPath', `inset(${topIn.toFixed(1)}px ${sideIn.toFixed(1)}px ${botIn.toFixed(1)}px ${sideIn.toFixed(1)}px round ${lerp(H.r0, 30, s).toFixed(1)}px)`);
+        css(media, 'transform', `translate3d(0, ${lift}px, 0)`);
+        css(frame, 'transform', `translate3d(${(-H.Fw * k / 2).toFixed(2)}px, ${(topIn - lerp(H.pad0, H.pad, s)).toFixed(1)}px, 0) scale(${k.toFixed(5)})`);
+      }
+      css(media, 'visibility', f >= 1 ? 'hidden' : 'visible');
+      css(shade, 'opacity', lerp(1, 0.2, s).toFixed(3));
       // фраза появляется, только когда карточка уже уходит вверх: за ней текст не просвечивает
       const t = clamp((f - 0.5) / 0.42);
-      statement.style.visibility = t > 0 ? 'visible' : 'hidden';
-      statement.style.opacity = t.toFixed(3);
-      statement.style.transform = `translate3d(0, ${(44 * (1 - easeOut(t))).toFixed(1)}px, 0)`;
+      css(statement, 'visibility', t > 0 ? 'visible' : 'hidden');
+      css(statement, 'opacity', t.toFixed(3));
+      css(statement, 'transform', `translate3d(0, ${(44 * (1 - easeOut(t))).toFixed(1)}px, 0)`);
       const c = clamp(P / 0.16);
-      content.style.opacity = (1 - c).toFixed(3);
-      content.style.transform = `translate3d(0, ${(-50 * clamp(P / 0.24)).toFixed(1)}px, 0)`;
-      content.style.visibility = c >= 1 ? 'hidden' : 'visible';
+      css(content, 'opacity', (1 - c).toFixed(3));
+      css(content, 'transform', `translate3d(0, ${(-50 * clamp(P / 0.24)).toFixed(1)}px, 0)`);
+      css(content, 'visibility', c >= 1 ? 'hidden' : 'visible');
       floats.forEach((el, i) => {
         if (el.offsetParent === null) return;
         const e = easeOut(clamp((P - 0.1 - i * 0.045) / 0.3));
         const [dx, dy, rot] = floatDir[i];
         const x = (1 - e) * dx * W * 0.32;
         const y = (1 - e) * dy * Hh * 0.25 - f * Hh * floatSpeed[i];
-        el.style.opacity = e.toFixed(3);
-        el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${((1 - e) * rot).toFixed(2)}deg)`;
-        el.style.visibility = e <= 0 || f >= 1 ? 'hidden' : 'visible';
+        css(el, 'opacity', e.toFixed(3));
+        css(el, 'transform', `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${((1 - e) * rot).toFixed(2)}deg)`);
+        css(el, 'visibility', e <= 0 || f >= 1 ? 'hidden' : 'visible');
       });
       if (P >= 0.7) setDocked(true);
       else {
