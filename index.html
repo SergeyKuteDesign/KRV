@@ -85,6 +85,15 @@
     ]
   }
   </script>
+  <!-- Яндекс Метрика с Вебвизором: tag.js грузится после загрузки страницы (или через 3 с), чтобы не тормозить первый экран -->
+  <script>
+    (function (m, e, t, r, i) {
+      m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); }; m[i].l = 1 * new Date();
+      var go = function () { if (go.done) return; go.done = 1; var k = e.createElement(t), a = e.getElementsByTagName(t)[0]; k.async = 1; k.src = r; a.parentNode.insertBefore(k, a); };
+      if (e.readyState === 'complete') go(); else { m.addEventListener('load', go); setTimeout(go, 3000); }
+    })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js?id=115276254', 'ym');
+    ym(115276254, 'init', { ssr: true, webvisor: true, clickmap: true, referrer: document.referrer, url: location.href, accurateTrackBounce: true, trackLinks: true });
+  </script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">

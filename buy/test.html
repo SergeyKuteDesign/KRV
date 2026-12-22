@@ -130,6 +130,15 @@
       .total { padding: 26px 20px 22px; border-radius: 28px; }
     }
   </style>
+  <!-- Яндекс Метрика с Вебвизором: tag.js грузится после загрузки страницы (или через 3 с), чтобы не тормозить первый экран -->
+  <script>
+    (function (m, e, t, r, i) {
+      m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); }; m[i].l = 1 * new Date();
+      var go = function () { if (go.done) return; go.done = 1; var k = e.createElement(t), a = e.getElementsByTagName(t)[0]; k.async = 1; k.src = r; a.parentNode.insertBefore(k, a); };
+      if (e.readyState === 'complete') go(); else { m.addEventListener('load', go); setTimeout(go, 3000); }
+    })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js?id=115276254', 'ym');
+    ym(115276254, 'init', { ssr: true, webvisor: true, clickmap: true, referrer: document.referrer, url: location.href, accurateTrackBounce: true, trackLinks: true });
+  </script>
 </head>
 <body>
   <header class="top">
@@ -190,9 +199,9 @@
           <legend class="box__t">Куда прислать доступ</legend>
           <div class="fields">
             <label class="field"><span class="field__l">Почта</span>
-              <input type="email" name="email" required maxlength="64" autocomplete="email" inputmode="email" placeholder="you@mail.ru"></label>
+              <input class="ym-disable-keys" type="email" name="email" required maxlength="64" autocomplete="email" inputmode="email" placeholder="you@mail.ru"></label>
             <label class="field"><span class="field__l">Ник в&nbsp;Telegram</span>
-              <input type="text" name="tg" required maxlength="33" pattern="@?[A-Za-z0-9_]{5,32}" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@nickname" title="Ник в Telegram: латиница, цифры и _, от 5 символов"></label>
+              <input class="ym-disable-keys" type="text" name="tg" required maxlength="33" pattern="@?[A-Za-z0-9_]{5,32}" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@nickname" title="Ник в Telegram: латиница, цифры и _, от 5 символов"></label>
           </div>
           <p class="hint">Доступ к&nbsp;приложению и&nbsp;закрытому каналу пришлём на&nbsp;почту и&nbsp;в&nbsp;Telegram в&nbsp;течение 24&nbsp;часов после оплаты. Чек придёт на&nbsp;почту.</p>
         </fieldset>

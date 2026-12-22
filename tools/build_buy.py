@@ -85,9 +85,9 @@ def checkout(sel: int, mode: str) -> str:
           <legend class="box__t">Куда прислать доступ</legend>
           <div class="fields">
             <label class="field"><span class="field__l">Почта</span>
-              <input type="email" name="email" required maxlength="64" autocomplete="email" inputmode="email" placeholder="you@mail.ru"></label>
+              <input class="ym-disable-keys" type="email" name="email" required maxlength="64" autocomplete="email" inputmode="email" placeholder="you@mail.ru"></label>
             <label class="field"><span class="field__l">Ник в{NB}Telegram</span>
-              <input type="text" name="tg" required maxlength="33" pattern="@?[A-Za-z0-9_]{{5,32}}" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@nickname" title="Ник в Telegram: латиница, цифры и _, от 5 символов"></label>
+              <input class="ym-disable-keys" type="text" name="tg" required maxlength="33" pattern="@?[A-Za-z0-9_]{{5,32}}" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@nickname" title="Ник в Telegram: латиница, цифры и _, от 5 символов"></label>
           </div>
           <p class="hint">Доступ к{NB}приложению и{NB}закрытому каналу пришлём на{NB}почту и{NB}в{NB}Telegram в{NB}течение 24{NB}часов после оплаты. Чек придёт на{NB}почту.</p>
         </fieldset>"""
@@ -220,6 +220,19 @@ FOOT = """  <footer class="foot">
   </footer>
 """
 
+# Номер счётчика Яндекс Метрики (тот же, что в index.html)
+YM_ID = 115276254
+METRIKA = """  <!-- Яндекс Метрика с Вебвизором: tag.js грузится после загрузки страницы (или через 3 с), чтобы не тормозить первый экран -->
+  <script>
+    (function (m, e, t, r, i) {
+      m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); }; m[i].l = 1 * new Date();
+      var go = function () { if (go.done) return; go.done = 1; var k = e.createElement(t), a = e.getElementsByTagName(t)[0]; k.async = 1; k.src = r; a.parentNode.insertBefore(k, a); };
+      if (e.readyState === 'complete') go(); else { m.addEventListener('load', go); setTimeout(go, 3000); }
+    })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js?id=YMID', 'ym');
+    ym(YMID, 'init', { ssr: true, webvisor: true, clickmap: true, referrer: document.referrer, url: location.href, accurateTrackBounce: true, trackLinks: true });
+  </script>
+""".replace("YMID", str(YM_ID)).replace("{", "{{").replace("}", "}}")
+
 HEAD = """<!doctype html>
 <html lang="ru">
 <head>
@@ -238,7 +251,7 @@ HEAD = """<!doctype html>
   <style>
 {css}
   </style>
-</head>
+""" + METRIKA + """</head>
 <body>
   <header class="top">
     <a class="logo" href="/" aria-label="Что поесть — на главную">
