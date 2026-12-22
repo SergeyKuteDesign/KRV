@@ -85,28 +85,32 @@
     ]
   }
   </script>
-  <!-- Яндекс Метрика с Вебвизором. При старте Вебвизор делает снимок всей страницы, это около 0,3 с работы
-       процессора. На телефоне такой снимок подвешивал первый свайп по hero. Поэтому tag.js скачивается заранее
-       (prefetch после load), а запускается в первую паузу: когда человек 1 с не листает и не трогает экран. -->
+  <!-- Яндекс Метрика с Вебвизором. При старте Метрика занимает процессор примерно на 1 с: три куска по 0,3 с,
+       в основном это снимок страницы для Вебвизора. Если это попадает на прокрутку hero, сцена на телефоне
+       подвисает. Поэтому tag.js скачивается заранее (prefetch после load), а запускается, только когда никто
+       не листает: человек прошёл hero и 2 с ничего не трогает, или 5 с ничего не трогает где угодно,
+       или ушёл со вкладки. -->
   <script>
     (function (m, e, t, r, i) {
       m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); }; m[i].l = 1 * new Date();
-      var evs = ['scroll', 'wheel', 'touchstart', 'touchmove'], o = { passive: true, capture: true }, timer, last = 0, done;
+      var evs = ['scroll', 'wheel', 'touchstart', 'touchmove', 'pointerdown', 'keydown'], o = { passive: true, capture: true }, timer, done;
+      var past = function () { var h = e.querySelector('[data-hero]'); return !h || m.scrollY >= h.offsetTop + h.offsetHeight - m.innerHeight; };
       var go = function () {
-        if (done) return;
-        if (Date.now() - last < 1000) return wait(); // пока ждали простоя, человек снова начал листать
-        done = 1;
+        if (done) return; done = 1; clearTimeout(timer);
         evs.forEach(function (v) { m.removeEventListener(v, wait, o); });
+        e.removeEventListener('visibilitychange', vis);
         var k = e.createElement(t), a = e.getElementsByTagName(t)[0]; k.async = 1; k.src = r; a.parentNode.insertBefore(k, a);
       };
       var wait = function () {
-        last = Date.now(); clearTimeout(timer);
-        timer = setTimeout(function () { if (m.requestIdleCallback) m.requestIdleCallback(go, { timeout: 500 }); else go(); }, 1000);
+        clearTimeout(timer);
+        timer = setTimeout(function () { if (past()) go(); else timer = setTimeout(go, 3000); }, 2000);
       };
+      var vis = function () { if (e.visibilityState === 'hidden') go(); };
       var start = function () {
         var l = e.createElement('link'); l.rel = 'prefetch'; l.href = r; e.head.appendChild(l);
         evs.forEach(function (v) { m.addEventListener(v, wait, o); });
-        wait(); last = 0;
+        e.addEventListener('visibilitychange', vis);
+        wait();
       };
       if (e.readyState === 'complete') start(); else m.addEventListener('load', start);
     })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js?id=115276254', 'ym');
