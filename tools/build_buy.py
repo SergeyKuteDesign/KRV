@@ -30,7 +30,7 @@ INCLUDED = [
     "Приложение и закрытый Telegram-канал",
     "Все рационы и видеорецепты",
     "Списки покупок и трекер питания",
-    "Новые рационы в подписке",
+    "Новые рационы по мере выхода",
 ]
 CHAT = ["Общий чат с участницами", "Отвечаю на вопросы о готовке и питании"]
 OFERTA = "https://telegra.ph/Publichnaya-oferta-na-zaklyuchenie-abonentskogo-dogovora-na-okazanie-uslug-po-dostupu-k-informacionnym-materialam-v-Telegram-kan-08-24-3"

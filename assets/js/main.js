@@ -1,6 +1,6 @@
 /* =========================================================
    Что поесть — interactions v5
-   GSAP + ScrollTrigger (+ Lenis только для колеса мыши).
+   GSAP + ScrollTrigger. Скролл везде родной: колесо и палец не перехватываем.
    Со скроллом связаны две сцены: hero и заголовок отзывов. Остальное — короткие
    появления один раз и обычный скролл страницы, без «залипаний».
    Анимируем только transform, opacity и clip-path.
@@ -78,19 +78,11 @@
   function init() {
     ScrollTrigger.config({ ignoreMobileResize: true });
 
-    /* ---------- плавный скролл только для колеса мыши; на тач-экранах — родной ---------- */
-    let lenis = null;
-    if (!reduce && window.Lenis && !touch) {
-      lenis = new Lenis({ lerp: 0.12, smoothWheel: true });
-      lenis.on('scroll', ScrollTrigger.update);
-      gsap.ticker.add((t) => lenis.raf(t * 1000));
-      gsap.ticker.lagSmoothing(0);
-    }
     // пока открыто окно, страница под ним не листается (место под полосу прокрутки
     // остаётся — scrollbar-gutter в CSS, — поэтому ничего не прыгает вбок)
     let locks = 0;
-    const lock = () => { if (++locks === 1) { if (lenis) lenis.stop(); document.body.classList.add('is-locked'); } };
-    const unlock = () => { if (locks > 0 && --locks === 0) { if (lenis) lenis.start(); document.body.classList.remove('is-locked'); } };
+    const lock = () => { if (++locks === 1) document.body.classList.add('is-locked'); };
+    const unlock = () => { if (locks > 0 && --locks === 0) document.body.classList.remove('is-locked'); };
 
     /* скорость скролла (px/с) — для лент */
     let scrollVel = 0;
@@ -98,7 +90,7 @@
       let lastY = scrollY, lastT = performance.now();
       gsap.ticker.add(() => {
         const now = performance.now(), y = scrollY, dt = Math.max(8, now - lastT);
-        const v = lenis ? lenis.velocity * 60 : ((y - lastY) / dt) * 1000;
+        const v = ((y - lastY) / dt) * 1000;
         scrollVel += (v - scrollVel) * 0.2;
         lastY = y; lastT = now;
       });
@@ -156,7 +148,6 @@
     document.body.appendChild(safeProbe);
     const DOCK_GAP = 16;
     const H = { W: 0, H: 0, cardW: 0, cardH: 0, cy: 0, dist: 1, ctaY: 0, dockH: 58, safe: 0, Fw: 1, k0: 1, k1: 1, pad0: 0, pad: 0, top0: 0, bot0: 0, side0: 0, r0: 0 };
-    let stepsShift = 0; // на сколько лист «Как это работает» сейчас сдвинут вниз (см. ниже)
     const floatDir = [[-1, -0.6, -14], [-1, 0.6, 12], [1, -0.6, 12], [1, 0.6, -12]];
     const floatSpeed = [1.25, 1.55, 1.1, 1.45];
     const measureHero = () => {
@@ -164,7 +155,7 @@
       // кадр сцены = 100svh: не меняется, когда панель браузера прячется
       H.H = heroSticky.clientHeight || innerHeight;
       if (isDesk()) { H.cardH = Math.min(H.H * 0.66, 740); H.cardW = H.cardH * 0.8; H.cy = H.H * 0.54; H.dist = H.H * 1.25; }
-      else { H.cardW = Math.min(H.W * 0.78, H.H * 0.46); H.cardH = H.cardW * 1.34; H.cy = H.H * 0.5; H.dist = H.H * 1.1; }
+      else { H.cardW = Math.min(H.W * 0.84, H.H * 0.5); H.cardH = H.cardW * 1.34; H.cy = H.H * 0.5; H.dist = H.H * 1.1; }
       // верх кадра (доля share) — продолжение стены под шапку; в карточке эту полосу прячем
       const Fh = frame.offsetHeight, share = isDesk() ? 78 / 1424 : 112 / 1248;
       H.Fw = frame.offsetWidth;
@@ -228,13 +219,25 @@
       else {
         setDocked(false);
         const yDock = innerHeight - H.dockH - DOCK_GAP - H.safe;
-        // на телефоне кнопка сразу едет вниз экрана, чтобы не перекрывать карточку и стикеры
+        // на телефоне кнопка сразу едет вниз экрана, чтобы не перекрывать карточку
         const yCard = isDesk() ? cy + cardH / 2 - H.dockH - 26 : yDock;
         const d = easeIO(clamp((P - 0.5) / 0.2));
         dockAt(P < 0.5 ? lerp(H.ctaY, yCard, s) : lerp(yCard, yDock, d));
       }
     };
     measureHero(); renderHero();
+    // Ритм без подмены скролла: лист шагов (margin-top: -100vh) начинает выглядывать снизу, пока карточка
+    // уходит вверх, и к моменту, когда фраза проявилась целиком, стоит сразу под текстом. Поэтому от карточки
+    // до фразы и от фразы до шагов прокрутки примерно поровну. Высоту сцены считаем от низа текста фразы.
+    const stFullP = (() => { let a = 0.5, b = 1; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if ((easeIO(clamp((m - 0.5) / 0.46)) - 0.5) / 0.42 >= 1) b = m; else a = m; } return b; })();
+    const sizeHero = () => {
+      measureHero();
+      const last = statement.lastElementChild; // фраза — absolute на весь кадр, offsetTop без анимации
+      const peek = clamp(last.offsetTop + last.offsetHeight + 44, H.H * 0.6, H.H * 0.88);
+      hero.style.height = Math.round(stFullP * H.dist + peek + H.H) + 'px';
+    };
+    sizeHero();
+    ScrollTrigger.addEventListener('refreshInit', sizeHero);
     ScrollTrigger.create({
       trigger: hero, start: 'top top', end: () => '+=' + Math.round(H.dist),
       onUpdate: (self) => { heroP = self.progress; renderHero(); },
@@ -242,25 +245,6 @@
     });
     window.addEventListener('resize', () => { measureHero(); renderHero(); });
 
-    // Ритм: между «карточкой со стикерами» и фразой ~полэкрана прокрутки, и между фразой и шагами — столько же.
-    // Лист шагов уже наезжает на сцену (margin-top: -100vh); последние полэкрана он едет вдвое быстрее скролла.
-    // Колесо не перехватываем: это сдвиг листа, привязанный к прокрутке.
-    const stepsSec = $('#how');
-    const docTop = (el) => el.getBoundingClientRect().top + scrollY;
-    const stFullP = (() => { let a = 0.5, b = 1; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if ((easeIO(clamp((m - 0.5) / 0.46)) - 0.5) / 0.42 >= 1) b = m; else a = m; } return b; })();
-    const slide = { a: 0, b: 1, d0: 0 };
-    const setShift = (v) => { stepsShift = v; stepsSec.style.transform = v > 0.5 ? `translate3d(0, ${v.toFixed(1)}px, 0)` : ''; };
-    ScrollTrigger.create({
-      start: () => {
-        slide.b = docTop(stepsSec) - stepsShift;
-        slide.a = Math.min(docTop(hero) + stFullP * H.dist, slide.b - 1);
-        slide.d0 = Math.max(0, H.H - (slide.b - slide.a));
-        return slide.a;
-      },
-      end: () => slide.b,
-      onUpdate: (self) => setShift(slide.d0 * (1 - self.progress)),
-      onRefresh: (self) => setShift(slide.d0 * (1 - self.progress)),
-    });
     new IntersectionObserver(([en]) => { mediaInView = en.isIntersecting; if (mediaInView) playVideo(); else video.pause(); }).observe(media);
     dock.classList.add('is-ready');
 
@@ -502,29 +486,58 @@
       el.addEventListener('pointercancel', fin);
     }
 
-    /* ---------- боттом-шиты на телефоне: свайп вниз закрывает ---------- */
-    function draggable(sheet, close) {
-      const handle = $('[data-drag-handle]', sheet);
-      if (!handle) return;
-      let y0 = 0, dy = 0, t0 = 0, on = false;
-      handle.addEventListener('pointerdown', (e) => { if (isDesk()) return; on = true; y0 = e.clientY; dy = 0; t0 = performance.now(); handle.setPointerCapture(e.pointerId); gsap.killTweensOf(sheet); gsap.set(sheet, { yPercent: 0 }); });
-      handle.addEventListener('pointermove', (e) => { if (!on) return; dy = Math.max(0, e.clientY - y0); gsap.set(sheet, { y: dy }); });
+    /* ---------- боттом-шиты на телефоне: закрываются свайпом вниз в любом месте шита.
+       Если содержимое под пальцем прокручено не до верха — палец просто листает его. ---------- */
+    function draggable(sheet, close, scroller) {
+      let x0 = 0, y0 = 0, dy = 0, t0 = 0, mode = 0; // 0 — ещё не ясно, 1 — тянем шит, -1 — обычный скролл
+      sheet.addEventListener('touchstart', (e) => {
+        if (isDesk() || e.touches.length > 1) { mode = -1; return; }
+        const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dy = 0;
+        mode = scroller.contains(e.target) && scroller.scrollTop > 0 ? -1 : 0;
+      }, { passive: true });
+      sheet.addEventListener('touchmove', (e) => {
+        if (mode < 0) return;
+        const t = e.touches[0];
+        if (mode === 0) {
+          const ddx = t.clientX - x0, ddy = t.clientY - y0;
+          if (Math.abs(ddx) < 8 && Math.abs(ddy) < 8) return;
+          if (ddy <= 0 || Math.abs(ddx) > Math.abs(ddy)) { mode = -1; return; }
+          mode = 1; y0 = t.clientY; t0 = performance.now();
+          gsap.killTweensOf(sheet); gsap.set(sheet, { yPercent: 0 });
+        }
+        e.preventDefault();
+        dy = Math.max(0, t.clientY - y0);
+        gsap.set(sheet, { y: dy });
+      }, { passive: false });
       const end = () => {
-        if (!on) return; on = false;
+        const was = mode; mode = 0;
+        if (was !== 1) return;
         const v = dy / Math.max(1, performance.now() - t0);
         if (dy > 110 || (dy > 30 && v > 0.6)) close(); else gsap.to(sheet, { y: 0, duration: T(0.35), ease: 'power3.out' });
       };
-      handle.addEventListener('pointerup', end);
-      handle.addEventListener('pointercancel', end);
+      sheet.addEventListener('touchend', end);
+      sheet.addEventListener('touchcancel', end);
+      // мышью (узкое окно на компьютере) — за ручку сверху
+      const handle = $('[data-drag-handle]', sheet);
+      if (!handle) return;
+      let on = false, my = 0, md = 0, mt = 0;
+      handle.addEventListener('pointerdown', (e) => { if (isDesk() || e.pointerType !== 'mouse') return; on = true; my = e.clientY; md = 0; mt = performance.now(); handle.setPointerCapture(e.pointerId); gsap.killTweensOf(sheet); gsap.set(sheet, { yPercent: 0 }); });
+      handle.addEventListener('pointermove', (e) => { if (!on) return; md = Math.max(0, e.clientY - my); gsap.set(sheet, { y: md }); });
+      const mend = () => {
+        if (!on) return; on = false;
+        const v = md / Math.max(1, performance.now() - mt);
+        if (md > 110 || (md > 30 && v > 0.6)) close(); else gsap.to(sheet, { y: 0, duration: T(0.35), ease: 'power3.out' });
+      };
+      handle.addEventListener('pointerup', mend);
+      handle.addEventListener('pointercancel', mend);
     }
-    draggable(access, closeAccess);
-    draggable(rsheet, closeReviews);
+    draggable(access, closeAccess, access);
+    draggable(rsheet, closeReviews, rbody);
 
     /* ---------- якоря ---------- */
     const goTo = (t) => {
-      const y = t === hero ? 0 : t.getBoundingClientRect().top + (lenis ? lenis.scroll : scrollY) - (t === stepsSec ? stepsShift : 0);
-      if (lenis) lenis.scrollTo(y, { duration: 1.2, easing: (x) => 1 - Math.pow(1 - x, 4) });
-      else window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+      const y = t === hero ? 0 : t.getBoundingClientRect().top + scrollY;
+      window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
     };
     document.addEventListener('click', (e) => {
       const a = e.target.closest('a[href^="#"]');
@@ -557,12 +570,14 @@
       slides.forEach((s, k) => { s.inert = k !== 0; });
       // время на шаг — по длине текста (~20 знаков в секунду, от 6 до 10 с), чтобы успевали дочитать
       tabs.forEach((b, i) => b.style.setProperty('--dur', Math.min(10, Math.max(6, $('.step__copy', slides[i]).textContent.trim().length / 20)).toFixed(1) + 's'));
+      // посетитель сам выбрал шаг — дальше шаги сами не листаются, чтобы не перебивать чтение
+      const manual = (i) => { sec.classList.remove('is-auto'); show(i); };
       tabs.forEach((b, i) => {
-        b.addEventListener('click', () => show(i));
+        b.addEventListener('click', () => manual(i));
         b.addEventListener('keydown', (e) => {
           const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
           if (!d) return;
-          e.preventDefault(); show(cur + d); tabs[cur].focus();
+          e.preventDefault(); manual(cur + d); tabs[cur].focus();
         });
       });
       // прогресс идёт, только пока блок на экране; при «уменьшить движение» шаги меняются лишь по клику
@@ -577,7 +592,7 @@
         ob.disconnect();
         $$('.step__img img', sec).forEach((im) => { im.loading = 'eager'; if (im.decode) im.decode().catch(() => {}); });
       }, { rootMargin: '120% 0px' }).observe(sec);
-      swipe($('[data-steps-stage]', sec), { end: (dx, fast) => { if (Math.abs(dx) > 50 || fast) show(cur + (dx < 0 ? 1 : -1)); } });
+      swipe($('[data-steps-stage]', sec), { end: (dx, fast) => { if (Math.abs(dx) > 50 || fast) manual(cur + (dx < 0 ? 1 : -1)); } });
     }
 
     /* =====================================================
@@ -671,12 +686,12 @@
 
       /* отзывы: заголовок бледнеет, когда на него наезжают карточки, — тексты на фото читаются */
       gsap.fromTo('[data-reviews-title]', { opacity: 1 }, {
-        opacity: () => (isDesk() ? 0.1 : 0), ease: 'none',
+        opacity: () => (isDesk() ? 0.1 : 1), ease: 'none',
         scrollTrigger: { trigger: '[data-rv]', start: () => (isDesk() ? 'top 36%' : 'top 34%'), end: () => (isDesk() ? 'top 12%' : 'top 14%'), scrub: true, invalidateOnRefresh: true },
       });
 
       /* общая кнопка внизу не нужна там, где есть свои: шаги, тарифы; подвал не перекрываем */
-      ScrollTrigger.create({ start: () => slide.b - 0.92 * (slide.b - slide.a), end: () => slide.b + stepsSec.offsetHeight - innerHeight * 0.65, onToggle: (self) => setAway('how', self.isActive) });
+      ScrollTrigger.create({ trigger: '#how', start: 'top 90%', end: 'bottom 65%', onToggle: (self) => setAway('how', self.isActive) });
       ScrollTrigger.create({ trigger: '#pricing', start: 'top 75%', end: 'bottom 30%', onToggle: (self) => setAway('pricing', self.isActive) });
       ScrollTrigger.create({ trigger: '[data-footer]', start: 'top bottom-=30', end: 'bottom top', onToggle: (self) => setAway('footer', self.isActive) });
 
