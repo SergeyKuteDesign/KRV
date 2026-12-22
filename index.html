@@ -85,12 +85,30 @@
     ]
   }
   </script>
-  <!-- Яндекс Метрика с Вебвизором: tag.js грузится после загрузки страницы (или через 3 с), чтобы не тормозить первый экран -->
+  <!-- Яндекс Метрика с Вебвизором. При старте Вебвизор делает снимок всей страницы, это около 0,3 с работы
+       процессора. На телефоне такой снимок подвешивал первый свайп по hero. Поэтому tag.js скачивается заранее
+       (prefetch после load), а запускается в первую паузу: когда человек 1 с не листает и не трогает экран. -->
   <script>
     (function (m, e, t, r, i) {
       m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); }; m[i].l = 1 * new Date();
-      var go = function () { if (go.done) return; go.done = 1; var k = e.createElement(t), a = e.getElementsByTagName(t)[0]; k.async = 1; k.src = r; a.parentNode.insertBefore(k, a); };
-      if (e.readyState === 'complete') go(); else { m.addEventListener('load', go); setTimeout(go, 3000); }
+      var evs = ['scroll', 'wheel', 'touchstart', 'touchmove'], o = { passive: true, capture: true }, timer, last = 0, done;
+      var go = function () {
+        if (done) return;
+        if (Date.now() - last < 1000) return wait(); // пока ждали простоя, человек снова начал листать
+        done = 1;
+        evs.forEach(function (v) { m.removeEventListener(v, wait, o); });
+        var k = e.createElement(t), a = e.getElementsByTagName(t)[0]; k.async = 1; k.src = r; a.parentNode.insertBefore(k, a);
+      };
+      var wait = function () {
+        last = Date.now(); clearTimeout(timer);
+        timer = setTimeout(function () { if (m.requestIdleCallback) m.requestIdleCallback(go, { timeout: 500 }); else go(); }, 1000);
+      };
+      var start = function () {
+        var l = e.createElement('link'); l.rel = 'prefetch'; l.href = r; e.head.appendChild(l);
+        evs.forEach(function (v) { m.addEventListener(v, wait, o); });
+        wait(); last = 0;
+      };
+      if (e.readyState === 'complete') start(); else m.addEventListener('load', start);
     })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js?id=115276254', 'ym');
     ym(115276254, 'init', { ssr: true, webvisor: true, clickmap: true, referrer: document.referrer, url: location.href, accurateTrackBounce: true, trackLinks: true });
   </script>
