@@ -617,10 +617,8 @@
       const rub = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00A0') + '\u00A0₽';
       let term = 'year';
       const fill = (el, d) => {
-        const price = rub(d[term + 'Price']), was = d[term + 'Old'], old = $('[data-old]', el), pay = $('[data-pay]', el);
+        const price = rub(d[term + 'Price']), pay = $('[data-pay]', el);
         $('[data-price]', el).textContent = price;
-        old.hidden = !was;
-        if (was) { old.textContent = rub(was); old.setAttribute('aria-label', 'прежняя цена ' + rub(was)); }
         pay.href = d[term + 'Href'];
         pay.setAttribute('aria-label', `Оплатить ${price}: ${TERM[term]}, ${d.name.toLowerCase()}`);
       };
