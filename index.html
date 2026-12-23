@@ -278,7 +278,8 @@
     </section>
 
     <!-- 7. ТАРИФЫ. Цены и ссылки — только здесь, в data-атрибутах карточек (шит доступа берёт их отсюда же).
-         Срок: data-term="year" | "q" (3 месяца). У каждой карточки своя кнопка оплаты. -->
+         Срок: data-term="year" | "q" (3 месяца). У каждой карточки своя кнопка: она ведёт
+         сразу в нужный тариф Telegram-бота, на самом сайте ничего не оплачивают. -->
     <section class="pricing" id="pricing" aria-labelledby="pricing-title" data-lay>
       <h2 class="pricing__title" id="pricing-title" data-reveal>Выбери <em>свой&nbsp;доступ</em></h2>
       <div class="tariffs" data-tariffs data-term="year">
@@ -288,8 +289,8 @@
         </div>
         <div class="tariffs__cards">
           <article class="tariff" data-tariff="solo" data-name="Без чата"
-               data-year-price="1990" data-year-href="/buy/3tarif"
-               data-q-price="990" data-q-href="/buy/1tarif">
+               data-year-price="1990" data-year-href="https://t.me/VasKristiSub_Bot?start=sp_0KZntD1ihu4YSkx8"
+               data-q-price="990" data-q-href="https://t.me/VasKristiSub_Bot?start=sp_xORmHB0ps6tOCYzK">
             <h3 class="tariff__name">Без&nbsp;чата</h3>
             <p class="tariff__price"><b data-price>1&nbsp;990&nbsp;₽</b></p>
             <ul class="tariff__incl">
@@ -298,11 +299,11 @@
               <li><svg aria-hidden="true"><use href="#check"/></svg>Списки покупок и&nbsp;трекер питания</li>
               <li><svg aria-hidden="true"><use href="#check"/></svg>Новые рационы по&nbsp;мере выхода</li>
             </ul>
-            <a class="btn btn--clay" href="/buy/3tarif" data-pay>Оплатить</a>
+            <a class="btn btn--clay" href="https://t.me/VasKristiSub_Bot?start=sp_0KZntD1ihu4YSkx8" data-pay>Оплатить в&nbsp;Telegram</a>
           </article>
           <article class="tariff tariff--chat" data-tariff="chat" data-name="С чатом"
-               data-year-price="2490" data-year-href="/buy/4tarif"
-               data-q-price="1190" data-q-href="/buy/2tarif">
+               data-year-price="2490" data-year-href="https://t.me/VasKristiSub_Bot?start=sp_NYasJd9levx5D3ee"
+               data-q-price="1190" data-q-href="https://t.me/VasKristiSub_Bot?start=sp_saxlV2XhHkm5o5Ot">
             <h3 class="tariff__name">С&nbsp;чатом</h3>
             <p class="tariff__price"><b data-price>2&nbsp;490&nbsp;₽</b></p>
             <ul class="tariff__incl">
@@ -310,10 +311,10 @@
               <li><svg aria-hidden="true"><use href="#check"/></svg>Общий чат с&nbsp;участницами</li>
               <li><svg aria-hidden="true"><use href="#check"/></svg>Отвечаю на&nbsp;вопросы о&nbsp;готовке и&nbsp;питании</li>
             </ul>
-            <a class="btn btn--lime" href="/buy/4tarif" data-pay>Оплатить</a>
+            <a class="btn btn--lime" href="https://t.me/VasKristiSub_Bot?start=sp_NYasJd9levx5D3ee" data-pay>Оплатить в&nbsp;Telegram</a>
           </article>
         </div>
-        <p class="tariffs__note">Доступ пришлём на&nbsp;почту и&nbsp;в&nbsp;Telegram в&nbsp;течение 24&nbsp;часов после оплаты.<br>Вопросы по&nbsp;оплате&nbsp;— <a href="/support">в&nbsp;поддержку</a></p>
+        <p class="tariffs__note">Доступ пришлём в&nbsp;Telegram после оплаты.<br>Вопросы по&nbsp;оплате&nbsp;— <a href="/support">в&nbsp;поддержку</a></p>
       </div>
     </section>
 
@@ -377,7 +378,7 @@
             <div class="offer__top">
               <h3 class="offer__name">Без&nbsp;чата</h3>
               <p class="offer__price"><b data-price>1&nbsp;990&nbsp;₽</b></p>
-              <a class="btn btn--clay" href="/buy/3tarif" data-pay>Оплатить</a>
+              <a class="btn btn--clay" href="https://t.me/VasKristiSub_Bot?start=sp_0KZntD1ihu4YSkx8" data-pay>Оплатить в&nbsp;Telegram</a>
             </div>
             <ul class="offer__incl">
               <li><svg aria-hidden="true"><use href="#check"/></svg>Приложение и&nbsp;закрытый Telegram-&#8288;канал</li>
@@ -388,7 +389,7 @@
             <div class="offer__top">
               <h3 class="offer__name">С&nbsp;чатом</h3>
               <p class="offer__price"><b data-price>2&nbsp;490&nbsp;₽</b></p>
-              <a class="btn btn--lime" href="/buy/4tarif" data-pay>Оплатить</a>
+              <a class="btn btn--lime" href="https://t.me/VasKristiSub_Bot?start=sp_NYasJd9levx5D3ee" data-pay>Оплатить в&nbsp;Telegram</a>
             </div>
             <ul class="offer__incl">
               <li><svg aria-hidden="true"><use href="#check"/></svg>Всё, что&nbsp;в&nbsp;тарифе без&nbsp;чата</li>
@@ -396,7 +397,7 @@
             </ul>
           </article>
         </div>
-        <p class="access__note">Доступ пришлём на&nbsp;почту и&nbsp;в&nbsp;Telegram в&nbsp;течение 24&nbsp;часов после оплаты.</p>
+        <p class="access__note">Доступ пришлём в&nbsp;Telegram после оплаты.</p>
       </div>
     </div>
   </div>
@@ -463,16 +464,16 @@
         "image": "https://vaskristi.ru/assets/img/og-image.jpg?v=2",
         "brand": { "@type": "Brand", "name": "Что поесть" },
         "offers": [
-          { "@type": "Offer", "name": "Год, без чата", "price": "1990", "priceCurrency": "RUB", "availability": "https://schema.org/InStock", "url": "https://vaskristi.ru/buy/3tarif",
+          { "@type": "Offer", "name": "Год, без чата", "price": "1990", "priceCurrency": "RUB", "availability": "https://schema.org/InStock", "url": "https://vaskristi.ru/#pricing",
             "shippingDetails": { "@type": "OfferShippingDetails", "shippingRate": { "@type": "MonetaryAmount", "value": "0", "currency": "RUB" }, "shippingDestination": { "@type": "DefinedRegion", "addressCountry": "RU" }, "deliveryTime": { "@type": "ShippingDeliveryTime", "handlingTime": { "@type": "QuantitativeValue", "minValue": 0, "maxValue": 1, "unitCode": "DAY" }, "transitTime": { "@type": "QuantitativeValue", "minValue": 0, "maxValue": 0, "unitCode": "DAY" } } },
             "hasMerchantReturnPolicy": { "@type": "MerchantReturnPolicy", "applicableCountry": "RU", "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted" } },
-          { "@type": "Offer", "name": "Год, с чатом", "price": "2490", "priceCurrency": "RUB", "availability": "https://schema.org/InStock", "url": "https://vaskristi.ru/buy/4tarif",
+          { "@type": "Offer", "name": "Год, с чатом", "price": "2490", "priceCurrency": "RUB", "availability": "https://schema.org/InStock", "url": "https://vaskristi.ru/#pricing",
             "shippingDetails": { "@type": "OfferShippingDetails", "shippingRate": { "@type": "MonetaryAmount", "value": "0", "currency": "RUB" }, "shippingDestination": { "@type": "DefinedRegion", "addressCountry": "RU" }, "deliveryTime": { "@type": "ShippingDeliveryTime", "handlingTime": { "@type": "QuantitativeValue", "minValue": 0, "maxValue": 1, "unitCode": "DAY" }, "transitTime": { "@type": "QuantitativeValue", "minValue": 0, "maxValue": 0, "unitCode": "DAY" } } },
             "hasMerchantReturnPolicy": { "@type": "MerchantReturnPolicy", "applicableCountry": "RU", "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted" } },
-          { "@type": "Offer", "name": "3 месяца, без чата", "price": "990", "priceCurrency": "RUB", "availability": "https://schema.org/InStock", "url": "https://vaskristi.ru/buy/1tarif",
+          { "@type": "Offer", "name": "3 месяца, без чата", "price": "990", "priceCurrency": "RUB", "availability": "https://schema.org/InStock", "url": "https://vaskristi.ru/#pricing",
             "shippingDetails": { "@type": "OfferShippingDetails", "shippingRate": { "@type": "MonetaryAmount", "value": "0", "currency": "RUB" }, "shippingDestination": { "@type": "DefinedRegion", "addressCountry": "RU" }, "deliveryTime": { "@type": "ShippingDeliveryTime", "handlingTime": { "@type": "QuantitativeValue", "minValue": 0, "maxValue": 1, "unitCode": "DAY" }, "transitTime": { "@type": "QuantitativeValue", "minValue": 0, "maxValue": 0, "unitCode": "DAY" } } },
             "hasMerchantReturnPolicy": { "@type": "MerchantReturnPolicy", "applicableCountry": "RU", "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted" } },
-          { "@type": "Offer", "name": "3 месяца, с чатом", "price": "1190", "priceCurrency": "RUB", "availability": "https://schema.org/InStock", "url": "https://vaskristi.ru/buy/2tarif",
+          { "@type": "Offer", "name": "3 месяца, с чатом", "price": "1190", "priceCurrency": "RUB", "availability": "https://schema.org/InStock", "url": "https://vaskristi.ru/#pricing",
             "shippingDetails": { "@type": "OfferShippingDetails", "shippingRate": { "@type": "MonetaryAmount", "value": "0", "currency": "RUB" }, "shippingDestination": { "@type": "DefinedRegion", "addressCountry": "RU" }, "deliveryTime": { "@type": "ShippingDeliveryTime", "handlingTime": { "@type": "QuantitativeValue", "minValue": 0, "maxValue": 1, "unitCode": "DAY" }, "transitTime": { "@type": "QuantitativeValue", "minValue": 0, "maxValue": 0, "unitCode": "DAY" } } },
             "hasMerchantReturnPolicy": { "@type": "MerchantReturnPolicy", "applicableCountry": "RU", "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted" } }
         ]

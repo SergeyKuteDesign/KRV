@@ -6,7 +6,7 @@
 2. CSS при этом ужимается: без комментариев и лишних пробелов. Шрифты из одного знака ₽ встраиваются в стили.
    Из наших скриптов убираются комментарии и отступы.
 3. Метка версии ?v=<hash> у остальных файлов, чтобы браузер не брал старые из кэша, — на главной
-   и на страницах /buy, /support, /cookies. nginx хранит скрипты с меткой год (tools/nginx-buy.conf).
+   и на страницах /support, /cookies. nginx хранит скрипты с меткой год (tools/nginx-buy.conf).
 
 python3 tools/build.py index.html <hash>
 """
@@ -59,7 +59,7 @@ def main():
         html = html.replace(m.group(0), "<style>" + minify_css(css) + "</style>")
     html_path.write_text(stamp(html, version), encoding="utf-8", newline="\n")
 
-    pages = [*sorted((root / "buy").glob("*.html")), *(p for p in (root / "support.html", root / "cookies.html") if p.exists())]
+    pages = [p for p in (root / "support.html", root / "cookies.html") if p.exists()]
     for page in pages:
         page.write_text(stamp(inline_tiny_fonts(page.read_text(encoding="utf-8"), root), version), encoding="utf-8", newline="\n")
 

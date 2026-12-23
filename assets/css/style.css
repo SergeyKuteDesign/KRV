@@ -535,6 +535,7 @@ html.boot-fast { background: var(--milk); }
 .tariff__incl li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; }
 .tariff__incl svg { width: 20px; height: 20px; margin-top: 1px; color: var(--olive); }
 .tariff .btn { margin-top: auto; }
+.tariff .btn, .offer .btn { padding-inline: 12px; } /* «Оплатить в Telegram» помещается и на телефоне 320 px */
 .tariff--chat { background: var(--olive-deep); color: var(--milk); }
 .tariff--chat .tariff__incl svg, .tariff--chat .tariff__price b { color: var(--lime); }
 .tariffs__note { margin-top: 24px; font-size: 14px; line-height: 1.5; color: var(--ink-3); text-align: center; }
@@ -711,7 +712,7 @@ html.boot-fast { background: var(--milk); }
   .pricing { padding-inline: 8px; padding-bottom: 22px; }
   .tariffs__note { margin-top: 18px; }
   .pricing .term-switch { display: flex; }
-  .tariffs__cards { grid-template-columns: 1fr; gap: 8px; margin-top: 8px; }
+  .tariffs__cards { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 8px; }
   .tariff { padding: 24px 20px 20px; border-radius: 26px; }
   .tariff__price { margin-top: 14px; }
   .tariff__price b { font-size: 62px; }

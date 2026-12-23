@@ -688,7 +688,7 @@
 
     /* ---------- ТАРИФЫ ----------
        Источник цен и ссылок — data-атрибуты карточек [data-tariff] в #pricing.
-       Срок общий для блока и окна «Выбери доступ»; у каждого тарифа своя кнопка оплаты. */
+       Срок общий для блока и окна «Выбери доступ»; у каждого тарифа своя кнопка, она ведёт сразу в Telegram-бота. */
     {
       const box = $('[data-tariffs]'), sheet = $('[data-sheet-tariffs]');
       const cards = $$('[data-tariff]', box), offers = $$('[data-offer]', sheet);
@@ -699,7 +699,7 @@
         const price = rub(d[term + 'Price']), pay = $('[data-pay]', el);
         $('[data-price]', el).textContent = price;
         pay.href = d[term + 'Href'];
-        pay.setAttribute('aria-label', `Оплатить ${price}: ${TERM[term]}, ${d.name.toLowerCase()}`);
+        pay.setAttribute('aria-label', `Оплатить в Telegram ${price}: ${TERM[term]}, ${d.name.toLowerCase()}`);
       };
       const render = () => {
         [box, sheet].forEach((sc) => $$('[data-term-btn]', sc).forEach((b) => {

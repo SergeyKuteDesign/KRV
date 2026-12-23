@@ -47,9 +47,6 @@
     .pay { display: flex; align-items: center; justify-content: center; width: 100%; height: 60px; padding: 0 30px 3px; border: 0; border-radius: 999px; background: var(--clay); color: var(--milk); text-decoration: none; font-family: var(--display); font-stretch: 62.5%; font-style: italic; font-size: 25px; line-height: 1; cursor: pointer; transition: background-color .25s; }
     .pay:hover { background: var(--clay-deep); }
     .pay:focus-visible { border-radius: 999px; }
-    .pay--lime { background: var(--lime); color: var(--olive-deep); }
-    .pay--lime:hover { background: var(--paper); }
-    .pay:disabled { opacity: .7; cursor: default; }
 
     .foot { width: min(100%, calc(var(--w) + 2 * var(--g))); margin: 0 auto; padding: 0 var(--g) calc(28px + env(safe-area-inset-bottom)); font-size: 13px; color: var(--ink-3); }
     .foot nav { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 8px; }
@@ -129,7 +126,7 @@
       <section class="doc__b">
         <h2>Аналитические</h2>
         <p>Их&nbsp;ставит Яндекс Метрика с&nbsp;Вебвизором, и&nbsp;только&nbsp;если&nbsp;ты&nbsp;нажала «Принять все» или&nbsp;включила «Аналитические cookie» в&nbsp;настройках. До&nbsp;этого сайт к&nbsp;Метрике не&nbsp;обращается.</p>
-        <p>Метрика показывает, какие страницы открывают, куда нажимают и&nbsp;где&nbsp;уходят. Так&nbsp;видно, что&nbsp;на&nbsp;сайте неудобно. Почта и&nbsp;ник, которые ты&nbsp;вводишь на&nbsp;странице оплаты, закрыты от&nbsp;записи. Данные карты вводятся на&nbsp;странице банка, сайт их&nbsp;не&nbsp;видит.</p>
+        <p>Метрика показывает, какие страницы открывают, куда нажимают и&nbsp;где&nbsp;уходят. Так&nbsp;видно, что&nbsp;на&nbsp;сайте неудобно. Оплата проходит в&nbsp;Telegram, Метрика её&nbsp;не&nbsp;видит.</p>
         <dl>
           <div><dt>_ym_uid, _ym_fa</dt><dd>Отличают одного посетителя от&nbsp;другого.<span>1&nbsp;год</span></dd></div>
           <div><dt>_ym_d</dt><dd>Хранит дату первого визита.<span>1&nbsp;год</span></dd></div>
@@ -157,7 +154,7 @@
       <section class="doc__b">
         <h2>Как&nbsp;отказаться или&nbsp;передумать</h2>
         <p>Открой настройки кнопкой ниже: она&nbsp;есть и&nbsp;в&nbsp;подвале каждой страницы. Выключи аналитические cookie и&nbsp;сохрани. Метрика на&nbsp;сайте перестанет работать, а&nbsp;её&nbsp;cookie на&nbsp;vaskristi.ru сотрутся. Cookie на&nbsp;домене Яндекса стираются в&nbsp;настройках браузера.</p>
-        <p>Можно и&nbsp;написать на&nbsp;<a class="nb" href="mailto:kristina-vasiliu@mail.ru">kristina-vasiliu@mail.ru</a>. Отказ ни&nbsp;на&nbsp;что&nbsp;не&nbsp;влияет: сайт и&nbsp;оплата работают так&nbsp;же.</p>
+        <p>Можно и&nbsp;написать на&nbsp;<a class="nb" href="mailto:kristina-vasiliu@mail.ru">kristina-vasiliu@mail.ru</a>. Отказ ни&nbsp;на&nbsp;что&nbsp;не&nbsp;влияет: сайт работает так&nbsp;же.</p>
         <p>Чтобы&nbsp;запретить Метрику сразу на&nbsp;всех сайтах, поставь в&nbsp;браузер расширение Яндекса <a href="https://yandex.ru/support/metrica/ru/general/opt-out" target="_blank" rel="noopener">«Блокировщик Яндекс Метрики»</a>.</p>
         <p class="res__go"><button class="pay" type="button" data-cookie-settings><span>Настройки cookie</span></button></p>
       </section>

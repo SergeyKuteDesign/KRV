@@ -41,7 +41,8 @@
   };
   /* При старте Метрика занимает процессор примерно на 1 с (снимок страницы для Вебвизора). На главной это не должно
      попасть на прокрутку, поэтому tag.js скачивается заранее, а запускается, когда никто не листает: человек прошёл
-     первый экран и 2 с ничего не трогает, или 5 с ничего не трогает где угодно, или ушёл со вкладки. */
+     первый экран или открыл окно (доступ, отзывы) и 2 с ничего не трогает, или 5 с ничего не трогает где угодно,
+     или ушёл со вкладки, или нажал кнопку тарифа. */
   const start = () => {
     if (running || waiting) return;
     if (!hero) {
@@ -51,20 +52,25 @@
     waiting = true;
     const evs = ['scroll', 'wheel', 'touchstart', 'touchmove', 'pointerdown', 'keydown'], opt = { passive: true, capture: true };
     let timer;
-    const past = () => scrollY >= hero.offsetTop + hero.offsetHeight - innerHeight;
+    const past = () => document.body.classList.contains('is-locked') || scrollY >= hero.offsetTop + hero.offsetHeight - innerHeight;
     const go = () => {
       clearTimeout(timer); waiting = false;
       evs.forEach((e) => window.removeEventListener(e, wait, opt));
       document.removeEventListener('visibilitychange', gone);
+      document.removeEventListener('click', leave);
       run();
     };
     const wait = () => { clearTimeout(timer); timer = setTimeout(() => { if (past()) go(); else timer = setTimeout(go, 3000); }, 2000); };
     const gone = () => { if (document.visibilityState === 'hidden') go(); };
+    // кнопка тарифа уводит в Telegram прямо отсюда. Работающий счётчик видит переход сам (trackLinks),
+    // а если он ещё не запущен, запускаем и передаём ему эту ссылку
+    const leave = (e) => { const a = e.target.closest('a[data-pay]'); if (a) { go(); window.ym(YM, 'extLink', a.href); } };
     const link = document.createElement('link');
     link.rel = 'prefetch'; link.href = TAG;
     document.head.appendChild(link);
     evs.forEach((e) => window.addEventListener(e, wait, opt));
     document.addEventListener('visibilitychange', gone);
+    document.addEventListener('click', leave);
     wait();
   };
   /* стереть всё, что Метрика оставила в браузере */
@@ -160,7 +166,7 @@
     <div class="ck__cat">
       <div class="ck__line"><button class="ck__more" type="button" aria-expanded="false" aria-controls="ck-i2"><i aria-hidden="true"></i><b>Аналитические cookie</b><small data-ck-state>Запрещено</small></button>
         <button class="ck__sw" type="button" role="switch" aria-checked="false" aria-label="Аналитические cookie" data-ck="toggle"><i aria-hidden="true"></i></button></div>
-      <p class="ck__info" id="ck-i2" hidden>Яндекс Метрика с&nbsp;Вебвизором: какие страницы открывают, куда нажимают и&nbsp;где уходят. Почту и&nbsp;ник со&nbsp;страницы оплаты она не&nbsp;записывает.</p>
+      <p class="ck__info" id="ck-i2" hidden>Яндекс Метрика с&nbsp;Вебвизором: какие страницы открывают, куда нажимают и&nbsp;где уходят.</p>
     </div>
   </div>
   <button class="ck__b ck__b--main" type="button" data-ck="save">Сохранить настройки</button>
