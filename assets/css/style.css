@@ -122,7 +122,8 @@ html.boot-fast { background: var(--milk); }
 .boot .pre, .pre.is-lift { display: block; }
 /* прогрев (см. warm в main.js); мелькнувшее под заставкой не должно считаться ни главным элементом (LCP), ни сдвигом (CLS) */
 .pre.is-warm { opacity: .999; }
-.pre.is-warm ~ .dock, .pre.is-warm ~ main .hero__statement, .pre.is-warm ~ main .step { visibility: hidden !important; }
+.pre.is-warm ~ main .hero__statement { visibility: hidden !important; }
+@media (max-width: 767px) { .pre.is-warm ~ .dock, .pre.is-warm ~ main .step { visibility: hidden !important; } }
 .pre__in { display: grid; place-content: center; justify-items: center; gap: clamp(18px, 4vh, 34px); height: calc(100% - var(--r-xl)); }
 .pre__box {
   --p: 12px; position: relative; width: min(640px, 82vw, 96vh); aspect-ratio: 8 / 5; padding: var(--p); border-radius: 44px; background: #434D2B;
@@ -344,6 +345,13 @@ html.boot-fast { background: var(--milk); }
 /* видео проявляется поверх кадра-картинки, только когда реально заиграло */
 .hero__video { opacity: 0; transition: opacity .8s ease; }
 .hero__media.is-playing .hero__video { opacity: 1; }
+/* на компьютере под закрытой заставкой видео проявляется сразу, а кнопка и шаг наполовину прозрачны: пусть прогрев (warm
+   в main.js) застанет их такими, какими их увидят. На телефоне — нет: там браузер счёл бы видео главным элементом экрана (LCP) */
+@media (min-width: 768px) {
+  .boot .hero__video { transition-duration: .05s; }
+  .boot .hero__media.is-playing .hero__poster { transition-delay: .06s; }
+  .pre.is-warm ~ .dock, .pre.is-warm ~ main .step.is-active { opacity: .5 !important; visibility: visible !important; transition: none !important; }
+}
 /* когда видео проявилось, картинка под ним не нужна: при масштабе её не приходится перерисовывать */
 .hero__media.is-playing .hero__poster { visibility: hidden; transition: visibility 0s .8s; }
 /* картинка-заставка — свой слой: при масштабе кадра его просто растягивает видеокарта, без перерисовки */

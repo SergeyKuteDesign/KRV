@@ -81,7 +81,7 @@
   /* ---------- видео: сначала виден его же первый кадр картинкой, видео проявляется поверх,
      когда реально заиграло ---------- */
   const media = $('[data-hero-media]'), video = $('[data-hero-video]');
-  let videoOn = false, inView = true;
+  let videoOn = false, inView = true, warming = false; // warming — идёт прогрев сцены под заставкой
   const playVideo = () => { if (!videoOn || !inView) return; const p = video.play(); if (p && p.catch) p.catch(() => {}); };
   video.addEventListener('playing', () => media.classList.add('is-playing'), { once: true });
   const loadVideo = () => new Promise((done) => {
@@ -140,8 +140,12 @@
     await Promise.race([poster, sleep(2500)]);
     fill();
     // видео ждём недолго: пока не прошло 2 с от начала загрузки, но не меньше 0,4 с. Не успело — поверх кадра
-    // проявится позже само. Это же время уходит на прогрев сцены
-    if (!fast && !late) await Promise.race([Promise.all([started, page.warm()]), sleep(Math.max(400, 2000 - performance.now()))]);
+    // проявится позже само. Это же время уходит на прогрев сцены; на компьютере начатый прогрев доводим до конца,
+    // на это ещё до 0,9 с
+    if (!fast && !late) {
+      const wait = Math.max(400, 2000 - performance.now());
+      await Promise.race([page.warm(Promise.race([started, sleep(wait)])), sleep(wait + (isDesk() ? 900 : 0))]);
+    }
     fill();
     if (!fast && !late) await sleep(Math.max(0, fillAt + (reduce ? 60 : 430) - performance.now()));
 
@@ -245,7 +249,9 @@
         const share = 78 / 1424, h0 = h - 32, w0 = Math.min(h0 * 0.8, W - 32);
         H.S1 = Math.min(h * 0.66, 740) / h0;
         H.cardW = w0 * H.S1; H.cardH = h0 * H.S1; H.cy = h * 0.54; H.dy = H.cy - (16 + h0 / 2);
-        const Fw = Math.max(w0, ((h0 / (1 - share)) * 1080) / 1424);
+        // кадр на несколько пикселей заходит за края карточки: пока его край совпадал с краем карточки, он на ходу попадал
+        // между пикселями, и видеокарта посреди первой прокрутки собирала сглаживание (0,15 с)
+        const Fw = Math.max(w0 + 8, (((h0 + 6) / (1 - share)) * 1080) / 1424);
         H.s1 = 0.52; H.f0 = 0.46; H.f1 = 1.26; H.dock = 0.8;
         box = [(W - w0) / 2, 16, w0, h0];
         fr = { left: ((w0 - Fw) / 2).toFixed(1) + 'px', top: ((-Fw * 78) / 1080).toFixed(1) + 'px', width: Fw.toFixed(1) + 'px' };
@@ -309,7 +315,7 @@
         css(el, 'transform', `translate3d(${((1 - e) * dx * H.W * 0.32).toFixed(1)}px, ${((1 - e) * dy * H.H * 0.25 - f * up * H.H).toFixed(1)}px, 0) rotate(${((1 - e) * rot).toFixed(2)}deg)`);
         css(el, 'visibility', e <= 0 || f >= 1 ? 'hidden' : 'visible');
       });
-      setDocked(u >= H.dock);
+      if (!warming) setDocked(u >= H.dock);
       if (!docked) {
         const yDock = H.vh - H.dockH - DOCK_GAP - H.safe;
         // на телефоне кнопка сразу едет вниз экрана, чтобы не перекрывать карточку
@@ -786,34 +792,65 @@
     new IntersectionObserver(([en], ob) => { if (en.isIntersecting) { ob.disconnect(); initRibbons(); } }, { rootMargin: '100% 0px' }).observe($('[data-ribbons]'));
 
     const sheetEl = $('[data-steps]');
-    let warming = false;
-    const cool = () => { warming = false; css(sheetEl, 'transform', ''); follow(true); };
+    const preIn = pre && $('.pre__in', pre);
+    const clock = (ms) => { if (sheetEl.getAnimations) sheetEl.getAnimations({ subtree: true }).forEach((a) => { a.currentTime = ms; }); }; // заливка активного шага
+    const lid = (y) => { if (pre) { css(pre, 'transform', y ? `translate3d(0, ${-y}px, 0)` : ''); css(preIn, 'transform', y ? `translate3d(0, ${y / 2}px, 0)` : ''); } };
+    // держим положение не меньше min кадров, а после долгого кадра — пока снова не пойдут ровно (но не больше max):
+    // иначе следующее положение сменит это раньше, чем видеокарта его нарисует. Ровность меряем по самому устройству
+    // (best — его лучший кадр). spent — сколько ушло на обычные кадры: слабый компьютер прогрев задерживать не должен.
+    // Кадры дольше 80 мс сюда не идут: это видеокарта собирает новое, ради чего всё и затеяно
+    let best = 1000, spent = 0;
+    const hold = async (min, max) => {
+      let t = performance.now(), calm = 0;
+      for (let k = 1; k <= max && !(k > min && calm > 1); k++) {
+        await frameDone();
+        const n = performance.now(), d = n - t;
+        t = n; best = Math.min(best, d); if (d < 80) spent += d;
+        calm = d < Math.max(34, best * 1.8) ? calm + 1 : 0;
+      }
+    };
+    const settle = () => { css(sheetEl, 'transform', ''); clock(0); lid(0); follow(true); };
     return {
       resize: () => { sizeHero(); follow(true); },
-      /* Прогрев: пока заставка закрывает экран, сцена один раз проходит через свои главные положения, а лист
-         шагов на мгновение въезжает на экран. Сама страница не листается: иначе раньше времени грузились бы фото снизу.
-         Видеокарта заранее собирает всё, что понадобится на ходу; без этого первая прокрутка в «холодном»
-         браузере замирала на 0,2–0,3 с. Чуть прозрачная заставка (.is-warm) нужна, чтобы браузер рисовал то,
-         что под ней: полностью закрытое он пропускает */
-      warm: async () => {
-        if (document.visibilityState === 'hidden' || !pre) return;
+      /* Прогрев: пока заставка закрывает экран, сцена проходит через свои главные положения, а лист шагов на мгновение
+         въезжает на экран. Видеокарта заранее собирает всё, что понадобится на ходу: без этого первая прокрутка
+         в «холодном» браузере замирала на 0,1–0,3 с. Телефону хватает трёх положений по два кадра. На компьютере
+         замирало ещё в трёх местах, поэтому там положений больше, заливка кнопки шага стоит на середине пути, а карточка
+         ходит дважды: с кадром-картинкой и с живым видео (для видеокарты это разные вещи). Самое дорогое — первым: время
+         на прогрев ограничено. Сама страница не листается: иначе раньше времени грузились бы фото снизу. Чуть прозрачная
+         заставка (.is-warm) нужна, чтобы браузер рисовал то, что под ней: полностью закрытое он пропускает */
+      warm: async (film) => {
+        if (document.visibilityState === 'hidden' || !pre) { await film; return; }
+        const desk = isDesk(), live = () => media.classList.contains('is-playing'), had = live();
         warming = true;
         pre.classList.add('is-warm');
-        const rise = Math.round(sheetEl.getBoundingClientRect().top - H.H * 0.3);
-        for (const [u, up] of [[0.3, 0], [0.8, 0], [1.1, rise]]) {
-          if (!warming) return;
-          x = u * H.H; renderHero();
-          css(sheetEl, 'transform', up ? `translate3d(0, ${-up}px, 0)` : '');
-          await frameDone(); await frameDone();
-        }
+        const top = Math.round(sheetEl.getBoundingClientRect().top), rise = Math.round(top - H.H * 0.3);
+        const pass = async (list) => {
+          for (const [u, up, ms] of list) {
+            if (!warming) return false;
+            if (spent > 420) break;
+            x = u * H.H; renderHero();
+            css(sheetEl, 'transform', up ? `translate3d(0, ${-up}px, 0)` : '');
+            if (desk) lid(1.5);
+            if (ms) clock(ms);
+            await hold(ms ? 4 : 2, desk ? 6 : 2);
+          }
+          if (warming) settle();
+          return warming;
+        };
+        if (!(await pass(desk ? [[1.1, top, 3000], [1.1, rise], [0, 0], [0.12, 0], [0.5, 0]] : [[0.3, 0], [0.8, 0], [1.1, rise]]))) return;
+        await film;
         if (!warming) return;
-        cool();
-        await frameDone(); await frameDone();
+        const again = desk && live(); // видео ещё не пришло (медленная сеть) — второй проход ни к чему, открываемся
+        if (again && !(await pass([...(had ? [] : [[0, 0], [0.12, 0], [0.5, 0]]), [1.1, top, 3000]]))) return;
+        await (again ? hold(5, 14) : hold(2, 2));
+        if (!warming) return;
+        warming = false;
         pre.classList.remove('is-warm');
       },
       /* последнее перед открытием: место на странице — после «назад», обновления или ссылки с якорем */
       enter: () => {
-        if (warming) cool(); // прогрев не успел закончиться
+        if (warming) { warming = false; settle(); } // прогрев не успел закончиться
         if (pre) pre.classList.remove('is-warm');
         const nv = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
         const back = nv && nv.type !== 'navigate' ? +(memo.get('krv-y') || 0) : 0;
