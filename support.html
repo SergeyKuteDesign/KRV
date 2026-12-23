@@ -13,15 +13,16 @@
   <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
   <link rel="preload" as="font" href="/assets/fonts/noto-cyrillic.woff2" type="font/woff2" crossorigin>
   <link rel="preload" as="font" href="/assets/fonts/geist-cyrillic.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="font" href="/assets/fonts/geist-lat.woff2" type="font/woff2" crossorigin>
   <style>
     @font-face { font-family: "Lobster"; font-display: swap; src: url("/assets/fonts/lobster-logo.woff2") format("woff2"); unicode-range: U+0020, U+0415, U+041E, U+041F, U+0421, U+0422, U+0427, U+042C, U+0435, U+043E, U+043F, U+0441, U+0442, U+044C; }
     @font-face { font-family: "Noto Serif Display"; font-stretch: 62.5%; font-display: swap; src: url("/assets/fonts/noto-rub.woff2") format("woff2"); unicode-range: U+20BD; }
-    @font-face { font-family: "Noto Serif Display"; font-stretch: 62.5%; font-display: swap; src: url("/assets/fonts/noto-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+    @font-face { font-family: "Noto Serif Display"; font-stretch: 62.5%; font-display: swap; src: url("/assets/fonts/noto-lat.woff2") format("woff2"); unicode-range: U+0020-007E, U+00A0-00BD, U+2009-2026; }
     @font-face { font-family: "Noto Serif Display"; font-stretch: 62.5%; font-display: swap; src: url("/assets/fonts/noto-cyrillic.woff2") format("woff2"); unicode-range: U+0400-045F; }
-    @font-face { font-family: "Noto Serif Display"; font-style: italic; font-stretch: 62.5%; font-display: swap; src: url("/assets/fonts/noto-italic-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+    @font-face { font-family: "Noto Serif Display"; font-style: italic; font-stretch: 62.5%; font-display: swap; src: url("/assets/fonts/noto-italic-lat.woff2") format("woff2"); unicode-range: U+0020-007E, U+00A0-00BD, U+2009-2026; }
     @font-face { font-family: "Noto Serif Display"; font-style: italic; font-stretch: 62.5%; font-display: swap; src: url("/assets/fonts/noto-italic-cyrillic.woff2") format("woff2"); unicode-range: U+0400-045F; }
     @font-face { font-family: "Geist"; font-weight: 400 600; font-display: swap; src: url("/assets/fonts/geist-rub.woff2") format("woff2"); unicode-range: U+20BD; }
-    @font-face { font-family: "Geist"; font-weight: 400 600; font-display: swap; src: url("/assets/fonts/geist-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+    @font-face { font-family: "Geist"; font-weight: 400 600; font-display: swap; src: url("/assets/fonts/geist-lat.woff2") format("woff2"); unicode-range: U+0020-007E, U+00A0-00BD, U+2009-2026; }
     @font-face { font-family: "Geist"; font-weight: 400 600; font-display: swap; src: url("/assets/fonts/geist-cyrillic.woff2") format("woff2"); unicode-range: U+0400-045F; }
     :root { --milk: #F7F5EC; --paper: #FFFDF6; --cream: #EEE9DA; --ink: #1D1B14; --ink-2: #4B483B; --ink-3: #6B6754; --olive: #5E6A3A; --olive-deep: #2E3520; --lime: #DCE7A9; --clay: #96583F; --clay-deep: #7A4632;
       --display: "Noto Serif Display", "Times New Roman", Georgia, serif; --sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; --g: clamp(16px, 4vw, 40px); --w: 1120px; }
@@ -52,7 +53,8 @@
 
     .foot { width: min(100%, calc(var(--w) + 2 * var(--g))); margin: 0 auto; padding: 0 var(--g) calc(28px + env(safe-area-inset-bottom)); font-size: 13px; color: var(--ink-3); }
     .foot nav { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 8px; }
-    .foot a { text-underline-offset: 3px; text-decoration-color: rgba(29, 27, 20, .3); }
+    .foot a, .foot button { text-underline-offset: 3px; text-decoration-color: rgba(29, 27, 20, .3); }
+    .foot button { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-decoration-line: underline; cursor: pointer; }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
     .sup { max-width: 760px; margin: 0 auto; }
     .sup__lead { margin-top: 16px; max-width: 46ch; font-size: clamp(16px, 1.4vw, 18px); color: var(--ink-2); }
@@ -75,15 +77,8 @@
     .sup__tip li::before { content: ""; position: absolute; left: 2px; top: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--olive); }
     @media (max-width: 640px) { .sup__list { grid-template-columns: 1fr; } .sup__c, .sup__tip { padding: 18px; border-radius: 26px; } }
   </style>
-  <!-- Яндекс Метрика с Вебвизором: tag.js грузится после загрузки страницы (или через 3 с), чтобы не тормозить первый экран -->
-  <script>
-    (function (m, e, t, r, i) {
-      m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); }; m[i].l = 1 * new Date();
-      var go = function () { if (go.done) return; go.done = 1; var k = e.createElement(t), a = e.getElementsByTagName(t)[0]; k.async = 1; k.src = r; a.parentNode.insertBefore(k, a); };
-      if (e.readyState === 'complete') go(); else { m.addEventListener('load', go); setTimeout(go, 3000); }
-    })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js?id=115276254', 'ym');
-    ym(115276254, 'init', { ssr: true, webvisor: true, clickmap: true, referrer: document.referrer, url: location.href, accurateTrackBounce: true, trackLinks: true });
-  </script>
+  <!-- окно cookie и Яндекс Метрика: счётчик загружается только после согласия -->
+  <script src="/assets/js/consent.js?v=dev" defer></script>
 </head>
 <body>
   <header class="top">
@@ -130,6 +125,8 @@
       <a href="/support">Поддержка</a>
       <a href="https://telegra.ph/Publichnaya-oferta-na-zaklyuchenie-abonentskogo-dogovora-na-okazanie-uslug-po-dostupu-k-informacionnym-materialam-v-Telegram-kan-08-24-3" target="_blank" rel="noopener">Публичная оферта</a>
       <a href="https://telegra.ph/Politika-obrabotki-personalnyh-dannyh-politika-konfidencialnosti-10-29" target="_blank" rel="noopener">Политика обработки данных</a>
+      <a href="/cookies">Согласие на&nbsp;cookie</a>
+      <button type="button" data-cookie-settings>Настройки cookie</button>
     </nav>
     <p>© 2026&nbsp;ИП Серая Кристина Александровна · ИНН 272391244662 · ОГРНИП 324237500082711</p>
   </footer>
