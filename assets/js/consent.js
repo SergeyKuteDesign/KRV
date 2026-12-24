@@ -40,9 +40,10 @@
     ym(YM, 'init', { ssr: true, webvisor: true, clickmap: true, referrer: document.referrer, url: location.href, accurateTrackBounce: true, trackLinks: true });
   };
   /* При старте Метрика занимает процессор примерно на 1 с (снимок страницы для Вебвизора). На главной это не должно
-     попасть на прокрутку, поэтому tag.js скачивается заранее, а запускается, когда никто не листает: человек прошёл
-     первый экран или открыл окно (доступ, отзывы) и 2 с ничего не трогает, или 5 с ничего не трогает где угодно,
-     или ушёл со вкладки, или нажал кнопку тарифа. */
+     попасть на прокрутку, поэтому tag.js скачивается заранее, а запускается, когда человек замер и ничего не трогает:
+     0,7 с, если на экране есть кнопка тарифа (в блоке или в окне доступа): она уводит в Telegram, и к нажатию счётчик
+     уже должен работать; 2 с, если пройден первый экран или открыто окно с отзывами; 5 с где угодно.
+     Или сразу, если ушёл со вкладки. */
   const start = () => {
     if (running || waiting) return;
     if (!hero) {
@@ -52,27 +53,32 @@
     waiting = true;
     const evs = ['scroll', 'wheel', 'touchstart', 'touchmove', 'pointerdown', 'keydown'], opt = { passive: true, capture: true };
     let timer;
+    const pays = [...document.querySelectorAll('a[data-pay]')]; // у закрытого окна размеры нулевые
+    const atPay = () => pays.some((a) => { const r = a.getBoundingClientRect(); return r.width > 0 && r.top < innerHeight && r.bottom > 0; });
     const past = () => document.body.classList.contains('is-locked') || scrollY >= hero.offsetTop + hero.offsetHeight - innerHeight;
+    const steps = [[700, atPay], [1300, past], [3000, () => true]]; // сколько ещё ждать покоя и что проверить
     const go = () => {
       clearTimeout(timer); waiting = false;
       evs.forEach((e) => window.removeEventListener(e, wait, opt));
       document.removeEventListener('visibilitychange', gone);
-      document.removeEventListener('click', leave);
       run();
     };
-    const wait = () => { clearTimeout(timer); timer = setTimeout(() => { if (past()) go(); else timer = setTimeout(go, 3000); }, 2000); };
+    const rest = (i) => { timer = setTimeout(() => { if (steps[i][1]()) go(); else rest(i + 1); }, steps[i][0]); };
+    const wait = () => { clearTimeout(timer); rest(0); };
     const gone = () => { if (document.visibilityState === 'hidden') go(); };
-    // кнопка тарифа уводит в Telegram прямо отсюда. Работающий счётчик видит переход сам (trackLinks),
-    // а если он ещё не запущен, запускаем и передаём ему эту ссылку
-    const leave = (e) => { const a = e.target.closest('a[data-pay]'); if (a) { go(); window.ym(YM, 'extLink', a.href); } };
     const link = document.createElement('link');
     link.rel = 'prefetch'; link.href = TAG;
     document.head.appendChild(link);
     evs.forEach((e) => window.addEventListener(e, wait, opt));
     document.addEventListener('visibilitychange', gone);
-    document.addEventListener('click', leave);
     wait();
   };
+  /* Кнопка тарифа уводит в Telegram прямо отсюда. Работающий счётчик видит переход сам (trackLinks). Если он ещё не готов,
+     запускаем и передаём ему ссылку: на телефоне Telegram открывается поверх, страница живёт, и счётчик успеет её отправить. */
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-pay]');
+    if (a && allowed() && !window['yaCounter' + YM]) { run(); window.ym(YM, 'extLink', a.href); }
+  });
   /* стереть всё, что Метрика оставила в браузере */
   const forget = () => {
     const old = 'expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/', parts = location.hostname.split('.');
