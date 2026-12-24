@@ -194,7 +194,8 @@
     const ctaSlot = $('[data-cta-slot]');
     const floats = $$('[data-float]');
     const statement = $('[data-statement]');
-    const [eyebrow, title] = ['.hero__eyebrow', '.hero__title'].map((s) => $(s, content));
+    const [eyebrow, title, lead] = ['.hero__eyebrow', '.hero__title', '.hero__lead'].map((s) => $(s, content));
+    const [hazeTop, hazeLow] = $$('body > .haze'), [inTop, inLow] = $$('.haze--in');
     let menuOpen = false, accessOpen = false, rOpen = false, lbOpen = false;
 
     // пока открыто окно, страница под ним не листается (место под полосу прокрутки остаётся —
@@ -217,7 +218,7 @@
     safeProbe.style.cssText = 'position:fixed;left:0;bottom:0;width:0;height:env(safe-area-inset-bottom);visibility:hidden;pointer-events:none';
     document.body.appendChild(safeProbe);
     const DOCK_GAP = 16;
-    const H = { W: 1, H: 1, vh: 1, mob: false, cardW: 0, cardH: 0, cy: 0, bw: 1, over: 0, Fw: 1, fw1: 1, pad: 0, S1: 1, dy: 0, s1: 1, f0: 0, f1: 1, dock: 1, full: 1, dist: 1, ctaY: 0, headY: 0, titleEnd: 0, dockH: 58, safe: 0 };
+    const H = { W: 1, H: 1, vh: 1, mob: false, cardW: 0, cardH: 0, cy: 0, bw: 1, over: 0, Fw: 1, fw1: 1, pad: 0, S1: 1, dy: 0, band: 0, air: 0, low: 0, s1: 1, f0: 0, f1: 1, dock: 1, full: 1, dist: 1, ctaY: 0, headY: 0, titleEnd: 0, dockH: 58, safe: 0 };
     // откуда выплывает стикер (x, y, поворот) и на сколько экранов улетает вверх
     const floatPath = [[-1, -0.6, -14, 0.95], [-1, 0.6, 12, 1.2], [1, -0.6, 12, 0.85], [1, 0.6, -12, 1.1]];
     // вылет карточки: мягко трогается и дальше идёт ровно, почти вровень с прокруткой — как обычное содержимое
@@ -230,6 +231,8 @@
       const h = heroSticky.clientHeight || innerHeight; // 100svh: не меняется, когда панель браузера прячется
       const last = statement.lastElementChild;          // фраза стоит на весь кадр, offsetTop без анимации
       const textEnd = last.offsetTop + last.offsetHeight;
+      const under = lead.offsetTop + lead.offsetHeight + 6 - (innerHeight - hazeLow.offsetHeight); // на сколько размытие под кнопкой залезло бы на текст
+      const band = hazeTop.offsetHeight, air = band - nav.offsetTop - nav.offsetHeight; // до какой линии размыто под шапкой и сколько это от её низа
       Object.assign(H, { W, H: h, vh: innerHeight, mob: !isDesk(), dockH: dock.offsetHeight || 58, safe: safeProbe.offsetHeight, ctaY: ctaSlot.offsetTop, headY: eyebrow.offsetTop, titleEnd: title.offsetTop + title.offsetHeight });
       let box, fr;
       if (H.mob) {
@@ -252,6 +255,8 @@
         // компьютер: карточка на высоту окна (на весь широкий экран исходник ~540 px рассыпался бы на пиксели),
         // дальше она уменьшается целиком, вместе с кадром. Верхние 5,5% кадра спрятаны за её краем
         const share = 78 / 1424, h0 = h - 32, w0 = Math.min(h0 * 0.8, W - 32);
+        H.band = band; H.air = air; H.low = h - 16 - (H.ctaY - air); // размытие внутри карточки начинается над кнопкой там же, где общее
+        css(inLow, 'height', H.low + 'px');
         H.S1 = Math.min(h * 0.66, 740) / h0;
         H.cardW = w0 * H.S1; H.cardH = h0 * H.S1; H.cy = h * 0.54; H.dy = H.cy - (16 + h0 / 2);
         // кадр на несколько пикселей заходит за края карточки: пока его край совпадал с краем карточки, он на ходу попадал
@@ -266,6 +271,7 @@
       ['left', 'top', 'width', 'height'].forEach((k, i) => css(media, k, box[i].toFixed(1) + 'px'));
       Object.keys(fr).forEach((k) => css(frame, k, fr[k]));
       media.classList.add('is-card');
+      hazeLow.style.setProperty('--text', Math.max(0, Math.ceil(under)) + 'px');
       // Ритм: лист шагов (margin-top: -100vh) выглядывает снизу, пока карточка уходит вверх, и к моменту, когда
       // фраза проявилась целиком (f = 0,92), стоит сразу под текстом. Там, где сцена догоняет прокрутку пружиной
       // (см. ниже), запас больше: лист едет вместе со страницей и на ходу опережает сцену
@@ -277,7 +283,7 @@
 
     // кнопка: в hero её двигает JS (от верха кадра), внизу экрана — CSS (bottom), чтобы
     // она ехала вместе с панелью браузера и не «телепортировалась» после resize
-    let docked = false, past = false;
+    let docked = false, first = null; // first — карточка с видео ещё под шапкой
     let up = 0, dockY = 0; // up — на сколько она поднята над окном cookie, dockY — где стоит на первом экране
     const lowest = (n) => H.vh - H.dockH - DOCK_GAP - H.safe - n; // верх кнопки, когда она внизу экрана или над окном
     /* окно cookie закрыло низ первого экрана: текст поднимается вместе с кнопкой. Закрыл бы лицо — подзаголовок
@@ -294,8 +300,11 @@
     const setDocked = (v) => {
       if (v === docked) return;
       docked = v;
+      // меняется точка отсчёта (была от верха кадра, стала от низа экрана), а место то же: переход transform на это время
+      // выключаем, иначе кнопка на полсекунды улетает на экран вниз и выезжает обратно
+      if (v) dock.style.transitionProperty = 'opacity, visibility, background-color, color';
       dock.classList.toggle('is-docked', v);
-      if (v) css(dock, 'transform', '');
+      if (v) { css(dock, 'transform', ''); void dock.offsetHeight; dock.style.transitionProperty = ''; }
     };
 
     /* Сама страница листается браузером как обычно, а сцена догоняет прокрутку пружиной без колебаний:
@@ -304,6 +313,7 @@
     let x = 0, v = 0, goal = 0, raf = 0, last = 0, w = 14;
 
     const renderHero = () => {
+      let k = 1, edge = 0; // масштаб карточки и её верхний край на экране (компьютер)
       const u = x / H.H;
       const s = smooth(clamp(u / H.s1));
       const f = flight(clamp((u - H.f0) / (H.f1 - H.f0)));
@@ -314,10 +324,15 @@
         css(media, 'transform', `translate3d(0, ${(-lift).toFixed(1)}px, 0) scale(${sx.toFixed(5)}, ${sy.toFixed(5)})`);
         css(frame, 'transform', `translate3d(${(-fw / 2 / sx).toFixed(2)}px, ${((top - H.cy) / sy + H.cardH / 2).toFixed(2)}px, 0) scale(${(fw / H.Fw / sx).toFixed(5)}, ${(fw / H.Fw / sy).toFixed(5)})`);
       } else {
-        css(media, 'transform', `translate3d(0, ${(H.dy * s - lift).toFixed(2)}px, 0) scale(${lerp(1, H.S1, s).toFixed(5)})`);
+        k = lerp(1, H.S1, s);
+        const dy = H.dy * s - lift;
+        edge = 16 + dy + ((H.H - 32) * (1 - k)) / 2;
+        css(media, 'transform', `translate3d(0, ${dy.toFixed(2)}px, 0) scale(${k.toFixed(5)})`);
+        css(inTop, 'transform', `translate3d(0, ${((16 - edge) / k).toFixed(1)}px, 0)`); // размытие остаётся под шапкой
       }
       css(media, 'visibility', f >= 1 ? 'hidden' : 'visible');
-      if (past !== f >= 1) { past = f >= 1; root.classList.toggle('is-past', past); } // карточка с видео ушла: включается блюр (.haze)
+      const under = H.mob ? u < 0.26 : u < H.s1 && edge < H.band;
+      if (first !== under) { first = under; root.classList.toggle('is-first', first); root.classList.toggle('is-past', !first); } // какой блюр работает (.haze)
       css(shade, 'opacity', lerp(1, 0.2, s).toFixed(3));
       // фраза появляется, только когда карточка уже уходит вверх: за ней текст не просвечивает
       const t = clamp((f - 0.5) / 0.42);
@@ -342,6 +357,8 @@
         const yCard = H.mob ? yDock : Math.min(yDock, H.cy + H.cardH / 2 - H.dockH - 26);
         dockY = u < H.s1 ? lerp(Math.min(H.ctaY, yDock), yCard, s) : lerp(yCard, yDock, smooth(clamp((u - H.s1) / (H.dock - H.s1))));
         css(dock, 'transform', `translate3d(-50%, ${dockY.toFixed(1)}px, 0)`);
+        // размытие под кнопкой идёт за ней вниз и выходит за край карточки
+        if (!H.mob) css(inLow, 'transform', `translate3d(0, ${Math.max(0, (dockY - H.air - edge) / k - (H.H - 32) + H.low).toFixed(1)}px, 0)`);
       }
     };
     const step = (now) => {
@@ -381,18 +398,21 @@
         list.forEach((en) => { if (en.isIntersecting) above.add(en.target); else above.delete(en.target); });
         const now = tones.filter((el) => above.has(el)).pop();
         dock.classList.toggle('is-light', !!now && now !== tones[1]);
+        dock.classList.toggle('is-foot', now === tones[2]);
       }, { rootMargin: `0px 0px -${Math.round(DOCK_GAP + H.dockH / 2 + up)}px 0px` });
       tones.forEach((el) => tone.observe(el));
     };
     watchTone();
 
-    // кромка тёмного блока или следующего за ним у самого верха экрана: размытие под шапкой гаснет, уехала — появляется
-    const edges = new Set();
+    // кромка тёмного блока или следующего за ним у самого верха экрана: размытие под шапкой гаснет, уехала — появляется.
+    // Кромка самих шагов — значит, они стоят в экране: гаснет и размытие под кнопкой, рядом с ней их переключатель
+    const edges = new Set(), marks = $$('[data-edge]');
     const still = new IntersectionObserver((list) => {
       list.forEach((en) => { if (en.isIntersecting) edges.add(en.target); else edges.delete(en.target); });
       nav.classList.toggle('is-still', edges.size > 0);
+      nav.classList.toggle('is-stand', edges.has(marks[0]));
     }, { rootMargin: '0px 0px -92% 0px' });
-    $$('[data-edge]').forEach((el) => still.observe(el));
+    marks.forEach((el) => still.observe(el));
 
     // плавно на новое место, когда причина не прокрутка
     let gliding = 0;
@@ -407,26 +427,33 @@
       liftHero(); glide(); watchTone();
     });
 
-    /* Размытие (.haze) дорогое, если видеокарта слабая или её нет совсем. Смотрим кадры во время прокрутки: за полторы секунды
-       три четверти из них дольше 50 мс — оно выключается до конца визита. Разовые замирания, когда на экран впервые выходят
-       фото, и 30 кадров в режиме экономии айфона сюда не попадают. Три нормальных отрезка — и проверка заканчивается */
+    /* Размытие (.haze) дорогое, если видеокарта слабая или её нет совсем. Смотрим кадры первые шесть секунд после открытия
+       (под размытием идёт видео) и во время прокрутки, отрезками по полторы секунды. Отрезок тяжёлый, если три четверти времени
+       ушло на кадры дольше 50 мс и таких кадров не меньше 40% (под видео они чередуются с лёгкими). Два тяжёлых отрезка подряд
+       или один, где кадры идут потоком и тяжёлых больше 70%, — размытие выключается до конца визита. Рывки холодного
+       браузера (несколько очень долгих кадров), первый показ фото и 30 кадров в режиме экономии айфона сюда не попадают.
+       Три нормальных отрезка в прокрутке — и проверка заканчивается */
     const checkHaze = () => {
-      let on = false, at = 0, end = 0, n = 0, slow = 0, sum = 0, ok = 0;
+      let on = false, rest = 0, was = false, at = 0, end = 0, n = 0, slow = 0, lag = 0, sum = 0, ok = 0;
       const tick = (t) => {
-        const d = t - at;
+        const d = Math.min(t - at, 400); // дольше — это пауза страницы, а не отрисовка
         at = t;
-        if (past && d > 0 && d < 400) { n++; sum += d; if (d > 50) slow++; } // дольше — это пауза страницы, а не отрисовка
+        if (d > 0) { n++; sum += d; if (d > 50) { slow++; lag += d; } }
         if (sum > 1500) {
-          const heavy = slow > n * 0.75;
-          if (heavy) root.classList.add('no-haze');
-          if (heavy || ++ok === 3) { window.removeEventListener('scroll', go); return; }
-          n = slow = sum = 0;
+          const bad = lag > sum * 0.75 && slow > n * 0.4, off = bad && (was || (n > 12 && slow > n * 0.7));
+          if (off) root.classList.add('no-haze');
+          if (off || (!bad && !rest && ++ok === 3)) { window.removeEventListener('scroll', move); return; }
+          was = bad;
+          n = slow = lag = sum = 0;
+          if (rest) rest--;
         }
-        on = t < end;
+        on = rest > 0 || t < end;
         if (on) requestAnimationFrame(tick);
       };
-      const go = () => { end = performance.now() + 150; if (!on) { on = true; at = performance.now(); requestAnimationFrame(tick); } };
-      window.addEventListener('scroll', go, passive);
+      const go = () => { if (!on) { on = true; at = performance.now(); requestAnimationFrame(tick); } };
+      const move = () => { end = performance.now() + 150; go(); };
+      window.addEventListener('scroll', move, passive);
+      window.addEventListener('krv:open', () => { rest = 4; go(); }, { once: true });
     };
     checkHaze();
 
@@ -982,8 +1009,9 @@
          въезжает на экран. Видеокарта заранее собирает всё, что понадобится на ходу: без этого первая прокрутка
          в «холодном» браузере замирала на 0,1–0,3 с. Телефону хватает трёх положений по два кадра. На компьютере
          замирало ещё в трёх местах, поэтому там положений больше, заливка кнопки шага стоит на середине пути, а карточка
-         ходит дважды: с кадром-картинкой и с живым видео (для видеокарты это разные вещи). Самое дорогое — первым: время
-         на прогрев ограничено. Сама страница не листается: иначе раньше времени грузились бы фото снизу. Чуть прозрачная
+         ходит дважды: с кадром-картинкой и с живым видео (для видеокарты это разные вещи). 0,007 — первый миг движения: карточка
+         уже чуть сжата, а затемнение ещё непрозрачное; 0,17 — размытие под шапкой уже обрезано краем карточки. Самое дорогое —
+         первым: время на прогрев ограничено. Сама страница не листается: иначе раньше времени грузились бы фото снизу. Чуть прозрачная
          заставка (.is-warm) нужна, чтобы браузер рисовал то, что под ней: полностью закрытое он пропускает */
       warm: async (film) => {
         if (document.visibilityState === 'hidden' || !pre) { await film; return; }
@@ -1004,12 +1032,12 @@
           if (warming) settle();
           return warming;
         };
-        if (!(await pass(desk ? [[1.1, top, 3000], [1.1, rise], [0, 0], [0.12, 0], [0.5, 0]] : [[0.3, 0], [0.8, 0], [1.1, rise]]))) return;
+        if (!(await pass(desk ? [[1.1, top, 3000], [1.1, rise], [0.007, 0], [0.17, 0], [0.5, 0]] : [[0.3, 0], [0.8, 0], [1.1, rise]]))) return;
         if (!desk) { spill(); await film; return; }
         await film;
         if (!warming) return;
         const again = live(); // видео ещё не пришло (медленная сеть) — второй проход ни к чему, открываемся
-        if (again && !(await pass([...(had ? [] : [[0, 0], [0.12, 0], [0.5, 0]]), [1.1, top, 3000]]))) return;
+        if (again && !(await pass([...(had ? [] : [[0.007, 0], [0.17, 0], [0.5, 0]]), [1.1, top, 3000]]))) return;
         await (again ? hold(5, 14) : hold(2, 2));
         if (warming) spill();
       },

@@ -263,14 +263,25 @@ html.boot.boot-fast { background: var(--milk); }
 /* ПРОГРЕССИВНЫЙ БЛЮР под шапкой и под кнопкой: три слоя, у каждого своя сила и своя маска — чем ближе к краю экрана, тем
    сильнее размыто. На компьютере это ровная полоса во всю ширину экрана, на телефоне — круглая. Каждый слой не выше своей
    маски (--k — его доля высоты): видеокарте не достаётся лишней работы.
-   Над первым экраном блюра нет: размывать живое видео дорого (is-past ставит main.js, когда карточка с видео ушла).
-   Под кнопкой его нет над тёмными блоками: там рядом с ней переключатель шагов и реквизиты. Под шапкой — пока у самого верха
-   экрана стоит кромка тёмного блока шагов или следующего за ним (is-still, метки .edge): скруглённые углы расплывались бы пятнами.
+   Работает с первого экрана. На компьютере карточка с видео сначала стоит под самой шапкой, и полосы поверх неё размыли бы
+   края карточки и текст. Поэтому там свои две (.haze--in): внутри карточки, под текстом. Верхняя стоит под шапкой, нижняя едет
+   за кнопкой (сдвигает их main.js), и карточка выезжает из-под них. Дальше работают общие: верхняя — когда карточка вышла
+   из-под шапки (is-past вместо is-first), нижняя — когда кнопка встала внизу экрана (is-docked).
+   Ненадолго блюр гаснет там, где размывал бы нужное. Под шапкой — пока у самого верха экрана стоит кромка тёмного блока шагов
+   или следующего за ним (is-still, метки .edge): скруглённые углы расплывались бы пятнами. Под кнопкой — пока шаги стоят
+   в экране (is-stand): над ней их переключатель; и в подвале (is-foot): там реквизиты.
    Прозрачность — у самих слоёв: на общей обёртке она выключает размытие. no-haze — страховка для слабой видеокарты (main.js) */
 .haze { position: fixed; z-index: 55; left: 0; right: 0; pointer-events: none; }
 .haze--top { --to: bottom; top: 0; height: var(--under); }
 .haze--low { --to: top; bottom: 0; height: calc(var(--dock) + var(--over) + env(safe-area-inset-bottom)); }
+.haze--in { position: absolute; will-change: transform; }
+.haze--in i { transition: none !important; } /* эти полосы выезжают из-за края карточки, проявлять их не нужно */
+.haze--in.haze--top { height: calc(var(--under) - 16px); } /* 16px — от края экрана до карточки; высоту нижней ставит main.js */
 .no-haze .haze { display: none; }
+/* под заставкой размытие сразу стоит в полную силу, а один слой общих полос — наполовину: прогрев (warm в main.js) готовит
+   видеокарту и к готовому размытию, и к его проявлению */
+.boot .haze i { transition: none !important; }
+.pre.is-warm ~ .haze i:nth-child(1) { opacity: .5 !important; }
 @media (max-height: 480px) { .haze { display: none; } } /* телефон боком: шапка и кнопка и так занимают треть высоты */
 .haze i {
   --m: linear-gradient(to var(--to), #000 var(--a), transparent);
@@ -281,7 +292,10 @@ html.boot.boot-fast { background: var(--milk); }
 .haze i:nth-child(1) { --k: 1; --a: 58%; -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
 .haze i:nth-child(2) { --k: .82; --a: 39%; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .haze i:nth-child(3) { --k: .6; --a: 10%; -webkit-backdrop-filter: blur(15px); backdrop-filter: blur(15px); }
-.is-past .nav:not(.is-still) ~ .haze--top i, .is-past:not(.ck-over) .dock.is-docked:not(.is-away):not(.is-light) ~ .haze--low i { opacity: 1; visibility: visible; transition: opacity .35s, visibility 0s; }
+.is-first .haze--in.haze--top i,
+.dock:not(.is-docked) ~ main .haze--in.haze--low i,
+.is-past .nav:not(.is-still) ~ .haze--top i,
+.is-past:not(.ck-over) .nav:not(.is-stand) ~ .dock.is-docked:not(.is-away):not(.is-foot) ~ .haze--low i { opacity: 1; visibility: visible; transition: opacity .35s, visibility 0s; }
 
 .edge { position: absolute; top: 0; left: 0; width: 1px; height: calc(var(--r-xl) / 2); pointer-events: none; }
 
@@ -401,7 +415,7 @@ html.boot.boot-fast { background: var(--milk); }
 .hero__media.is-card { border-radius: 30px; }
 @media (min-width: 768px) {
   .hero__media, .hero__media.is-card { border-radius: var(--r-xl); }
-  .hero__media { --w0: min((var(--vh) - 32px) * .8, 100vw - 32px); inset: 16px auto auto calc(50% - var(--w0) / 2); width: var(--w0); height: calc(var(--vh) - 32px); }
+  .hero__media { --w0: min((var(--vh) - 32px) * .8, 100vw - 32px); inset: 16px auto auto calc(50% - var(--w0) / 2); width: var(--w0); height: calc(var(--vh) - 32px); will-change: transform, opacity; } /* opacity — чтобы в размытие внутри карточки не попадал фон страницы: в углах были светлые пятна */
 }
 /* рамка кадра прижата к верху: на широком экране видны лицо и продукты, а не середина тела.
    Верхние 5,5% (телефон — 9%) кадра — продолжение стены: они прячутся под шапкой, а не голова (см. H.pad в main.js) */
@@ -739,7 +753,13 @@ html.boot.boot-fast { background: var(--milk); }
   /* шапка здесь почти во всю ширину экрана, поэтому круг размытия шире самого экрана */
   .haze i { --m: radial-gradient(calc(var(--rx) * var(--k)) 100% at 50% var(--y), #000 var(--a), transparent); }
   .haze--top { --rx: 100%; --y: 0%; height: 124px; }
-  .haze--low { --rx: 66%; --y: 100%; height: calc(168px + env(safe-area-inset-bottom)); }
+  .haze--low { --rx: 66%; --y: 100%; height: calc(168px + env(safe-area-inset-bottom)); transition: transform .35s; }
+  /* видео на весь экран, краёв карточки не видно: общие полосы работают сразу. Нижняя на первом экране опущена, чтобы
+     начинаться под текстом (--text считает main.js) */
+  .haze--in { display: none; }
+  .is-first .haze--low { transform: translate3d(0, var(--text, 0px), 0); }
+  .is-first .haze--top i,
+  :is(.is-first, .is-past):not(.ck-over) .nav:not(.is-stand) ~ .dock:not(.is-away):not(.is-foot) ~ .haze--low i { opacity: 1; visibility: visible; transition: opacity .35s, visibility 0s; }
 
   /* шаги: текст сверху, фото под ним, кнопки внизу; фото занимает всё оставшееся место */
   .steps { --tw: 48px; --low: calc(var(--dock) + 12px + var(--home)); height: calc(max(var(--vh), 560px) + var(--r-xl)); }
