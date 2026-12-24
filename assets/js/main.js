@@ -1,7 +1,8 @@
 /* =========================================================
    Что поесть — interactions v6, без библиотек
    Скролл везде родной: колесо и палец не перехватываем. Со скроллом связаны две сцены —
-   hero и заголовок отзывов; остальное — короткие появления один раз.
+   hero и заголовок отзывов; остальное — короткие появления один раз. На телефоне меню и окно доступа
+   вытекают из своих кнопок (см. «ЖИДКОСТЬ» в конце файла).
    Двигаем только transform и opacity. Окна, слайды и появления — Web Animations: их ведёт
    видеокарта, они не ждут основной поток. Цикл requestAnimationFrame живёт, только пока
    что-то действительно движется.
@@ -44,10 +45,10 @@
   const live = new WeakMap();
   const cur = (el) => { const c = getComputedStyle(el); return { transform: c.transform === 'none' ? 'translate(0px, 0px)' : c.transform, opacity: c.opacity }; };
   const stop = (el) => { const a = live.get(el); if (a) { live.delete(el); a.cancel(); } };
-  const play = (el, frames, ms, easing, done) => {
+  const play = (el, frames, ms, easing, done, delay = 0) => {
     stop(el);
     if (!el.animate) { if (done) done(); return; }
-    const a = el.animate(frames, { duration: reduce ? 1 : ms, easing, fill: 'both' });
+    const a = el.animate(frames, { duration: reduce ? 1 : ms, delay: reduce ? 0 : delay, easing, fill: 'both' });
     live.set(el, a);
     a.onfinish = () => { if (live.get(el) !== a) return; if (done) done(); live.delete(el); a.cancel(); };
   };
@@ -142,7 +143,10 @@
       await Promise.race([page.warm(Promise.race([started, sleep(wait)])), sleep(wait + (isDesk() ? 900 : 0))]);
     }
     fill();
-    if (!fast && !late) await sleep(Math.max(0, fillAt + (reduce ? 60 : 560) - performance.now())); // линия дошла до конца
+    if (!fast && !late) { // линия доходит до конца
+      const end = Math.max(performance.now(), fillAt + (reduce ? 60 : 560));
+      await page.finish(end);
+    }
 
     if (!fast && !late && pre) { pre.classList.add('is-done'); await sleep(reduce ? 1 : 170); } // строка гаснет
 
@@ -268,7 +272,7 @@
 
     // кнопка: в hero её двигает JS (от верха кадра), внизу экрана — CSS (bottom), чтобы
     // она ехала вместе с панелью браузера и не «телепортировалась» после resize
-    let docked = false;
+    let docked = false, past = false;
     const setDocked = (v) => {
       if (v === docked) return;
       docked = v;
@@ -295,6 +299,7 @@
         css(media, 'transform', `translate3d(0, ${(H.dy * s - lift).toFixed(2)}px, 0) scale(${lerp(1, H.S1, s).toFixed(5)})`);
       }
       css(media, 'visibility', f >= 1 ? 'hidden' : 'visible');
+      if (past !== f >= 1) { past = f >= 1; root.classList.toggle('is-past', past); } // карточка с видео ушла: включается блюр (.haze)
       css(shade, 'opacity', lerp(1, 0.2, s).toFixed(3));
       // фраза появляется, только когда карточка уже уходит вверх: за ней текст не просвечивает
       const t = clamp((f - 0.5) / 0.42);
@@ -354,17 +359,21 @@
     });
 
     /* =====================================================
-       МЕНЮ: только по клику. Вся анимация — CSS (.is-open), страница и шапка не двигаются.
+       МЕНЮ: только по клику. На компьютере вся анимация — CSS (.is-open), на телефоне панель вытекает из шапки.
        ===================================================== */
-    let menuY = 0;
+    const menuFlow = liquid({ pill: nav, panel: menu, dir: 1, neck: 22, from: burger, parts: $$('a', menu) });
+    let menuY = 0, menuFlows = false; // menuFlows — открыто жидкостью, а не средствами CSS
     function setMenu(on) {
       if (on === menuOpen) return;
       menuOpen = on;
       menuY = scrollY;
-      menu.classList.toggle('is-open', on);
       menu.inert = !on;
       burger.setAttribute('aria-expanded', String(on));
       $('[data-menu-label]').textContent = on ? 'Закрыть меню' : 'Открыть меню';
+      if (on) menuFlows = !isDesk();
+      if (!menuFlows) { menu.classList.toggle('is-open', on); return; }
+      if (on) { showScrim(); nav.classList.add('is-source'); menu.classList.add('is-open'); menuFlow.open(); }
+      else { hideScrim(); menuFlow.close(() => { menu.classList.remove('is-open'); nav.classList.remove('is-source'); }); }
     }
     burger.addEventListener('click', () => setMenu(!menuOpen));
     document.addEventListener('pointerdown', (e) => { if (menuOpen && !menu.contains(e.target) && !nav.contains(e.target)) setMenu(false); });
@@ -372,10 +381,18 @@
 
     /* ---------- окна: затемнение и общие ходы ---------- */
     const showScrim = () => { const from = scrim.hidden ? 0 : cur(scrim).opacity; scrim.hidden = false; scrim.style.opacity = 1; play(scrim, [{ opacity: from }, { opacity: 1 }], 300, 'ease'); };
-    const hideScrim = () => play(scrim, [{ opacity: cur(scrim).opacity }, { opacity: 0 }], 250, 'ease', () => { scrim.style.opacity = ''; if (!accessOpen && !rOpen) scrim.hidden = true; });
+    const hideScrim = () => play(scrim, [{ opacity: cur(scrim).opacity }, { opacity: 0 }], 250, 'ease', () => { scrim.style.opacity = ''; if (!accessOpen && !rOpen && !menuOpen) scrim.hidden = true; });
     scrim.addEventListener('click', () => { closeAccess(); closeReviews(); });
 
-    /* ---------- шит доступа ---------- */
+    /* ---------- окно доступа: на компьютере по центру, на телефоне вытекает из кнопки, и она же его закрывает ---------- */
+    const accessFlow = liquid({ pill: dock, panel: access, dir: -1, neck: 34, parts: [...$$('.access__title, .term-switch, .offer, .access__note', access)].reverse() });
+    let flowing = false; // окно открыто жидкостью, а не по центру
+    // окно стоит над кнопкой, где бы она сейчас ни была: на первом экране — на своём месте, дальше — внизу
+    const placeAccess = () => {
+      const top = accessFlow.top();
+      access.style.bottom = flowing ? (innerHeight - top + 8).toFixed(1) + 'px' : '';
+      access.style.maxHeight = flowing ? (top - 20).toFixed(1) + 'px' : '';
+    };
     function openAccess() {
       if (accessOpen) return;
       setMenu(false);
@@ -383,8 +400,17 @@
       accessOpen = true; syncLock(); showScrim();
       dock.setAttribute('aria-expanded', 'true');
       access.hidden = false;
-      const desk = isDesk();
-      play(access, [from || (desk ? { transform: 'translateY(36px)', opacity: 0 } : { transform: `translateY(${access.offsetHeight}px)`, opacity: 1 }), { transform: 'translateY(0px)', opacity: 1 }], desk ? 380 : 440, OUT);
+      if (from ? flowing : !isDesk()) {
+        // кнопка была убрана с экрана (идут тарифы или подвал) — сначала она возвращается
+        const back = !from && dock.classList.contains('is-docked') && dock.classList.contains('is-away');
+        flowing = true;
+        dock.classList.add('is-source');
+        if (!from) { access.scrollTop = 0; placeAccess(); }
+        accessFlow.open(back ? 240 : 40); // 40 мс кнопка светлеет
+      } else {
+        flowing = false; placeAccess();
+        play(access, [from || { transform: 'translateY(36px)', opacity: 0 }, { transform: 'translateY(0px)', opacity: 1 }], 380, OUT);
+      }
       setTimeout(() => { if (accessOpen) $('.sheet__close', access).focus({ preventScroll: true }); }, 250);
     }
     function closeAccess() {
@@ -393,12 +419,15 @@
       dock.setAttribute('aria-expanded', 'false');
       hideScrim();
       return new Promise((res) => {
-        const from = cur(access);
-        access.style.transform = '';
-        play(access, [from, isDesk() ? { transform: 'translateY(36px)', opacity: 0 } : { transform: `translateY(${access.offsetHeight}px)`, opacity: 1 }], 280, IN, () => { access.hidden = true; syncLock(); res(); });
+        const done = () => { access.hidden = true; syncLock(); res(); };
+        if (flowing) { accessFlow.close(() => { dock.classList.remove('is-source'); done(); }); return; }
+        play(access, [cur(access), { transform: 'translateY(36px)', opacity: 0 }], 280, IN, done);
       });
     }
-    dock.addEventListener('click', openAccess);
+    dock.addEventListener('click', () => { if (accessOpen) closeAccess(); else openAccess(); });
+    window.addEventListener('resize', () => { if (flowing && accessOpen) { placeAccess(); accessFlow.measure(); } if (menuFlows && menuOpen) menuFlow.measure(); });
+    // окно растянули с телефонной ширины до компьютерной или наоборот: открытое закрываем, раскладка у них разная
+    if (deskMq.addEventListener) deskMq.addEventListener('change', () => { setMenu(false); closeAccess(); });
     $('[data-close]', access).addEventListener('click', () => closeAccess());
 
     /* =====================================================
@@ -580,17 +609,23 @@
     }
 
     /* ---------- боттом-шиты на телефоне: закрываются свайпом вниз в любом месте шита.
-       Если содержимое под пальцем прокручено не до верха — палец просто листает его. ---------- */
-    function draggable(sheet, close, scroller) {
-      const put = (dy) => { sheet.style.transform = dy ? `translateY(${dy}px)` : ''; };
-      const release = (dy, ms) => {
-        if (dy > 110 || (dy > 30 && dy / Math.max(1, ms) > 0.6)) { close(); return; }
+       Если содержимое под пальцем прокручено не до верха — палец просто листает его. Окно доступа не съезжает,
+       а утекает обратно в кнопку вслед за пальцем (flow). ---------- */
+    function draggable(sheet, close, scroller, flow) {
+      const put = (dy) => { if (flow) flow.drag(dy); else sheet.style.transform = dy ? `translateY(${dy}px)` : ''; };
+      let x0 = 0, y0 = 0, mode = 0; // 0 — ещё не ясно, 1 — тянем шит, -1 — обычный скролл
+      let dy = 0, v = 0, at = 0;    // сколько протянули, скорость пальца сейчас (px/мс), когда он двигался в последний раз
+      const grab = () => { dy = v = 0; stop(sheet); };
+      const pull = (d) => { const n = performance.now(); d = Math.max(0, d); v = lerp(v, (d - dy) / Math.max(4, n - at), 0.6); at = n; dy = d; put(d); };
+      const release = () => {
+        // закрываем, если утянули далеко (и не ведут обратно) или резко смахнули в последний момент
+        if ((dy > 110 && v > -0.3) || (dy > 24 && v > 0.5 && performance.now() - at < 90)) { close(); return; }
+        if (flow) { flow.open(); return; }
         const from = cur(sheet); put(0); play(sheet, [from, { transform: 'translateY(0px)', opacity: 1 }], 340, OUT);
       };
-      let x0 = 0, y0 = 0, dy = 0, t0 = 0, mode = 0; // 0 — ещё не ясно, 1 — тянем шит, -1 — обычный скролл
       sheet.addEventListener('touchstart', (e) => {
         if (isDesk() || e.touches.length > 1) { mode = -1; return; }
-        const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dy = 0;
+        const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; at = performance.now();
         mode = scroller.contains(e.target) && scroller.scrollTop > 0 ? -1 : 0;
       }, passive);
       sheet.addEventListener('touchmove', (e) => {
@@ -598,29 +633,27 @@
         const t = e.touches[0];
         if (mode === 0) {
           const ddx = t.clientX - x0, ddy = t.clientY - y0;
-          if (Math.abs(ddx) < 8 && Math.abs(ddy) < 8) return;
+          if (Math.abs(ddx) < 8 && Math.abs(ddy) < 8) { at = performance.now(); return; }
           if (ddy <= 0 || Math.abs(ddx) > Math.abs(ddy)) { mode = -1; return; }
-          mode = 1; y0 = t.clientY; t0 = performance.now();
-          stop(sheet);
+          mode = 1; y0 += 8; grab(); // первые 8 px ушли на то, чтобы понять направление
         }
         e.preventDefault();
-        dy = Math.max(0, t.clientY - y0);
-        put(dy);
+        pull(t.clientY - y0);
       }, { passive: false });
-      const end = () => { const was = mode; mode = 0; if (was === 1) release(dy, performance.now() - t0); };
+      const end = () => { const was = mode; mode = 0; if (was === 1) release(); };
       sheet.addEventListener('touchend', end);
       sheet.addEventListener('touchcancel', end);
       // мышью (узкое окно на компьютере) — за ручку сверху
       const handle = $('[data-drag-handle]', sheet);
       if (!handle) return;
-      let on = false, my = 0, md = 0, mt = 0;
-      handle.addEventListener('pointerdown', (e) => { if (isDesk() || e.pointerType !== 'mouse') return; on = true; my = e.clientY; md = 0; mt = performance.now(); handle.setPointerCapture(e.pointerId); stop(sheet); });
-      handle.addEventListener('pointermove', (e) => { if (!on) return; md = Math.max(0, e.clientY - my); put(md); });
-      const mend = () => { if (!on) return; on = false; release(md, performance.now() - mt); };
+      let on = false, my = 0;
+      handle.addEventListener('pointerdown', (e) => { if (isDesk() || e.pointerType !== 'mouse') return; on = true; my = e.clientY; at = performance.now(); handle.setPointerCapture(e.pointerId); grab(); });
+      handle.addEventListener('pointermove', (e) => { if (on) pull(e.clientY - my); });
+      const mend = () => { if (!on) return; on = false; release(); };
       handle.addEventListener('pointerup', mend);
       handle.addEventListener('pointercancel', mend);
     }
-    draggable(access, closeAccess, access);
+    draggable(access, closeAccess, access, accessFlow);
     draggable(rsheet, closeReviews, rbody);
 
     /* ---------- якоря ---------- */
@@ -744,6 +777,8 @@
           css(el, 'width', (8 + 14 * a).toFixed(1) + 'px');
           css(el, 'opacity', (0.4 + 0.6 * a).toFixed(2));
         });
+        // с крайней карточки можно начать листать только внутрь ленты: иначе Chrome примет свайп за «назад» и уйдёт с сайта
+        css(track, 'touchAction', p < 0.02 ? 'pan-y pan-right pinch-zoom' : p > n - 1.02 ? 'pan-y pan-left pinch-zoom' : '');
       };
       track.addEventListener('scroll', put, passive);
       dots.addEventListener('click', (e) => {
@@ -849,7 +884,31 @@
         calm = d < Math.max(34, best * 1.8) ? calm + 1 : 0;
       }
     };
-    const settle = () => { css(sheetEl, 'transform', ''); clock(0); lid(0); follow(true); };
+    // меню и окно доступа на телефоне: показываем их под заставкой в трёх положениях; без номера — убираем
+    let haunted = false, met = false; // met — хоть раз уже показывали
+    const haunt = (i = -1) => {
+      const on = haunted = i >= 0;
+      met = true;
+      [nav, dock].forEach((el) => el.classList.toggle('is-source', on));
+      menu.classList.toggle('is-open', on);
+      access.hidden = !on;
+      if (i <= 0) { flowing = on; placeAccess(); }
+      menuFlow.ghost(i); accessFlow.ghost(i);
+    };
+    /* Прогрев меню и окна доступа: без него первое нажатие на кнопку запиналось на 0,2 с. Идёт после сцены, пока ждём
+       видео и пока линия заставки доходит до конца, поэтому открытие не задерживает. Главное положение — первым. Каждое
+       начинаем, только когда кадры снова пошли ровно и до раскрытия (until) есть запас: иначе видеокарта не успеет,
+       и дёрнется сама заставка */
+    let until = Infinity;
+    const spill = async () => {
+      await hold(1, 8);
+      for (let i = 0; i < 3 && warming && !reduce && until - performance.now() > 330; i++) { haunt(i); await hold(2, 8); }
+      if (!warming) return;
+      if (haunted) haunt();
+      warming = false;
+      pre.classList.remove('is-warm');
+    };
+    const settle = () => { css(sheetEl, 'transform', ''); clock(0); lid(0); if (haunted) haunt(); follow(true); };
     return {
       resize: () => { sizeHero(); follow(true); },
       /* Прогрев: пока заставка закрывает экран, сцена проходит через свои главные положения, а лист шагов на мгновение
@@ -879,18 +938,28 @@
           return warming;
         };
         if (!(await pass(desk ? [[1.1, top, 3000], [1.1, rise], [0, 0], [0.12, 0], [0.5, 0]] : [[0.3, 0], [0.8, 0], [1.1, rise]]))) return;
+        if (!desk) { spill(); await film; return; }
         await film;
         if (!warming) return;
-        const again = desk && live(); // видео ещё не пришло (медленная сеть) — второй проход ни к чему, открываемся
+        const again = live(); // видео ещё не пришло (медленная сеть) — второй проход ни к чему, открываемся
         if (again && !(await pass([...(had ? [] : [[0, 0], [0.12, 0], [0.5, 0]]), [1.1, top, 3000]]))) return;
         await (again ? hold(5, 14) : hold(2, 2));
         if (!warming) return;
         warming = false;
         pre.classList.remove('is-warm');
       },
+      /* заставка начнёт расходиться в момент ms — к нему прогрев должен закончиться. На телефоне, если видеокарта
+         ещё занята (кадры идут рывками), ждём её, но не дольше 0,4 с */
+      finish: async (ms) => {
+        until = ms;
+        const wait = ms - performance.now();
+        if (isDesk() || reduce) { await sleep(wait); return; }
+        await sleep(wait - 34);
+        await Promise.race([hold(1, 12), sleep(434)]);
+      },
       /* последнее перед открытием: место на странице — после «назад», обновления или ссылки с якорем */
       enter: () => {
-        if (warming) { warming = false; settle(); } // прогрев не успел закончиться
+        if (warming || haunted) { warming = false; settle(); } // прогрев не успел закончиться
         if (pre) pre.classList.remove('is-warm');
         const nv = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
         const back = nv && nv.type !== 'navigate' ? +(memo.get('krv-y') || 0) : 0;
@@ -904,6 +973,8 @@
       after: () => {
         const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 200));
         idle(stickers, { timeout: 1000 });
+        // под заставкой на меню и окно не хватило времени — хотя бы разложим их, пока страница стоит (на экране это не видно)
+        idle(() => { if (!met && !isDesk() && !menuOpen && !accessOpen) { haunt(0); haunt(); } }, { timeout: 2000 });
         if (deskMq.addEventListener) deskMq.addEventListener('change', stickers);
         if (videoOn) return;
         if (eager) { loadVideo(); return; }
@@ -912,6 +983,194 @@
         evs.forEach((ev) => window.addEventListener(ev, go, passive));
       },
     };
+  }
+
+  /* =====================================================
+     ЖИДКОСТЬ (телефон). Меню вытекает из шапки, окно «Выбери доступ» — из кнопки: капля набухает под пальцем, наливается
+     в панель, перемычка тянется и рвётся, края один раз качаются.
+     Контур — один path в svg внутри самой кнопки (.goo). Его форма считается от одного числа p (0 — закрыто, 1 — открыто),
+     поэтому движение можно оборвать на полпути или вести пальцем. Обычный для такого эффекта фильтр (размытие + контраст)
+     не годится: в Safari он тормозит. Когда всё успокоилось, контур сменяет сама панель (.is-solid): те же края и цвет.
+     Координаты: x — вбок, t — расстояние от края кнопки в сторону панели.
+     ===================================================== */
+  function seg(p, a, b) { return clamp((p - a) / (b - a)); }
+  // пружина: трогается мягко, один раз чуть перелетает и садится
+  function bounce(t, k, w) { return t <= 0 ? 0 : 1 - Math.exp(-k * t) * (Math.cos(w * t) + (k / w) * Math.sin(w * t)); }
+  // докуда дотянулся дальний край панели
+  function reach(g, p) {
+    const end = g.gap + g.H, drop = 34 * smooth(seg(p, 0, 0.17)) * (1 - seg(p, 0.12, 0.4)); // первая капля, пока панель ещё не пошла
+    return Math.max(drop, lerp(end * bounce(seg(p, 0.06, 1), 7.4, 5.6), end, smooth(seg(p, 0.7, 1))));
+  }
+  // где ближний край: сначала он отходит дальше, чем в покое, — видно, как тянется перемычка, — потом возвращается
+  function lip(g, p, far) {
+    return Math.min(far * 0.46, 22 * smooth(seg(p, 0.02, 0.5))) + (g.gap - 22) * smooth(seg(p, 0.5, 0.94)) - 2.4 * Math.sin(Math.PI * seg(p, 0.72, 1));
+  }
+  /* g: x0, x1 — края панели; H — высота; R — скругление; gap — зазор в покое; cx — откуда капля; n — полуширина шейки;
+     fl, fr — плечи шейки на кнопке; at(x, t) — точка в координатах svg. tug — поправка дальнего края, когда его ведёт палец */
+  function blob(g, p, tug) {
+    const SNAP = 0.56, Q = 0.5523, A = 0.62, B = 0.34; // где рвётся перемычка; четверть круга; насколько плечо пологое и как круто входит в шейку
+    const { cx } = g, fix = smooth(seg(p, 0.7, 1)), born = 0.35 + 0.65 * seg(p, 0, 0.12), joined = p < SNAP;
+    const far = reach(g, p) + tug, near = lip(g, p, far), sx = lerp(bounce(seg(p, 0.1, 1), 8.2, 6.4), 1, fix);
+    const n = joined ? g.n * born * (p < 0.2 ? 1 : Math.pow((SNAP - p) / (SNAP - 0.2), 0.7)) : 0;
+    const l = cx - lerp(g.n * born, cx - g.x0, sx), r = cx + lerp(g.n * born, g.x1 - cx, sx), h = far - near;
+    const big = lerp(130, g.R, smooth(seg(p, 0.12, 0.64))), small = lerp(64, g.R, smooth(seg(p, 0.2, 0.72))); // дальние и ближние углы
+    const bow = p > 0.4 ? 9 * Math.exp(-7 * (p - 0.4)) * Math.sin(10 * (p - 0.4)) * (1 - fix) : 0;            // дальний край качается, как желе
+    const grow = lerp(0.5, 1, seg(p, 0, 0.3)), fl = g.fl * grow, fr = g.fr * grow;
+    const flat = smooth(seg(p, 0.17, 0.44));                               // 0 — капля висит грушей, 1 — у панели ровный ближний край
+    const hang = near + h * lerp(0.06, 0.5, seg(p, 0.05, 0.18));
+    // одна сторона панели: w — плечо у шейки, a и v — ближний угол вбок и вглубь, y — где бок становится прямым
+    const half = (edge, dir) => {
+      const d = Math.max(0, (edge - cx) * dir - n), w = Math.min(g.fl, d * 0.62), a = Math.min(small, d - w), v = Math.min(small, a * 1.5, h * 0.5);
+      return { edge, dir, d, w, a, v, y: lerp(hang, near + v, flat) };
+    };
+    const lt = half(l, -1), rt = half(r, 1), rx = Math.min(big, (r - l) / 2), yl = Math.min(big, far - lt.y), yr = Math.min(big, far - rt.y);
+
+    let o = '';
+    const M = (x, t) => { o += 'M' + g.at(x, t); }, L = (x, t) => { o += 'L' + g.at(x, t); };
+    const C = (a, b, c, d, e, f) => { o += 'C' + g.at(a, b) + ' ' + g.at(c, d) + ' ' + g.at(e, f); };
+    const around = () => { // бок, дальний край, другой бок
+      L(r, far - yr); C(r, far - yr * (1 - Q), r - rx * (1 - Q), far, r - rx, far);
+      C(lerp(r - rx, l + rx, 0.33), far + bow, lerp(r - rx, l + rx, 0.67), far + bow, l + rx, far);
+      C(l + rx * (1 - Q), far, l, far - yl * (1 - Q), l, far - yl); L(l, lt.y);
+    };
+    if (joined) {
+      const tn = near * lerp(0.8, 0.5, flat); // самое узкое место шейки
+      // от шейки до бока: форма груши и форма панели, между ними — flat; касательные общие, поэтому изломов нет
+      const pour = ({ edge, dir, d, w, a, v, y }) => {
+        const ax = cx + n * dir, D = d * dir, V = y - tn, P = (from, to) => lerp(from, to, flat), k = Math.hypot(D / 2, V / 4) || 1;
+        const ux = P(D / 2 / k, dir), uy = P(V / 4 / k, 0), u = Math.hypot(ux, uy) || 1, tx = ux / u, ty = uy / u;
+        const x = P(ax + D / 2, ax + dir * w), yy = P(tn + V / 2, near), s = P(k / 2, w * A), e = Math.max(0, d - w - a) * flat, q = e + P(k / 2, a * Q);
+        return [[ax, P(tn + V / 4, tn + (near - tn) * B)], [x - tx * s, yy - ty * s], [x, yy], [x + tx * e, yy + ty * e], [x + tx * q, yy + ty * q], [edge, P(tn + (V * 3) / 4, near + v * (1 - Q))]];
+      };
+      let c = pour(rt);
+      M(cx - n - fl, -4); L(cx + n + fr, -4); L(cx + n + fr, 0);
+      C(cx + n + fr * (1 - A), 0, cx + n, tn * (1 - B), cx + n, tn);
+      C(...c[0], ...c[1], ...c[2]); L(...c[3]); C(...c[4], ...c[5], r, rt.y);
+      around();
+      c = pour(lt);
+      C(...c[5], ...c[4], ...c[3]); L(...c[2]); C(...c[1], ...c[0], cx - n, tn);
+      C(cx - n, tn * (1 - B), cx - n - fl * (1 - A), 0, cx - n - fl, 0);
+    } else {
+      // перемычка порвалась: бугорки на кнопке и на панели втягиваются, один раз качнувшись
+      const k = seg(p, SNAP, 0.92), b = near * 0.5 * Math.exp(-4.6 * k) * Math.cos(6 * k) * (1 - k), rd = smooth(clamp(k * 6)), tip = b * lerp(1 - B, 1, rd);
+      M(cx - fl, -4); L(cx + fr, -4); L(cx + fr, 0);
+      C(cx + fr * (1 - A), 0, cx + fr * 0.36 * rd, tip, cx, b);
+      C(cx - fl * 0.36 * rd, tip, cx - fl * (1 - A), 0, cx - fl, 0);
+      o += 'Z';
+      M(cx, near - b);
+      C(cx + rt.w * 0.36 * rd, near - tip, cx + rt.w * (1 - A), near, cx + rt.w, near);
+      L(r - rt.a, near); C(r - rt.a * (1 - Q), near, r, near + rt.v * (1 - Q), r, near + rt.v);
+      around();
+      C(l, near + lt.v * (1 - Q), l + lt.a * (1 - Q), near, l + lt.a, near); L(cx - lt.w, near);
+      C(cx - lt.w * (1 - A), near, cx - lt.w * 0.36 * rd, near - tip, cx, near - b);
+    }
+    return o + 'Z';
+  }
+
+  /* pill — кнопка, из которой течёт, panel — куда; dir — 1 вниз, -1 вверх; parts — содержимое панели, по порядку от кнопки */
+  function liquid({ pill, panel, dir, neck, from, parts }) {
+    const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), path = svg.appendChild(document.createElementNS(NS, 'path'));
+    svg.setAttribute('class', 'goo');
+    svg.setAttribute('aria-hidden', 'true');
+    pill.prepend(svg);
+    let g = null, p = 0, raf = 0, tug = 0;
+    let ride = false, told = true; // ride — содержимое едет вместе с ближним краем панели, told — оно уже показано
+    const draw = () => {
+      path.setAttribute('d', blob(g, p, tug));
+      if (ride) panel.style.transform = `translateY(${(dir * (lip(g, p, reach(g, p)) - g.gap)).toFixed(2)}px)`;
+    };
+    // место кнопки в покое: без сжатия под пальцем и без выезда снизу
+    const top = () => { if (pill.classList.contains('is-docked')) return pill.offsetTop; const r = pill.getBoundingClientRect(); return r.top + (r.height - pill.offsetHeight) / 2; };
+    const measure = () => {
+      const W = pill.offsetWidth, H = pill.offsetHeight, r = pill.getBoundingClientRect(), b = panel.getBoundingClientRect(), y = top();
+      const left = r.left + (r.width - W) / 2, edge = dir > 0 ? y + H : y, gap = dir > 0 ? b.top - edge : edge - b.bottom, a0 = left + H / 2, a1 = left + W - H / 2;
+      let cx = left + W / 2;
+      if (from) { const f = from.getBoundingClientRect(); cx = Math.min(f.left + f.width / 2, a1 - neck - 24); }
+      const bx = Math.min(left, b.left) - 8, by = dir > 0 ? edge - 8 : b.top - 28;
+      Object.assign(svg.style, { left: bx - left + 'px', top: by - y + 'px', width: Math.max(left + W, b.right) + 8 - bx + 'px', height: b.height + gap + 36 + 'px' });
+      g = {
+        cx, gap, n: neck, fl: Math.min(60, cx - neck - a0), fr: Math.min(60, a1 - cx - neck), x0: b.left, x1: b.right, H: b.height, R: parseFloat(getComputedStyle(panel).borderTopLeftRadius) || 0,
+        at: (x, t) => (x - bx).toFixed(2) + ' ' + ((dir > 0 ? edge + t : edge - t) - by).toFixed(2),
+      };
+    };
+    const flow = () => { draw(); pill.classList.add('is-flow'); panel.classList.remove('is-solid'); };
+    // содержимое проявляется по очереди, начиная от кнопки
+    const tell = () => {
+      told = true;
+      parts.forEach((el, i) => {
+        el.style.opacity = '';
+        play(el, [{ opacity: 0, transform: `translateY(${-dir * 18}px) scale(.92)` }, { opacity: 1, transform: 'translateY(0px) scale(1)' }], 380, OUT, null, i * 28);
+      });
+    };
+    const run = (to, ms, curve, wait, done) => {
+      cancelAnimationFrame(raf);
+      const p0 = p, tug0 = tug;
+      let t = -wait, last = 0, spare = 160;
+      const frame = (now) => {
+        // долгий кадр не съедает движение, но всего оно растянется не больше чем на spare мс
+        const d = last ? now - last : 16, late = Math.min(spare, Math.max(0, d - 34));
+        last = now; spare -= late; t += d - late;
+        if (!told && t > 190) tell(); // панель уже почти во всю ширину
+        const q = clamp(t / ms);
+        p = lerp(p0, to, curve(q));
+        tug = tug0 * (1 - smooth(clamp(q * 3)));
+        draw();
+        if (q < 1) raf = requestAnimationFrame(frame); else done();
+      };
+      raf = requestAnimationFrame(frame);
+    };
+    const solid = () => { p = 1; tug = 0; ride = false; panel.style.transform = ''; panel.classList.add('is-solid'); raf = requestAnimationFrame(() => pill.classList.remove('is-flow')); };
+    const open = (wait = 0) => {
+      const fresh = !p && !raf;
+      if (fresh) measure();
+      if (reduce) { solid(); return; }
+      ride = fresh;
+      flow();
+      if (fresh) {
+        stop(panel); panel.style.opacity = '';
+        told = false;
+        parts.forEach((el) => { stop(el); el.style.opacity = 0; });
+      } else {
+        const now = cur(panel);
+        panel.style.opacity = panel.style.transform = '';
+        play(panel, [now, { opacity: 1, transform: 'translateY(0px)' }], 260, OUT);
+      }
+      run(1, 680 * (1 - 0.55 * p), (q) => q, wait, solid);
+    };
+    const close = (done) => {
+      const end = () => { p = 0; raf = 0; tug = 0; pill.classList.remove('is-flow'); panel.classList.remove('is-solid'); told = true; done(); [panel, ...parts].forEach((el) => { stop(el); el.style.opacity = el.style.transform = ''; }); };
+      cancelAnimationFrame(raf);
+      if (reduce || !g) { end(); return; }
+      const now = cur(panel);
+      ride = false;
+      flow();
+      panel.style.opacity = 0; panel.style.transform = '';
+      play(panel, [now, { opacity: 0, transform: 'scale(.9)' }], 130, 'ease-out');
+      run(0, 360 * Math.max(0.5, p), (q) => Math.pow(q, 0.72), 0, end);
+    };
+    // палец тянет панель к кнопке: дальний край идёт за ним, перемычка срастается, содержимое сжимается вместе с формой и тает
+    const drag = (dy) => {
+      cancelAnimationFrame(raf);
+      ride = false;
+      let a = 0, b = 0.5;
+      for (let i = 0; i < 12; i++) { const m = (a + b) / 2; if (reach(g, m) < g.gap + g.H - dy) a = m; else b = m; }
+      p = lerp(1, b, smooth(clamp(dy / 80)));
+      tug = g.gap + g.H - dy - reach(g, p);
+      flow();
+      panel.style.opacity = clamp(1 - dy / 120).toFixed(3);
+      panel.style.transform = `scale(${Math.max(0.5, 1 - dy / g.H).toFixed(4)})`;
+    };
+    /* прогрев под заставкой (см. warm): видеокарта заранее собирает контур, полупрозрачное содержимое и готовую панель,
+       иначе первое раскрытие запинается на 0,1 с. Шаги 0–2 — положения, без номера — всё вернуть */
+    const ghost = (i = -1) => {
+      if (i === 0) measure();
+      p = i === 0 ? 0.3 : i > 0 ? 1 : 0;
+      if (i === 0 || i === 2) flow(); else pill.classList.remove('is-flow');
+      panel.classList.toggle('is-solid', i === 1);
+      panel.style.opacity = i === 2 ? 0.5 : '';
+      parts.forEach((el) => { el.style.opacity = i === 0 ? 0.5 : ''; el.style.transform = i === 0 ? 'translateY(10.3px) scale(.96)' : ''; });
+    };
+    return { open, close, drag, top, ghost, measure: () => { measure(); if (p < 1) draw(); } };
   }
 
   /* =====================================================

@@ -53,10 +53,13 @@
 /* ---------- base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 /* место под полосу прокрутки зарезервировано всегда: когда открывается окно и скролл замирает,
-   страница и шапка не сдвигаются вбок. Цвет html виден только в этой узкой полосе */
-html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; background: var(--milk); transition: background-color .3s; }
-html.is-dim { background: #8F8D85; }
-html.is-dark { background: #16150f; }
+   страница и шапка не сдвигаются вбок. Цвет html виден только в этой узкой полосе, поэтому на телефоне его не меняем:
+   там полосы нет, а смена цвета у html заставляет браузер пересчитать стили всей страницы (рывок при открытии окна) */
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; scrollbar-gutter: stable; background: var(--milk); transition: background-color .3s; }
+@media (min-width: 768px) {
+  html.is-dim { background: #8F8D85; }
+  html.is-dark { background: #16150f; }
+}
 body {
   margin: 0; background: var(--milk); color: var(--ink);
   font-family: var(--sans); font-size: 16px; line-height: 1.55;
@@ -115,7 +118,7 @@ main > section { position: relative; }
 .boot [data-lay]:not(.is-laid) { display: none !important; }
 .boot body { overflow: hidden; }
 html.boot { background: var(--olive-deep); }
-html.boot-fast { background: var(--milk); }
+html.boot.boot-fast { background: var(--milk); }
 
 .pre { display: none; position: fixed; z-index: 200; inset: 0; overflow: hidden; color: var(--milk); touch-action: none; }
 .boot .pre, .pre.is-lift { display: block; }
@@ -163,8 +166,8 @@ html.boot-fast { background: var(--milk); }
 
 /* =========================================================
    ШАПКА И МЕНЮ
-   Меню — панель под шапкой, только по клику; анимация на CSS (transform + opacity),
-   размеры и сама шапка при этом не меняются.
+   Меню — панель под шапкой, только по клику. На компьютере анимация на CSS (transform + opacity), на телефоне
+   панель вытекает из шапки, как капля (liquid в main.js). Размеры и сама шапка при этом не меняются.
    ========================================================= */
 .nav {
   position: fixed; z-index: 80; top: 14px; left: 50%;
@@ -227,6 +230,9 @@ html.boot-fast { background: var(--milk); }
 /* пока открыто окно cookie (consent.js), кнопка под ним не выглядывает */
 .ck-low .dock { opacity: 0; visibility: hidden; }
 @media (max-width: 767px) { .ck-open .dock { opacity: 0; visibility: hidden; } }
+
+/* только для телефона: контур жидкости, блюр у краёв экрана и вторая надпись на кнопке */
+.goo, .haze, .dock__label--x { display: none; }
 
 .sheet__handle { display: none; }
 .sheet__close { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; flex: none; border: 0; border-radius: 50%; background: var(--cream); cursor: pointer; transition: background-color .25s; }
@@ -611,19 +617,58 @@ html.boot-fast { background: var(--milk); }
   .sheet { bottom: 0; width: auto; border-radius: var(--r-xl) var(--r-xl) 0 0; }
   .sheet__handle { display: block; position: absolute; z-index: 1; top: 0; left: 0; right: 64px; height: 44px; touch-action: none; }
   .sheet__handle::after { content: ""; position: absolute; top: 9px; left: calc(50% + 32px); width: 42px; height: 5px; margin-left: -21px; border-radius: 5px; background: rgba(29, 27, 20, .18); }
-  .access { top: auto; margin: 0; max-height: calc(100dvh - 20px); }
-  .access__inner { padding: 32px 8px calc(8px + env(safe-area-inset-bottom)); }
-  .access .sheet__close { top: 20px; right: 12px; }
-  .access__title { margin-bottom: 18px; padding: 0 56px 0 10px; font-size: 36px; text-align: left; }
+  /* ЖИДКОСТЬ (liquid в main.js): меню вытекает из шапки, окно доступа — из кнопки. Пока форма движется, её рисует .goo
+     внутри самой кнопки, а панель прозрачная и показывает только содержимое; в конце у панели появляется свой фон (.is-solid) */
+  .goo { display: block; position: absolute; z-index: -1; overflow: visible; max-width: none; fill: var(--paper); pointer-events: none; visibility: hidden; }
+  .is-flow > .goo { visibility: visible; will-change: transform; }
+  .nav.is-source { z-index: 92; }
+  .menu, .menu.is-open { z-index: 93; left: 0; right: 0; margin-inline: auto; opacity: 1; background: none; box-shadow: none; transform: none; transform-origin: 82% 0; transition: none; }
+  .menu.is-solid, .access.is-solid { background: var(--paper); }
+
+  .dock { transition: opacity .4s, visibility .4s, background-color .2s, color .2s; }
+  .dock.is-docked { transition: opacity .35s, visibility .35s, transform .5s var(--ease), background-color .2s, color .2s; }
+  .burger__icon { transition: background-color .25s, scale .25s var(--ease); }
+  .burger:active .burger__icon { scale: .88; }
+  /* пока окно открыто, кнопка светлая, стоит над затемнением и закрывает его */
+  .dock.is-source { z-index: 92; background: var(--paper); color: var(--ink); box-shadow: none; opacity: 1 !important; visibility: visible !important; }
+  .dock.is-source.is-docked { transform: translate3d(-50%, 0, 0) !important; }
+  .dock .goo { fill: var(--ink); transition: fill .2s; }
+  .dock.is-source .goo { fill: var(--paper); }
+  /* надписи меняются по очереди: одна гаснет, потом проявляется другая */
+  .dock__label { transition: opacity .16s .1s, visibility .16s .1s, scale .25s var(--ease); }
+  .dock:active .dock__label { scale: .94; }
+  .dock__label--x { display: grid; place-items: center; position: absolute; inset: 0 0 3px; opacity: 0; visibility: hidden; transition-duration: .1s, .1s, .25s; transition-delay: 0s; }
+  .dock[aria-expanded="true"] .dock__label { opacity: 0; visibility: hidden; transition-duration: .1s, .1s, .25s; transition-delay: 0s; }
+  .dock[aria-expanded="true"] .dock__label--x { opacity: 1; visibility: visible; transition-duration: .16s, .16s, .25s; transition-delay: .1s, .1s, 0s; }
+
+  /* окно доступа парит над кнопкой (точное место ставит JS). Закрывают его кнопка под ним, тап мимо или свайп вниз;
+     крестик остаётся для программ чтения с экрана и клавиатуры */
+  .access { inset: auto 12px calc(80px + env(safe-area-inset-bottom)); margin: 0; transform-origin: 50% 100%; max-height: calc(100dvh - 92px); border-radius: var(--r-xl); background: none; box-shadow: none; }
+  .access .sheet__handle { display: none; }
+  .access .sheet__close { top: 12px; right: 12px; }
+  .access .sheet__close:not(:focus-visible) { clip-path: inset(50%); pointer-events: none; }
+  .access__inner { padding: 20px 8px 8px; }
+  .access__title { margin-bottom: 14px; padding: 0; font-size: 34px; }
   .access .term-switch { width: auto; }
-  .offers { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 8px; }
-  .offer { padding: 8px 8px 18px; border-radius: 26px; }
-  .offer__top { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 12px; padding: 14px 14px 12px; border-radius: 20px; }
+  .offers { grid-template-columns: minmax(0, 1fr); gap: 4px; margin-top: 4px; }
+  .offer { padding: 6px 6px 16px; border-radius: 24px; }
+  .offer__top { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 10px 12px; padding: 14px 12px 10px 14px; border-radius: 19px; }
   .offer__name { font-size: 18px; }
   .offer__price { flex-direction: row; justify-content: flex-end; }
-  .offer__price b { font-size: 38px; }
-  .offer .btn { grid-column: 1 / -1; height: 52px; margin-top: 0; }
-  .offer__incl { gap: 7px; margin: 14px 10px 0; }
+  .offer__price b { font-size: 36px; }
+  .offer .btn { grid-column: 1 / -1; height: 50px; margin-top: 0; }
+  .offer__incl { gap: 5px; margin: 12px 10px 0; font-size: 14px; line-height: 1.35; }
+  .access__note { margin: 12px 12px 6px; }
+  /* невысокий экран (айфон с открытыми панелями браузера): окно плотнее, чтобы помещалось целиком, без прокрутки */
+  @media (max-height: 720px) {
+    .access__inner { padding-top: 14px; }
+    .access__title { margin-bottom: 10px; font-size: 32px; }
+    .offer { padding-bottom: 14px; }
+    .offer__top { gap: 8px 12px; padding: 11px 10px 9px 14px; }
+    .offer .btn { height: 48px; }
+    .offer__incl { margin-top: 10px; }
+    .access__note { margin-top: 10px; }
+  }
   .rsheet { height: 92svh; }
   .rsheet__head { padding: 26px 14px 10px 18px; }
   .rsheet__body { padding: 8px 14px calc(28px + env(safe-area-inset-bottom)); }
@@ -643,6 +688,24 @@ html.boot-fast { background: var(--milk); }
   .hero__say { font-size: clamp(38px, 11.6vw, 56px); }
   .hero__pain { font-size: 16px; margin-top: 18px; }
   .float { display: none; }
+
+  /* ПРОГРЕССИВНЫЙ БЛЮР под шапкой и под кнопкой: три слоя, у каждого своя сила и своя круглая маска от края экрана —
+     чем ближе к краю, тем сильнее размыто. Над первым экраном его нет: размывать живое видео телефону дорого
+     (is-past ставит main.js, когда карточка с видео ушла). Прозрачность — у самих слоёв: на общей обёртке она выключает размытие */
+  .haze { display: block; position: fixed; z-index: 55; left: 0; right: 0; pointer-events: none; }
+  .haze--top { top: 0; height: 132px; }
+  .haze--low { bottom: 0; height: calc(168px + env(safe-area-inset-bottom)); }
+  .haze i { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s .35s; }
+  .haze i:nth-child(1) { -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+  .haze i:nth-child(2) { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .haze i:nth-child(3) { -webkit-backdrop-filter: blur(15px); backdrop-filter: blur(15px); }
+  .haze--top i:nth-child(1) { -webkit-mask-image: radial-gradient(100% 100% at 50% 0, #000 58%, transparent); mask-image: radial-gradient(100% 100% at 50% 0, #000 58%, transparent); }
+  .haze--top i:nth-child(2) { -webkit-mask-image: radial-gradient(100% 100% at 50% 0, #000 32%, transparent 82%); mask-image: radial-gradient(100% 100% at 50% 0, #000 32%, transparent 82%); }
+  .haze--top i:nth-child(3) { -webkit-mask-image: radial-gradient(100% 100% at 50% 0, #000 6%, transparent 60%); mask-image: radial-gradient(100% 100% at 50% 0, #000 6%, transparent 60%); }
+  .haze--low i:nth-child(1) { -webkit-mask-image: radial-gradient(66% 100% at 50% 100%, #000 58%, transparent); mask-image: radial-gradient(66% 100% at 50% 100%, #000 58%, transparent); }
+  .haze--low i:nth-child(2) { -webkit-mask-image: radial-gradient(66% 100% at 50% 100%, #000 32%, transparent 82%); mask-image: radial-gradient(66% 100% at 50% 100%, #000 32%, transparent 82%); }
+  .haze--low i:nth-child(3) { -webkit-mask-image: radial-gradient(66% 100% at 50% 100%, #000 6%, transparent 60%); mask-image: radial-gradient(66% 100% at 50% 100%, #000 6%, transparent 60%); }
+  .is-past .haze--top i, .is-past:not(.ck-open) .dock.is-docked:not(.is-away) ~ .haze--low i { opacity: 1; visibility: visible; transition: opacity .35s, visibility 0s; }
 
   /* шаги: текст сверху, фото под ним, кнопки внизу; фото занимает всё оставшееся место */
   .steps { --tw: 48px; height: max(var(--vh), 560px); }
