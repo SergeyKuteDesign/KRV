@@ -67,20 +67,10 @@
     <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </svg>
 
-  <!-- заставка-ланчбокс: отсеки наполняются по мере настоящей загрузки (main.js, «СТАРТ») -->
+  <!-- заставка: строка «Что ——— поесть», линия — настоящий ход загрузки (main.js, «СТАРТ»); потом экран расходится от строки вверх и вниз -->
   <div class="pre" data-pre role="progressbar" aria-label="Загрузка страницы" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
-    <div class="pre__in">
-      <div class="pre__box" aria-hidden="true">
-        <svg class="pre__clip" viewBox="0 0 22 80" preserveAspectRatio="none"><rect width="22" height="80" rx="9" fill="currentColor"/></svg>
-        <svg class="pre__clip" viewBox="0 0 22 80" preserveAspectRatio="none"><rect width="22" height="80" rx="9" fill="currentColor"/></svg>
-        <div class="pre__cell" data-pre-cell><span class="pre__fill" style="--c:#DCE7A9">паста</span></div>
-        <div class="pre__cell" data-pre-cell><span class="pre__fill" style="--c:#CBD0B2">супы</span></div>
-        <div class="pre__cell" data-pre-cell><span class="pre__fill" style="--c:#EAD7C6;--t:#46281B">хачапури</span></div>
-        <div class="pre__cell" data-pre-cell><span class="pre__fill" style="--c:#96583F;--t:#F7F5EC">брауни</span></div>
-        <div class="pre__cell" data-pre-cell><span class="pre__fill" style="--c:#FFFDF6">и&nbsp;да, шоколадки</span></div>
-      </div>
-      <p class="pre__say">Собираю рацион</p>
-    </div>
+    <i class="pre__half" data-pre-half></i><i class="pre__half" data-pre-half></i>
+    <div class="pre__row" aria-hidden="true"><span>Что</span><i class="pre__line"><b data-pre-line></b></i><span>поесть</span></div>
   </div>
 
   <a class="skip" href="#main">К&nbsp;содержанию</a>
@@ -287,20 +277,8 @@
           <button type="button" role="radio" aria-checked="true" data-term-btn="year">Год</button>
           <button type="button" role="radio" aria-checked="false" data-term-btn="q">3&nbsp;месяца</button>
         </div>
-        <div class="tariffs__cards">
-          <article class="tariff" data-tariff="solo" data-name="Без чата"
-               data-year-price="1990" data-year-href="https://t.me/VasKristiSub_Bot?start=sp_0KZntD1ihu4YSkx8"
-               data-q-price="990" data-q-href="https://t.me/VasKristiSub_Bot?start=sp_xORmHB0ps6tOCYzK">
-            <h3 class="tariff__name">Без&nbsp;чата</h3>
-            <p class="tariff__price"><b data-price>1&nbsp;990&nbsp;₽</b></p>
-            <ul class="tariff__incl">
-              <li><svg aria-hidden="true"><use href="#check"/></svg>Приложение и&nbsp;закрытый Telegram-&#8288;канал</li>
-              <li><svg aria-hidden="true"><use href="#check"/></svg>Все&nbsp;рационы и&nbsp;видеорецепты</li>
-              <li><svg aria-hidden="true"><use href="#check"/></svg>Списки покупок и&nbsp;трекер питания</li>
-              <li><svg aria-hidden="true"><use href="#check"/></svg>Новые рационы по&nbsp;мере выхода</li>
-            </ul>
-            <a class="btn btn--clay" href="https://t.me/VasKristiSub_Bot?start=sp_0KZntD1ihu4YSkx8" data-pay>Оплатить в&nbsp;Telegram</a>
-          </article>
+        <!-- на телефоне это лента: первым идёт тариф с чатом; на компьютере порядок прежний (CSS order) -->
+        <div class="tariffs__cards hs__track" data-tariffs-track>
           <article class="tariff tariff--chat" data-tariff="chat" data-name="С чатом"
                data-year-price="2490" data-year-href="https://t.me/VasKristiSub_Bot?start=sp_NYasJd9levx5D3ee"
                data-q-price="1190" data-q-href="https://t.me/VasKristiSub_Bot?start=sp_saxlV2XhHkm5o5Ot">
@@ -312,6 +290,19 @@
               <li><svg aria-hidden="true"><use href="#check"/></svg>Отвечаю на&nbsp;вопросы о&nbsp;готовке и&nbsp;питании</li>
             </ul>
             <a class="btn btn--lime" href="https://t.me/VasKristiSub_Bot?start=sp_NYasJd9levx5D3ee" data-pay>Оплатить в&nbsp;Telegram</a>
+          </article>
+          <article class="tariff tariff--solo" data-tariff="solo" data-name="Без чата"
+               data-year-price="1990" data-year-href="https://t.me/VasKristiSub_Bot?start=sp_0KZntD1ihu4YSkx8"
+               data-q-price="990" data-q-href="https://t.me/VasKristiSub_Bot?start=sp_xORmHB0ps6tOCYzK">
+            <h3 class="tariff__name">Без&nbsp;чата</h3>
+            <p class="tariff__price"><b data-price>1&nbsp;990&nbsp;₽</b></p>
+            <ul class="tariff__incl">
+              <li><svg aria-hidden="true"><use href="#check"/></svg>Приложение и&nbsp;закрытый Telegram-&#8288;канал</li>
+              <li><svg aria-hidden="true"><use href="#check"/></svg>Все&nbsp;рационы и&nbsp;видеорецепты</li>
+              <li><svg aria-hidden="true"><use href="#check"/></svg>Списки покупок и&nbsp;трекер питания</li>
+              <li><svg aria-hidden="true"><use href="#check"/></svg>Новые рационы по&nbsp;мере выхода</li>
+            </ul>
+            <a class="btn btn--clay" href="https://t.me/VasKristiSub_Bot?start=sp_0KZntD1ihu4YSkx8" data-pay>Оплатить в&nbsp;Telegram</a>
           </article>
         </div>
         <p class="tariffs__note">Доступ пришлём в&nbsp;Telegram после оплаты.<br>Вопросы по&nbsp;оплате&nbsp;— <a href="/support">в&nbsp;поддержку</a></p>
@@ -374,17 +365,6 @@
           <button type="button" role="radio" aria-checked="false" data-term-btn="q">3&nbsp;месяца</button>
         </div>
         <div class="offers">
-          <article class="offer offer--solo" data-offer="solo">
-            <div class="offer__top">
-              <h3 class="offer__name">Без&nbsp;чата</h3>
-              <p class="offer__price"><b data-price>1&nbsp;990&nbsp;₽</b></p>
-              <a class="btn btn--clay" href="https://t.me/VasKristiSub_Bot?start=sp_0KZntD1ihu4YSkx8" data-pay>Оплатить в&nbsp;Telegram</a>
-            </div>
-            <ul class="offer__incl">
-              <li><svg aria-hidden="true"><use href="#check"/></svg>Приложение и&nbsp;закрытый Telegram-&#8288;канал</li>
-              <li><svg aria-hidden="true"><use href="#check"/></svg>Рационы, видеорецепты и&nbsp;списки покупок</li>
-            </ul>
-          </article>
           <article class="offer offer--chat" data-offer="chat">
             <div class="offer__top">
               <h3 class="offer__name">С&nbsp;чатом</h3>
@@ -394,6 +374,17 @@
             <ul class="offer__incl">
               <li><svg aria-hidden="true"><use href="#check"/></svg>Всё, что&nbsp;в&nbsp;тарифе без&nbsp;чата</li>
               <li><svg aria-hidden="true"><use href="#check"/></svg>Общий чат и&nbsp;мои&nbsp;ответы на&nbsp;вопросы</li>
+            </ul>
+          </article>
+          <article class="offer offer--solo" data-offer="solo">
+            <div class="offer__top">
+              <h3 class="offer__name">Без&nbsp;чата</h3>
+              <p class="offer__price"><b data-price>1&nbsp;990&nbsp;₽</b></p>
+              <a class="btn btn--clay" href="https://t.me/VasKristiSub_Bot?start=sp_0KZntD1ihu4YSkx8" data-pay>Оплатить в&nbsp;Telegram</a>
+            </div>
+            <ul class="offer__incl">
+              <li><svg aria-hidden="true"><use href="#check"/></svg>Приложение и&nbsp;закрытый Telegram-&#8288;канал</li>
+              <li><svg aria-hidden="true"><use href="#check"/></svg>Рационы, видеорецепты и&nbsp;списки покупок</li>
             </ul>
           </article>
         </div>

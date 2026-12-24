@@ -108,48 +108,39 @@ p { text-wrap: pretty; }
 main > section { position: relative; }
 
 /* =========================================================
-   ЗАСТАВКА — ланчбокс, который собирается, пока грузится сайт
-   Каждый отсек наполняется, когда закончился настоящий этап загрузки (см. «СТАРТ» в main.js):
-   шрифты, раскладка, механика, кадр первого экрана, видео. Потом крышка поднимается.
+   ЗАСТАВКА — тёмный экран и одна строка: «Что ——— поесть»
+   Линия заполняется по настоящим этапам загрузки (см. «СТАРТ» в main.js): шрифты, раскладка, механика,
+   кадр первого экрана, видео. Потом строка гаснет и экран расходится от неё вверх и вниз.
    ========================================================= */
 .boot [data-lay]:not(.is-laid) { display: none !important; }
 .boot body { overflow: hidden; }
 html.boot { background: var(--olive-deep); }
 html.boot-fast { background: var(--milk); }
 
-/* скруглённый низ спрятан под краем экрана и выезжает вместе с крышкой */
-.pre { display: none; position: fixed; z-index: 200; inset: 0 0 auto; height: calc(100% + var(--r-xl)); overflow: hidden; border-radius: 0 0 var(--r-xl) var(--r-xl); background: var(--olive-deep); color: var(--lime); touch-action: none; }
+.pre { display: none; position: fixed; z-index: 200; inset: 0; overflow: hidden; color: var(--milk); touch-action: none; }
 .boot .pre, .pre.is-lift { display: block; }
+/* две половины заходят друг на друга и чуть за край экрана: на стыке и по краям ничего не просвечивает */
+.pre__half { position: absolute; left: 0; right: 0; top: -4px; bottom: calc(50% - 1px); background: var(--olive-deep); }
+.pre__half + .pre__half { top: calc(50% - 1px); bottom: -4px; }
+.pre__row { position: absolute; inset: 0; display: flex; align-items: center; gap: 12px; width: min(100% - 48px, 360px); height: 20px; margin: auto; font-size: 14px; font-weight: 500; line-height: 20px; }
+/* слова ждут свои шрифты, линия видна сразу */
+.pre__row span { opacity: 0; transition: opacity .35s; }
+.pre.is-type .pre__row span { opacity: 1; }
+.pre__line { flex: 1; height: 1px; overflow: hidden; background: rgba(247, 245, 236, .22); }
+.pre__line b { display: block; height: 100%; background: var(--milk); transform: scaleX(0); transform-origin: 0 50%; transition: transform .6s cubic-bezier(.25, .6, .3, 1); }
 /* прогрев (см. warm в main.js); мелькнувшее под заставкой не должно считаться ни главным элементом (LCP), ни сдвигом (CLS) */
 .pre.is-warm { opacity: .999; }
 .pre.is-warm ~ main .hero__statement { visibility: hidden !important; }
 @media (max-width: 767px) { .pre.is-warm ~ .dock, .pre.is-warm ~ main .step { visibility: hidden !important; } }
-.pre__in { display: grid; place-content: center; justify-items: center; gap: clamp(18px, 4vh, 34px); height: calc(100% - var(--r-xl)); }
-.pre__box {
-  --p: 12px; position: relative; width: min(640px, 82vw, 96vh); aspect-ratio: 8 / 5; padding: var(--p); border-radius: 44px; background: #434D2B;
-  display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); gap: 10px; container-type: inline-size;
-}
-/* защёлки по бокам: щёлкают, когда всё собрано */
-.pre__clip { position: absolute; top: 39%; left: -11px; width: 22px; height: 22%; color: #56623A; transform: translate3d(-9px, 0, 0); transition: transform .22s .24s cubic-bezier(.3, 1.6, .5, 1); }
-.pre__clip + .pre__clip { left: auto; right: -11px; transform: translate3d(9px, 0, 0); }
-.pre.is-full .pre__clip { transform: none; }
-.pre__cell { position: relative; overflow: hidden; border-radius: 32px; background: #262C1A; }
-.pre__cell:nth-of-type(1) { grid-column: span 2; }
-.pre__fill { position: absolute; inset: -34px -8% 0; display: flex; align-items: flex-end; padding: 0 8% 15px calc(7% + 16px); border-radius: 50% 50% 0 0 / 34px 34px 0 0; background: var(--c); color: var(--t, var(--olive-deep)); font-family: var(--display); font-stretch: 62.5%; font-size: clamp(16px, 5.7cqw, 36px); line-height: .92; letter-spacing: -.01em; transform: translate3d(0, 101%, 0); transition: transform .42s cubic-bezier(.3, .9, .3, 1); }
-.pre__cell.is-full .pre__fill { transform: none; }
-.pre__say { font-family: var(--display); font-stretch: 62.5%; font-style: italic; font-size: clamp(24px, 3.4vh, 32px); line-height: 1; opacity: 0; transition: opacity .3s; }
-.pre.is-type .pre__say { opacity: 1; }
-@media (orientation: portrait) {
-  .pre__box { width: min(420px, 80vw, 54vh); aspect-ratio: 5 / 6; border-radius: 40px; grid-template: repeat(3, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); }
-  .pre__cell { border-radius: 28px; }
-  .pre__fill { font-size: clamp(16px, 9cqw, 36px); padding: 0 8% 12px calc(7% + 13px); }
-}
-.pre.is-lift { transform: translate3d(0, -100%, 0); transition: transform .8s cubic-bezier(.76, 0, .24, 1); pointer-events: none; }
-.pre.is-lift .pre__in { transform: translate3d(0, 55%, 0); transition: transform .8s cubic-bezier(.76, 0, .24, 1); }
+.pre.is-lift { pointer-events: none; }
+.pre.is-done .pre__row { opacity: 0; transition: opacity .2s; }
+.pre.is-lift .pre__half { transform: translate3d(0, -100%, 0); transition: transform .8s cubic-bezier(.76, 0, .24, 1); }
+.pre.is-lift .pre__half + .pre__half { transform: translate3d(0, 100%, 0); }
 /* в этой вкладке заставку уже видели: просто короткая пауза на раскладку */
-.boot-fast .pre { background: var(--milk); }
-.boot-fast .pre__in { display: none; }
-.boot-fast .pre.is-lift { transform: none; opacity: 0; transition: opacity .25s; }
+.boot-fast .pre__half { background: var(--milk); }
+.boot-fast .pre__row { display: none; }
+.boot-fast .pre.is-lift { opacity: 0; transition: opacity .25s; }
+.boot-fast .pre.is-lift .pre__half { transform: none; transition: none; }
 
 /* =========================================================
    LOGO
@@ -274,6 +265,7 @@ html.boot-fast { background: var(--milk); }
 .offer--chat { background: var(--olive-deep); color: var(--milk); }
 .offer--chat .offer__top { background: rgba(247, 245, 236, .1); }
 .offer--chat .offer__price b, .offer--chat .offer__incl svg { color: var(--lime); }
+@media (min-width: 768px) { .offer--solo, .tariff--solo { order: -1; } } /* на телефоне первым идёт тариф с чатом */
 
 /* =========================================================
    ВСЕ ОТЗЫВЫ — боттом-шит
@@ -487,6 +479,8 @@ html.boot-fast { background: var(--milk); }
 .feat__img { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; border-radius: var(--r-m); }
 .feat__name { margin: 20px 12px 0; font-family: var(--sans); font-stretch: normal; font-weight: 600; font-size: clamp(20px, 1.6vw, 24px); line-height: 1.2; letter-spacing: -.015em; text-wrap: balance; }
 .feat__desc { margin: 10px 12px 0; font-size: 16px; line-height: 1.45; color: var(--ink-2); }
+/* точки под карточками есть только на телефоне (carousel в main.js) */
+.dots { display: none; }
 
 /* =========================================================
    5. КРИСТИНА
@@ -602,7 +596,7 @@ html.boot-fast { background: var(--milk); }
   .step-tab__text { padding: 0 10px 0 var(--tp); }
 }
 @media (max-width: 767px) {
-  :root { --nav-h: 54px; --inset: 8px; --pad: 72px; --r-xl: 30px; --r-l: 26px; --r-m: 20px; }
+  :root { --nav-h: 54px; --inset: 0px; --pad: 72px; --r-xl: 30px; --r-l: 26px; --r-m: 20px; }
   .nav { top: 10px; padding-left: 14px; }
   .menu { top: calc(10px + var(--nav-h) + 8px); }
   .logo__mascot { width: 38px; height: 38px; }
@@ -671,17 +665,28 @@ html.boot-fast { background: var(--milk); }
   .why__card p { margin: 10px 12px 0; font-size: 16px; line-height: 1.45; }
   .ribbons { height: 170px; margin: 0 0 48px; }
 
-  /* горизонтальная карусель: соседняя карточка выглядывает и показывает, что можно листать */
-  .inside { padding-top: 32px; padding-bottom: 8px; }
-  .hs { margin: 0 calc(-1 * (var(--g) - var(--inset))); }
-  .hs__track { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 8px; padding: 0 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-  .hs__track::-webkit-scrollbar { display: none; }
-  .hs__track { align-items: flex-start; }
-  .hs__track > * { flex: 0 0 82%; scroll-snap-align: start; scroll-snap-stop: always; }
-  .inside__head { margin-bottom: 24px; padding: 0 8px; }
+  /* КАРУСЕЛИ («Что входит», отзывы, тарифы) — одно правило: карточка почти во всю ширину экрана (вровень с полями
+     страницы), между карточками 4px, по бокам чуть видно соседние, под ними точки. Листает сам браузер (scroll-snap) */
+  .hs__track, .rv { display: flex; gap: 4px; margin-inline: calc(-1 * var(--g)); padding: 0 var(--g); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .hs__track::-webkit-scrollbar, .rv::-webkit-scrollbar { display: none; }
+  .hs__track > *, .rv__item, .rv__all { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; }
+  /* карточки разной высоты: лента внутри контейнера всегда одна и та же, а сам он подстраивается под ту, что на экране */
+  .hs { margin-inline: calc(-1 * var(--g)); padding-inline: var(--g); overflow: hidden; overflow: clip; }
+  .hs .hs__track { align-items: flex-start; }
+  /* белая точка не видна ни на кремовом, ни на молочном, поэтому точки лежат в оливковой капсуле; нажать можно и рядом с ней */
+  .dots { position: relative; display: flex; align-items: center; gap: 6px; width: fit-content; height: 22px; margin: 14px auto 0; padding: 0 7px; border-radius: 99px; background: var(--olive); -webkit-tap-highlight-color: transparent; }
+  .dots::after { content: ""; position: absolute; inset: -11px -12px; }
+  .dots i { flex: none; width: 8px; height: 8px; border-radius: 4px; background: #fff; opacity: .4; }
+
+  /* высота «Что входит» меняется прямо под пальцем, и всё, что ниже, сдвигается. contain отгораживает эти блоки:
+     браузер двигает их целиком, а не обходит заново каждый элемент (без него пропадал каждый четвёртый кадр) */
+  .about, .reviews, .pricing, .faq, .footer { contain: layout paint; }
+
+  .inside { padding-top: 40px; padding-bottom: 18px; }
+  .inside__head { margin-bottom: 24px; }
   .inside__note { font-size: 16px; }
-  .feat__item { padding: 8px 8px 22px; }
-  .feat__img { aspect-ratio: 4 / 3; border-radius: 20px; }
+  .feat__item { padding: 8px 8px 22px; overflow: hidden; }
+  .feat__img { aspect-ratio: 4 / 3; max-height: 70vh; border-radius: 20px; }
   .feat__name { font-size: 21px; margin-top: 16px; }
   .feat__desc { font-size: 15px; }
 
@@ -696,10 +701,8 @@ html.boot-fast { background: var(--milk); }
   /* отзывы — лента вбок: карточки одного размера, скрин целиком, в конце — «Смотреть все» */
   .reviews__titlewrap { position: static; }
   .reviews__title { font-size: clamp(52px, 15.6vw, 76px); }
-  .rv { margin: 24px 0 0; display: flex; align-items: stretch; gap: 8px; padding: 0 var(--g); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--g); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-  .rv::-webkit-scrollbar { display: none; }
+  .rv { margin: 24px 0 0; align-items: stretch; }
   .rv__col { display: contents; }
-  .rv__item, .rv__all { flex: 0 0 80%; scroll-snap-align: start; scroll-snap-stop: always; }
   /* фон карточки — цвет фона самого скрина (обои чата): скрин целиком, без пустых рамок вокруг */
   .rv__item { order: var(--n); height: min(104vw, 58vh); display: grid; place-items: center; padding: 0; border-radius: var(--r-l); background: var(--bg, #b4cb9e); box-shadow: none; }
   .rv__item img { width: 100%; height: 100%; object-fit: contain; }
@@ -709,10 +712,10 @@ html.boot-fast { background: var(--milk); }
   .rv__arrow { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .reviews__more { padding-top: 24px; }
 
-  .pricing { padding-inline: 8px; padding-bottom: 22px; }
+  .pricing { padding-bottom: 26px; }
   .tariffs__note { margin-top: 18px; }
   .pricing .term-switch { display: flex; }
-  .tariffs__cards { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 8px; }
+  .tariffs__cards { gap: 4px; margin-top: 8px; }
   .tariff { padding: 24px 20px 20px; border-radius: 26px; }
   .tariff__price { margin-top: 14px; }
   .tariff__price b { font-size: 62px; }

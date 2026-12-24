@@ -55,27 +55,22 @@
   const css = (el, prop, v) => { const c = el._st || (el._st = {}); if (c[prop] !== v) { c[prop] = v; el.style[prop] = v; } };
 
   /* =====================================================
-     СТАРТ. Пока на html стоит boot, части страницы [data-lay] скрыты, а поверх — заставка-ланчбокс.
+     СТАРТ. Пока на html стоит boot, части страницы [data-lay] скрыты, а поверх — заставка «Что ——— поесть».
      Раньше браузер раскладывал всю страницу одним куском (на телефоне около секунды), и дважды: сначала
      системными шрифтами, потом нашими. Теперь по порядку: шрифты → раскладка по одной части → механика →
-     кадр и видео первого экрана → крышка поднимается. Отсек ланчбокса наполняется, когда закончился
+     кадр и видео первого экрана → заставка расходится. Линия прибавляет пятую часть, когда закончился
      настоящий этап, лишнего времени заставка не держит.
      ===================================================== */
   const pre = $('[data-pre]');
-  const cells = pre ? $$('[data-pre-cell]', pre) : [];
+  const line = pre && $('[data-pre-line]', pre), STAGES = 5;
   const fast = root.classList.contains('boot-fast'); // в этой вкладке заставку уже видели
   const late = !root.classList.contains('boot');     // страховка из <head> открыла страницу раньше нас
   let filled = 0, fillAt = 0;
   const fill = () => {
-    const c = cells[filled++], t = performance.now();
-    if (!c || fast || late) return;
-    fillAt = Math.max(t, fillAt + 110); // между отсеками не меньше 110 мс, иначе это мелькание
-    setTimeout(() => {
-      const n = cells.indexOf(c) + 1;
-      c.classList.add('is-full');
-      pre.classList.toggle('is-full', n === cells.length);
-      pre.setAttribute('aria-valuenow', n);
-    }, fillAt - t);
+    const n = ++filled, t = performance.now();
+    if (!line || n > STAGES || fast || late) return;
+    fillAt = Math.max(t, fillAt + 90); // этапы могут закончиться разом, а линия всё равно идёт, не прыгает
+    setTimeout(() => { line.style.transform = `scaleX(${n / STAGES})`; pre.setAttribute('aria-valuenow', n); }, fillAt - t);
   };
 
   /* ---------- видео: сначала виден его же первый кадр картинкой, видео проявляется поверх,
@@ -147,7 +142,9 @@
       await Promise.race([page.warm(Promise.race([started, sleep(wait)])), sleep(wait + (isDesk() ? 900 : 0))]);
     }
     fill();
-    if (!fast && !late) await sleep(Math.max(0, fillAt + (reduce ? 60 : 430) - performance.now()));
+    if (!fast && !late) await sleep(Math.max(0, fillAt + (reduce ? 60 : 560) - performance.now())); // линия дошла до конца
+
+    if (!fast && !late && pre) { pre.classList.add('is-done'); await sleep(reduce ? 1 : 170); } // строка гаснет
 
     page.enter();
     clearTimeout(window.krvTimer);
@@ -723,6 +720,48 @@
       render();
     }
 
+    /* ---------- КАРУСЕЛИ НА ТЕЛЕФОНЕ ----------
+       Листает сам браузер (scroll-snap). Скрипт смотрит, сколько пролистано, и ведёт за пальцем точки, а у карточек
+       разной высоты — ещё и высоту контейнера (box): соседняя карточка растёт или сжимается вместе с ним. Сама лента
+       при этом всегда одной высоты: если менять её на ходу, Safari посреди свайпа заново притягивает карточку. */
+    const carousel = (track, cards, box) => {
+      const n = cards.length, dots = document.createElement('div');
+      dots.className = 'dots';
+      dots.setAttribute('aria-hidden', 'true');
+      const pips = cards.map(() => dots.appendChild(document.createElement('i')));
+      (box || track).after(dots);
+      let hs = [], max = 0, width = 0;
+      const put = () => {
+        if (isDesk() || max < 8) return;
+        const p = clamp(track.scrollLeft / max) * (n - 1), i = Math.min(n - 2, Math.floor(p));
+        if (box) {
+          const h = lerp(hs[i], hs[i + 1], smooth(p - i));
+          css(box, 'height', h.toFixed(1) + 'px');
+          cards.forEach((c, k) => { if (Math.abs(k - p) < 2) css(c, 'height', hs[k] > h + 0.1 ? h.toFixed(1) + 'px' : ''); });
+        }
+        pips.forEach((el, k) => {
+          const a = Math.max(0, 1 - Math.abs(p - k)); // 1 — точка текущей карточки: белая и вытянутая
+          css(el, 'width', (8 + 14 * a).toFixed(1) + 'px');
+          css(el, 'opacity', (0.4 + 0.6 * a).toFixed(2));
+        });
+      };
+      track.addEventListener('scroll', put, passive);
+      dots.addEventListener('click', (e) => {
+        const at = pips.map((el) => { const r = el.getBoundingClientRect(); return Math.abs(r.left + r.width / 2 - e.clientX); });
+        track.scrollTo({ left: (max * at.indexOf(Math.min(...at))) / (n - 1), behavior: reduce ? 'auto' : 'smooth' });
+      });
+      const measure = () => {
+        if (box) [box, track, ...cards].forEach((el) => css(el, 'height', ''));
+        width = track.clientWidth; max = track.scrollWidth - width;
+        if (box && !isDesk()) { hs = cards.map((c) => c.offsetHeight); css(track, 'height', Math.max(...hs) + 'px'); }
+        put();
+      };
+      new ResizeObserver(() => { if (track.clientWidth !== width) measure(); }).observe(track);
+    };
+    carousel($('[data-feat]'), $$('[data-feat] > *'), $('[data-hs]'));
+    carousel($('[data-rv]'), $$('[data-rv] .rv__item:not(.rv__item--desk), [data-rv] .rv__all'));
+    carousel($('[data-tariffs-track]'), $$('[data-tariffs-track] > *'));
+
     /* ---------- FAQ: ответы раскрываются независимо — соседние не схлопываются и страница не прыгает ---------- */
     $$('[data-faq] details').forEach((d) => {
       const s = $('summary', d), a = $('.faq__a', d);
@@ -792,9 +831,10 @@
     new IntersectionObserver(([en], ob) => { if (en.isIntersecting) { ob.disconnect(); initRibbons(); } }, { rootMargin: '100% 0px' }).observe($('[data-ribbons]'));
 
     const sheetEl = $('[data-steps]');
-    const preIn = pre && $('.pre__in', pre);
+    const halves = pre ? $$('[data-pre-half]', pre) : [];
     const clock = (ms) => { if (sheetEl.getAnimations) sheetEl.getAnimations({ subtree: true }).forEach((a) => { a.currentTime = ms; }); }; // заливка активного шага
-    const lid = (y) => { if (pre) { css(pre, 'transform', y ? `translate3d(0, ${-y}px, 0)` : ''); css(preIn, 'transform', y ? `translate3d(0, ${y / 2}px, 0)` : ''); } };
+    // половины заставки на полтора пикселя навстречу друг другу: так видеокарта готовит и их сглаженный край
+    const lid = (y) => halves.forEach((el, i) => css(el, 'transform', y ? `translate3d(0, ${i ? -y : y}px, 0)` : ''));
     // держим положение не меньше min кадров, а после долгого кадра — пока снова не пойдут ровно (но не больше max):
     // иначе следующее положение сменит это раньше, чем видеокарта его нарисует. Ровность меряем по самому устройству
     // (best — его лучший кадр). spent — сколько ушло на обычные кадры: слабый компьютер прогрев задерживать не должен.
