@@ -147,6 +147,7 @@
   .ck h2 { font-size: 30px; } .ck__cats { margin-top: 14px; } .ck .ck__more { font-size: 15px; } .ck__set p { font-size: 14px; } .ck .ck__set .ck__b { margin-top: 12px; font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) { .ck, .ck * { transition-duration: .01ms !important; } }
+.boot .ck { transition: none; }
 @media print { .ck { display: none; } }`;
 
   const HTML = `
@@ -179,16 +180,21 @@
 </div>`;
 
   const ARROW = 'M19 12H5M11 6l-6 6 6 6', CROSS = 'M6 6l12 12M18 6L6 18';
-  let card = null, shown = false, opener = null, off = 0;
+  let card = null, shown = false, over = false, opener = null, off = 0;
   const q = (s) => card.querySelector(s);
   const toggle = (on) => { q('[data-ck="toggle"]').setAttribute('aria-checked', String(on)); q('[data-ck-state]').textContent = on ? 'Разрешено' : 'Запрещено'; };
   const view = (settings) => { q('.ck__main').hidden = settings; q('.ck__set').hidden = !settings; card.classList.toggle('is-set', settings); card.scrollTop = 0; };
-  // то же условие, что в ширине .ck--hero: хватает ли места слева от карточки видео
+  // на сколько поднять кнопку «получить доступ», чтобы она стояла в 8px над окном (внизу экрана у неё отступ 16px)
+  const tell = () => window.dispatchEvent(new CustomEvent('krv:ck', { detail: shown && over ? card.offsetHeight + (window.innerWidth > 767 ? 8 : 0) : 0 }));
+  // то же условие, что в ширине .ck--hero: хватает ли места слева от карточки видео. Не хватает — окно стоит внизу, на месте кнопки
   const fit = () => {
-    const low = hero && window.innerWidth > 767 && window.innerWidth / 2 - (window.innerHeight - 32) * 0.4 - 28 < 336;
+    const phone = window.innerWidth < 768, low = !!hero && !phone && window.innerWidth / 2 - (window.innerHeight - 32) * 0.4 - 28 < 336;
     card.classList.toggle('ck--low', low);
-    root.classList.toggle('ck-low', low);
+    over = !!hero && (phone || low);
+    root.classList.toggle('ck-over', shown && over);
+    tell();
   };
+  const sizes = window.ResizeObserver ? new ResizeObserver(fit) : null; // экран настроек выше, чем вопрос
   const build = () => {
     const style = document.createElement('style');
     style.textContent = CSS;
@@ -216,8 +222,8 @@
       document.body.prepend(card); // первым в странице: с клавиатуры до него один Tab
       fit();
       window.addEventListener('resize', fit);
+      if (sizes) sizes.observe(card);
       card.getBoundingClientRect(); // начальное положение — до перехода
-      root.classList.add('ck-open');
     }
     card.classList.remove('is-off');
   };
@@ -225,8 +231,9 @@
     if (!shown) return;
     shown = false;
     card.classList.add('is-off');
-    root.classList.remove('ck-open', 'ck-low');
     window.removeEventListener('resize', fit);
+    if (sizes) sizes.disconnect();
+    fit();
     if (opener) { opener.focus({ preventScroll: true }); opener = null; }
     off = setTimeout(() => card.remove(), reduce ? 0 : 320);
   };
@@ -250,14 +257,15 @@
     if (b) { opener = b; settings(true); }
   });
 
-  /* ---------- старт: выбор уже есть — выполняем, нет — спрашиваем (на главной сразу после заставки) ---------- */
-  const ready = (fn) => {
-    if (!hero || root.classList.contains('is-open')) { fn(); return; }
+  /* ---------- старт: выбора ещё нет — спрашиваем, есть — выполняем. На главной окно встаёт под закрытой заставкой (krv:set),
+     а счётчик ждёт, пока она разойдётся (krv:open): оба события шлёт main.js ---------- */
+  const when = (stage, fn) => {
+    if (!hero || root.classList.contains('is-' + stage)) { fn(); return; }
     let done = false;
     const once = () => { if (!done) { done = true; fn(); } };
-    window.addEventListener('krv:open', once, { once: true });
+    window.addEventListener('krv:' + stage, once, { once: true });
     setTimeout(once, 11000); // скрипт главной не запустился
   };
   if (!allowed()) forget();
-  ready(() => { if (!read()) show(); else if (allowed()) start(); });
+  if (!read()) when('set', show); else if (allowed()) when('open', start);
 })();

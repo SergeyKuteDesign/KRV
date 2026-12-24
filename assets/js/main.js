@@ -1,8 +1,8 @@
 /* =========================================================
    Что поесть — interactions v6, без библиотек
    Скролл везде родной: колесо и палец не перехватываем. Со скроллом связаны две сцены —
-   hero и заголовок отзывов; остальное — короткие появления один раз. На телефоне меню и окно доступа
-   вытекают из своих кнопок (см. «ЖИДКОСТЬ» в конце файла).
+   hero и заголовок отзывов; остальное — короткие появления один раз. Меню и окно доступа вытекают
+   из своих кнопок (см. «ЖИДКОСТЬ» в конце файла).
    Двигаем только transform и opacity. Окна, слайды и появления — Web Animations: их ведёт
    видеокарта, они не ждут основной поток. Цикл requestAnimationFrame живёт, только пока
    что-то действительно движется.
@@ -56,7 +56,7 @@
   const css = (el, prop, v) => { const c = el._st || (el._st = {}); if (c[prop] !== v) { c[prop] = v; el.style[prop] = v; } };
 
   /* =====================================================
-     СТАРТ. Пока на html стоит boot, части страницы [data-lay] скрыты, а поверх — заставка «Что ——— поесть».
+     СТАРТ. Пока на html стоит boot, части страницы [data-lay] скрыты, а поверх — заставка: логотип и «Что ——— поесть».
      Раньше браузер раскладывал всю страницу одним куском (на телефоне около секунды), и дважды: сначала
      системными шрифтами, потом нашими. Теперь по порядку: шрифты → раскладка по одной части → механика →
      кадр и видео первого экрана → заставка расходится. Линия прибавляет пятую часть, когда закончился
@@ -105,10 +105,10 @@
 
     let fontsIn = false;
     const fonts = loadFonts().then(() => { fontsIn = true; });
+    if (pre) Promise.race([loadFont('46px Lobster'), sleep(3000)]).then(() => pre.classList.add('is-type')); // слова заставки ждут только свой шрифт
     const im = $('.hero__poster img');
     const poster = im.decode ? im.decode().catch(() => {}) : Promise.resolve();
     await Promise.race([fonts, sleep(3000)]);
-    if (pre) pre.classList.add('is-type');
     fill();
 
     // Сначала первый экран: раскладываем его, сцена получает точные размеры, браузер рисует кадр. Потом видео
@@ -148,7 +148,10 @@
       await page.finish(end);
     }
 
-    if (!fast && !late && pre) { pre.classList.add('is-done'); await sleep(reduce ? 1 : 170); } // строка гаснет
+    // окно cookie (consent.js) встаёт на место ещё под заставкой: первый экран открывается сразу вместе с ним
+    root.classList.add('is-set');
+    window.dispatchEvent(new Event('krv:set'));
+    if (!fast && !late && pre) { pre.classList.add('is-done'); await sleep(reduce ? 1 : 170); } // логотип и строка гаснут
 
     page.enter();
     clearTimeout(window.krvTimer);
@@ -163,14 +166,14 @@
       pre.remove();
     }
     root.classList.add('is-open');
-    window.dispatchEvent(new Event('krv:open')); // теперь можно показать окно cookie
+    window.dispatchEvent(new Event('krv:open')); // теперь можно запускать счётчик
     page.after();
   }
 
+  function loadFont(f) { return document.fonts && document.fonts.load ? document.fonts.load(f, 'Что поесть Aa1«₽').catch(() => {}) : Promise.resolve(); }
   function loadFonts() {
-    if (!document.fonts || !document.fonts.load) return Promise.resolve();
-    const noto = '40px "Noto Serif Display"', text = 'Что поесть Aa1«₽';
-    return Promise.all([noto, 'italic ' + noto, '16px Geist', '25px Lobster'].map((f) => document.fonts.load(f, text).catch(() => {})));
+    const noto = '40px "Noto Serif Display"';
+    return Promise.all([noto, 'italic ' + noto, '16px Geist', '25px Lobster'].map(loadFont));
   }
 
   /* механика страницы; rest — раскладка блоков ниже первого экрана, когда сцена уже получила размеры */
@@ -191,6 +194,7 @@
     const ctaSlot = $('[data-cta-slot]');
     const floats = $$('[data-float]');
     const statement = $('[data-statement]');
+    const [eyebrow, title] = ['.hero__eyebrow', '.hero__title'].map((s) => $(s, content));
     let menuOpen = false, accessOpen = false, rOpen = false, lbOpen = false;
 
     // пока открыто окно, страница под ним не листается (место под полосу прокрутки остаётся —
@@ -213,7 +217,7 @@
     safeProbe.style.cssText = 'position:fixed;left:0;bottom:0;width:0;height:env(safe-area-inset-bottom);visibility:hidden;pointer-events:none';
     document.body.appendChild(safeProbe);
     const DOCK_GAP = 16;
-    const H = { W: 1, H: 1, vh: 1, mob: false, cardW: 0, cardH: 0, cy: 0, bw: 1, over: 0, Fw: 1, fw1: 1, pad: 0, S1: 1, dy: 0, s1: 1, f0: 0, f1: 1, dock: 1, full: 1, dist: 1, ctaY: 0, dockH: 58, safe: 0 };
+    const H = { W: 1, H: 1, vh: 1, mob: false, cardW: 0, cardH: 0, cy: 0, bw: 1, over: 0, Fw: 1, fw1: 1, pad: 0, S1: 1, dy: 0, s1: 1, f0: 0, f1: 1, dock: 1, full: 1, dist: 1, ctaY: 0, headY: 0, titleEnd: 0, dockH: 58, safe: 0 };
     // откуда выплывает стикер (x, y, поворот) и на сколько экранов улетает вверх
     const floatPath = [[-1, -0.6, -14, 0.95], [-1, 0.6, 12, 1.2], [1, -0.6, 12, 0.85], [1, 0.6, -12, 1.1]];
     // вылет карточки: мягко трогается и дальше идёт ровно, почти вровень с прокруткой — как обычное содержимое
@@ -226,7 +230,7 @@
       const h = heroSticky.clientHeight || innerHeight; // 100svh: не меняется, когда панель браузера прячется
       const last = statement.lastElementChild;          // фраза стоит на весь кадр, offsetTop без анимации
       const textEnd = last.offsetTop + last.offsetHeight;
-      Object.assign(H, { W, H: h, vh: innerHeight, mob: !isDesk(), dockH: dock.offsetHeight || 58, safe: safeProbe.offsetHeight, ctaY: ctaSlot.offsetTop });
+      Object.assign(H, { W, H: h, vh: innerHeight, mob: !isDesk(), dockH: dock.offsetHeight || 58, safe: safeProbe.offsetHeight, ctaY: ctaSlot.offsetTop, headY: eyebrow.offsetTop, titleEnd: title.offsetTop + title.offsetHeight });
       let box, fr;
       if (H.mob) {
         // телефон: блок размером с итоговую карточку растянут на весь экран (углы — за его краями) и сжимается
@@ -268,11 +272,25 @@
       H.full = H.f0 + (H.f1 - H.f0) * (0.92 * (1 - RAMP / 2) + RAMP / 2);
       const peek = clamp(textEnd + (spring ? 84 : 44), h * 0.6, h * 0.88);
       css(hero, 'height', Math.round(H.full * h + peek + h) + 'px');
+      liftHero();
     };
 
     // кнопка: в hero её двигает JS (от верха кадра), внизу экрана — CSS (bottom), чтобы
     // она ехала вместе с панелью браузера и не «телепортировалась» после resize
     let docked = false, past = false;
+    let up = 0, dockY = 0; // up — на сколько она поднята над окном cookie, dockY — где стоит на первом экране
+    const lowest = (n) => H.vh - H.dockH - DOCK_GAP - H.safe - n; // верх кнопки, когда она внизу экрана или над окном
+    /* окно cookie закрыло низ первого экрана: текст поднимается вместе с кнопкой. Закрыл бы лицо — подзаголовок
+       прячется, и заголовок встаёт сразу над кнопкой */
+    const liftHero = () => {
+      const y = lowest(up), face = 0.28 * (H.mob ? Math.max(H.H, H.W * 1.95) : H.H);
+      let lift = up ? Math.max(0, H.ctaY - y) : 0;
+      const tight = lift > 0 && H.headY - lift < face;
+      if (tight) lift = Math.max(0, H.titleEnd + 20 - y);
+      content.classList.toggle('is-tight', tight);
+      content.classList.toggle('is-bare', tight && H.headY - lift < face);
+      css(content, 'translate', lift ? `0 ${-Math.round(lift)}px` : '');
+    };
     const setDocked = (v) => {
       if (v === docked) return;
       docked = v;
@@ -319,11 +337,11 @@
       });
       if (!warming) setDocked(u >= H.dock);
       if (!docked) {
-        const yDock = H.vh - H.dockH - DOCK_GAP - H.safe;
+        const yDock = lowest(accessOpen ? 0 : up); // под открытое окно доступа она спускается на своё место
         // на телефоне кнопка сразу едет вниз экрана, чтобы не перекрывать карточку
-        const yCard = H.mob ? yDock : H.cy + H.cardH / 2 - H.dockH - 26;
-        const y = u < H.s1 ? lerp(H.ctaY, yCard, s) : lerp(yCard, yDock, smooth(clamp((u - H.s1) / (H.dock - H.s1))));
-        css(dock, 'transform', `translate3d(-50%, ${y.toFixed(1)}px, 0)`);
+        const yCard = H.mob ? yDock : Math.min(yDock, H.cy + H.cardH / 2 - H.dockH - 26);
+        dockY = u < H.s1 ? lerp(Math.min(H.ctaY, yDock), yCard, s) : lerp(yCard, yDock, smooth(clamp((u - H.s1) / (H.dock - H.s1))));
+        css(dock, 'transform', `translate3d(-50%, ${dockY.toFixed(1)}px, 0)`);
       }
     };
     const step = (now) => {
@@ -350,19 +368,42 @@
     dock.classList.add('is-ready');
     await rest();
 
-    // где внизу экрана своя кнопка или управление, общая кнопка уходит (причин может быть несколько сразу)
-    const away = new Set();
-    const setAway = (key, on) => { if (on) away.add(key); else away.delete(key); dock.classList.toggle('is-away', away.size > 0); };
-    // полоса экрана (отступ сверху и снизу), в которой блок считается текущим: шаги, тарифы, подвал
-    [['#how', '-65% 0px -10% 0px'], ['#pricing', '-30% 0px -25% 0px'], ['[data-footer]', '0px 0px -30px 0px']].forEach(([s, rootMargin]) => {
-      new IntersectionObserver(([en]) => setAway(s, en.isIntersecting), { rootMargin }).observe($(s));
+    // кнопка на экране всегда; уходит она только в тарифах, там свои кнопки (rootMargin — полоса экрана, где блок считается текущим)
+    new IntersectionObserver(([en]) => dock.classList.toggle('is-away', en.isIntersecting), { rootMargin: '-30% 0px -25% 0px' }).observe($('#pricing'));
+
+    // над тёмным блоком она светлая. Какой блок под ней, говорят их верхние края: последний, кто поднялся выше её середины
+    const tones = ['[data-steps]', '#why', '[data-footer]'].map((s) => $(s));
+    let tone = null;
+    const watchTone = () => {
+      const above = new Set();
+      if (tone) tone.disconnect();
+      tone = new IntersectionObserver((list) => {
+        list.forEach((en) => { if (en.isIntersecting) above.add(en.target); else above.delete(en.target); });
+        const now = tones.filter((el) => above.has(el)).pop();
+        dock.classList.toggle('is-light', !!now && now !== tones[1]);
+      }, { rootMargin: `0px 0px -${Math.round(DOCK_GAP + H.dockH / 2 + up)}px 0px` });
+      tones.forEach((el) => tone.observe(el));
+    };
+    watchTone();
+
+    // плавно на новое место, когда причина не прокрутка
+    let gliding = 0;
+    const glide = () => { if (docked) return; clearTimeout(gliding); dock.classList.add('is-gliding'); gliding = setTimeout(() => dock.classList.remove('is-gliding'), 520); renderHero(); };
+    /* окно cookie встало внизу экрана или ушло (consent.js): кнопка и первый экран поднимаются над ним */
+    window.addEventListener('krv:ck', ({ detail: n }) => {
+      const room = lowest(n) > nav.offsetTop + nav.offsetHeight + 12;
+      dock.classList.toggle('is-off', !room);
+      if (!room || n === up) return;
+      up = n;
+      dock.style.setProperty('--up', -n + 'px');
+      liftHero(); glide(); watchTone();
     });
 
     /* =====================================================
-       МЕНЮ: только по клику. На компьютере вся анимация — CSS (.is-open), на телефоне панель вытекает из шапки.
+       МЕНЮ: только по клику, панель вытекает из шапки
        ===================================================== */
-    const menuFlow = liquid({ pill: nav, panel: menu, dir: 1, neck: 22, from: burger, parts: $$('a', menu) });
-    let menuY = 0, menuFlows = false; // menuFlows — открыто жидкостью, а не средствами CSS
+    const menuFlow = liquid({ pill: nav, panel: menu, dir: 1, neck: 22, from: burger, top: () => nav.offsetTop, parts: $$('a', menu) });
+    let menuY = 0;
     function setMenu(on) {
       if (on === menuOpen) return;
       menuOpen = on;
@@ -370,8 +411,6 @@
       menu.inert = !on;
       burger.setAttribute('aria-expanded', String(on));
       $('[data-menu-label]').textContent = on ? 'Закрыть меню' : 'Открыть меню';
-      if (on) menuFlows = !isDesk();
-      if (!menuFlows) { menu.classList.toggle('is-open', on); return; }
       if (on) { showScrim(); nav.classList.add('is-source'); menu.classList.add('is-open'); menuFlow.open(); }
       else { hideScrim(); menuFlow.close(() => { menu.classList.remove('is-open'); nav.classList.remove('is-source'); }); }
     }
@@ -384,33 +423,31 @@
     const hideScrim = () => play(scrim, [{ opacity: cur(scrim).opacity }, { opacity: 0 }], 250, 'ease', () => { scrim.style.opacity = ''; if (!accessOpen && !rOpen && !menuOpen) scrim.hidden = true; });
     scrim.addEventListener('click', () => { closeAccess(); closeReviews(); });
 
-    /* ---------- окно доступа: на компьютере по центру, на телефоне вытекает из кнопки, и она же его закрывает ---------- */
-    const accessFlow = liquid({ pill: dock, panel: access, dir: -1, neck: 34, parts: [...$$('.access__title, .term-switch, .offer, .access__note', access)].reverse() });
-    let flowing = false; // окно открыто жидкостью, а не по центру
+    /* ---------- окно доступа: вытекает из кнопки, и она же его закрывает ---------- */
+    const accessFlow = liquid({
+      pill: dock, panel: access, dir: -1, neck: 34, top: () => (docked ? dock.offsetTop : dockY),
+      parts: [...$$('.access__title, .term-switch, .offer, .access__note', access)].reverse(),
+    });
     // окно стоит над кнопкой, где бы она сейчас ни была: на первом экране — на своём месте, дальше — внизу
     const placeAccess = () => {
       const top = accessFlow.top();
-      access.style.bottom = flowing ? (innerHeight - top + 8).toFixed(1) + 'px' : '';
-      access.style.maxHeight = flowing ? (top - 20).toFixed(1) + 'px' : '';
+      access.style.bottom = (innerHeight - top + 8).toFixed(1) + 'px';
+      access.style.maxHeight = (top - 20).toFixed(1) + 'px';
     };
     function openAccess() {
       if (accessOpen) return;
       setMenu(false);
-      const from = access.hidden ? null : cur(access);
+      const fresh = access.hidden;
       accessOpen = true; syncLock(); showScrim();
       dock.setAttribute('aria-expanded', 'true');
       access.hidden = false;
-      if (from ? flowing : !isDesk()) {
-        // кнопка была убрана с экрана (идут тарифы или подвал) — сначала она возвращается
-        const back = !from && dock.classList.contains('is-docked') && dock.classList.contains('is-away');
-        flowing = true;
-        dock.classList.add('is-source');
-        if (!from) { access.scrollTop = 0; placeAccess(); }
-        accessFlow.open(back ? 240 : 40); // 40 мс кнопка светлеет
-      } else {
-        flowing = false; placeAccess();
-        play(access, [from || { transform: 'translateY(36px)', opacity: 0 }, { transform: 'translateY(0px)', opacity: 1 }], 380, OUT);
-      }
+      // кнопка спрятана (идут тарифы) или поднята над окном cookie — сначала она встаёт на своё место внизу
+      const back = fresh && (up > 0 || (docked && dock.classList.contains('is-away')));
+      dock.classList.add('is-source');
+      if (raf) follow(true); // сцена ещё догоняет прокрутку: ставим её на место, чтобы кнопка не уехала из-под окна
+      if (up) glide();
+      if (fresh) { access.scrollTop = 0; placeAccess(); }
+      accessFlow.open(back ? 240 : 40); // 40 мс кнопка светлеет
       setTimeout(() => { if (accessOpen) $('.sheet__close', access).focus({ preventScroll: true }); }, 250);
     }
     function closeAccess() {
@@ -418,16 +455,14 @@
       accessOpen = false;
       dock.setAttribute('aria-expanded', 'false');
       hideScrim();
-      return new Promise((res) => {
-        const done = () => { access.hidden = true; syncLock(); res(); };
-        if (flowing) { accessFlow.close(() => { dock.classList.remove('is-source'); done(); }); return; }
-        play(access, [cur(access), { transform: 'translateY(36px)', opacity: 0 }], 280, IN, done);
-      });
+      return new Promise((res) => accessFlow.close(() => {
+        dock.classList.remove('is-source'); access.hidden = true;
+        if (up) glide();
+        syncLock(); res();
+      }));
     }
     dock.addEventListener('click', () => { if (accessOpen) closeAccess(); else openAccess(); });
-    window.addEventListener('resize', () => { if (flowing && accessOpen) { placeAccess(); accessFlow.measure(); } if (menuFlows && menuOpen) menuFlow.measure(); });
-    // окно растянули с телефонной ширины до компьютерной или наоборот: открытое закрываем, раскладка у них разная
-    if (deskMq.addEventListener) deskMq.addEventListener('change', () => { setMenu(false); closeAccess(); });
+    window.addEventListener('resize', () => { if (accessOpen) { placeAccess(); accessFlow.measure(); } if (menuOpen) menuFlow.measure(); });
     $('[data-close]', access).addEventListener('click', () => closeAccess());
 
     /* =====================================================
@@ -608,7 +643,7 @@
       el.addEventListener('pointercancel', fin);
     }
 
-    /* ---------- боттом-шиты на телефоне: закрываются свайпом вниз в любом месте шита.
+    /* ---------- шит отзывов на телефоне и окно доступа закрываются свайпом вниз в любом месте.
        Если содержимое под пальцем прокручено не до верха — палец просто листает его. Окно доступа не съезжает,
        а утекает обратно в кнопку вслед за пальцем (flow). ---------- */
     function draggable(sheet, close, scroller, flow) {
@@ -624,7 +659,7 @@
         const from = cur(sheet); put(0); play(sheet, [from, { transform: 'translateY(0px)', opacity: 1 }], 340, OUT);
       };
       sheet.addEventListener('touchstart', (e) => {
-        if (isDesk() || e.touches.length > 1) { mode = -1; return; }
+        if ((isDesk() && !flow) || e.touches.length > 1) { mode = -1; return; }
         const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; at = performance.now();
         mode = scroller.contains(e.target) && scroller.scrollTop > 0 ? -1 : 0;
       }, passive);
@@ -658,6 +693,7 @@
 
     /* ---------- якоря ---------- */
     const topOf = (t) => { let y = 0; for (let el = t; el; el = el.offsetParent) y += el.offsetTop; return y; }; // без учёта анимаций
+    const stopAt = (t) => Math.max(0, topOf(t) - (parseFloat(getComputedStyle(t).scrollMarginTop) || 0)); // запас сверху — в стилях
     document.addEventListener('click', (e) => {
       const a = e.target.closest('a[href^="#"]');
       if (!a) return;
@@ -666,7 +702,7 @@
       if (!t) return;
       e.preventDefault();
       setMenu(false);
-      Promise.all([closeAccess(), closeReviews()]).then(() => window.scrollTo({ top: topOf(t), behavior: reduce ? 'auto' : 'smooth' }));
+      Promise.all([closeAccess(), closeReviews()]).then(() => window.scrollTo({ top: stopAt(t), behavior: reduce ? 'auto' : 'smooth' }));
     });
     await pause();
 
@@ -884,7 +920,7 @@
         calm = d < Math.max(34, best * 1.8) ? calm + 1 : 0;
       }
     };
-    // меню и окно доступа на телефоне: показываем их под заставкой в трёх положениях; без номера — убираем
+    // меню и окно доступа: показываем их под заставкой в трёх положениях; без номера — убираем
     let haunted = false, met = false; // met — хоть раз уже показывали
     const haunt = (i = -1) => {
       const on = haunted = i >= 0;
@@ -892,11 +928,11 @@
       [nav, dock].forEach((el) => el.classList.toggle('is-source', on));
       menu.classList.toggle('is-open', on);
       access.hidden = !on;
-      if (i <= 0) { flowing = on; placeAccess(); }
+      if (i === 0) placeAccess();
       menuFlow.ghost(i); accessFlow.ghost(i);
     };
     /* Прогрев меню и окна доступа: без него первое нажатие на кнопку запиналось на 0,2 с. Идёт после сцены, пока ждём
-       видео и пока линия заставки доходит до конца, поэтому открытие не задерживает. Главное положение — первым. Каждое
+       видео (на телефоне) и пока линия заставки доходит до конца, поэтому открытие не задерживает. Главное положение — первым. Каждое
        начинаем, только когда кадры снова пошли ровно и до раскрытия (until) есть запас: иначе видеокарта не успеет,
        и дёрнется сама заставка */
     let until = Infinity;
@@ -944,16 +980,14 @@
         const again = live(); // видео ещё не пришло (медленная сеть) — второй проход ни к чему, открываемся
         if (again && !(await pass([...(had ? [] : [[0, 0], [0.12, 0], [0.5, 0]]), [1.1, top, 3000]]))) return;
         await (again ? hold(5, 14) : hold(2, 2));
-        if (!warming) return;
-        warming = false;
-        pre.classList.remove('is-warm');
+        if (warming) spill();
       },
-      /* заставка начнёт расходиться в момент ms — к нему прогрев должен закончиться. На телефоне, если видеокарта
-         ещё занята (кадры идут рывками), ждём её, но не дольше 0,4 с */
+      /* заставка начнёт расходиться в момент ms — к нему прогрев должен закончиться. Если видеокарта ещё занята
+         (кадры идут рывками), ждём её, но не дольше 0,4 с */
       finish: async (ms) => {
         until = ms;
         const wait = ms - performance.now();
-        if (isDesk() || reduce) { await sleep(wait); return; }
+        if (reduce) { await sleep(wait); return; }
         await sleep(wait - 34);
         await Promise.race([hold(1, 12), sleep(434)]);
       },
@@ -965,7 +999,7 @@
         const back = nv && nv.type !== 'navigate' ? +(memo.get('krv-y') || 0) : 0;
         let to = null;
         if (!back && location.hash.length > 1) { try { to = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) { /* странный якорь */ } }
-        if ((back || to) && scrollY < 2) window.scrollTo(0, back || topOf(to)); // если страница открылась без нас, человек мог уже уйти ниже
+        if ((back || to) && scrollY < 2) window.scrollTo(0, back || stopAt(to)); // если страница открылась без нас, человек мог уже уйти ниже
         follow(true);
         window.addEventListener('pagehide', () => memo.set('krv-y', Math.round(scrollY)));
       },
@@ -974,7 +1008,7 @@
         const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 200));
         idle(stickers, { timeout: 1000 });
         // под заставкой на меню и окно не хватило времени — хотя бы разложим их, пока страница стоит (на экране это не видно)
-        idle(() => { if (!met && !isDesk() && !menuOpen && !accessOpen) { haunt(0); haunt(); } }, { timeout: 2000 });
+        idle(() => { if (!met && !menuOpen && !accessOpen) { haunt(0); haunt(); } }, { timeout: 2000 });
         if (deskMq.addEventListener) deskMq.addEventListener('change', stickers);
         if (videoOn) return;
         if (eager) { loadVideo(); return; }
@@ -986,7 +1020,7 @@
   }
 
   /* =====================================================
-     ЖИДКОСТЬ (телефон). Меню вытекает из шапки, окно «Выбери доступ» — из кнопки: капля набухает под пальцем, наливается
+     ЖИДКОСТЬ. Меню вытекает из шапки, окно «Выбери доступ» — из кнопки: капля набухает под пальцем, наливается
      в панель, перемычка тянется и рвётся, края один раз качаются.
      Контур — один path в svg внутри самой кнопки (.goo). Его форма считается от одного числа p (0 — закрыто, 1 — открыто),
      поэтому движение можно оборвать на полпути или вести пальцем. Обычный для такого эффекта фильтр (размытие + контраст)
@@ -1067,8 +1101,9 @@
     return o + 'Z';
   }
 
-  /* pill — кнопка, из которой течёт, panel — куда; dir — 1 вниз, -1 вверх; parts — содержимое панели, по порядку от кнопки */
-  function liquid({ pill, panel, dir, neck, from, parts }) {
+  /* pill — кнопка, из которой течёт, panel — куда; dir — 1 вниз, -1 вверх; top — где у кнопки верх в покое (без сжатия
+     под пальцем и выезда снизу); parts — содержимое панели, по порядку от кнопки */
+  function liquid({ pill, panel, dir, neck, from, top, parts }) {
     const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), path = svg.appendChild(document.createElementNS(NS, 'path'));
     svg.setAttribute('class', 'goo');
     svg.setAttribute('aria-hidden', 'true');
@@ -1079,9 +1114,8 @@
       path.setAttribute('d', blob(g, p, tug));
       if (ride) panel.style.transform = `translateY(${(dir * (lip(g, p, reach(g, p)) - g.gap)).toFixed(2)}px)`;
     };
-    // место кнопки в покое: без сжатия под пальцем и без выезда снизу
-    const top = () => { if (pill.classList.contains('is-docked')) return pill.offsetTop; const r = pill.getBoundingClientRect(); return r.top + (r.height - pill.offsetHeight) / 2; };
     const measure = () => {
+      panel.style.overflowY = panel.scrollHeight - panel.clientHeight > 1 ? 'auto' : ''; // листается, только если не помещается (почему — в стилях)
       const W = pill.offsetWidth, H = pill.offsetHeight, r = pill.getBoundingClientRect(), b = panel.getBoundingClientRect(), y = top();
       const left = r.left + (r.width - W) / 2, edge = dir > 0 ? y + H : y, gap = dir > 0 ? b.top - edge : edge - b.bottom, a0 = left + H / 2, a1 = left + W - H / 2;
       let cx = left + W / 2;
@@ -1110,7 +1144,7 @@
         // долгий кадр не съедает движение, но всего оно растянется не больше чем на spare мс
         const d = last ? now - last : 16, late = Math.min(spare, Math.max(0, d - 34));
         last = now; spare -= late; t += d - late;
-        if (!told && t > 190) tell(); // панель уже почти во всю ширину
+        if (!told && t > (from ? 240 : 190)) tell(); // панель уже почти во всю ширину; сбоку от кнопки ей ехать дольше
         const q = clamp(t / ms);
         p = lerp(p0, to, curve(q));
         tug = tug0 * (1 - smooth(clamp(q * 3)));

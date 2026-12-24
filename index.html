@@ -35,13 +35,13 @@
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
 
+  <link rel="preload" as="font" href="assets/fonts/lobster-logo.woff2" type="font/woff2" crossorigin>
   <link rel="preload" as="font" href="assets/fonts/noto-cyrillic.woff2" type="font/woff2" crossorigin>
   <link rel="preload" as="font" href="assets/fonts/noto-lat.woff2" type="font/woff2" crossorigin>
   <link rel="preload" as="font" href="assets/fonts/noto-italic-cyrillic.woff2" type="font/woff2" crossorigin>
   <link rel="preload" as="font" href="assets/fonts/noto-italic-lat.woff2" type="font/woff2" crossorigin>
   <link rel="preload" as="font" href="assets/fonts/geist-cyrillic.woff2" type="font/woff2" crossorigin>
   <link rel="preload" as="font" href="assets/fonts/geist-lat.woff2" type="font/woff2" crossorigin>
-  <link rel="preload" as="font" href="assets/fonts/lobster-logo.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/style.css?v=dev">
   <!-- Загрузка по частям (см. «СТАРТ» в main.js): boot прячет блоки [data-lay] и показывает заставку; без скриптов
        ничего не прячется. krvFail — страховка: скрипт не пришёл за 9 с или упал, тогда страница открывается как есть -->
@@ -67,10 +67,13 @@
     <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </svg>
 
-  <!-- заставка: строка «Что ——— поесть», линия — настоящий ход загрузки (main.js, «СТАРТ»); потом экран расходится от строки вверх и вниз -->
+  <!-- заставка: логотип и строка «Что ——— поесть», линия — настоящий ход загрузки (main.js, «СТАРТ»); потом экран расходится от строки вверх и вниз -->
   <div class="pre" data-pre role="progressbar" aria-label="Загрузка страницы" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
     <i class="pre__half" data-pre-half></i><i class="pre__half" data-pre-half></i>
-    <div class="pre__row" aria-hidden="true"><span>Что</span><i class="pre__line"><b data-pre-line></b></i><span>поесть</span></div>
+    <div class="pre__box" aria-hidden="true">
+      <img class="pre__logo" src="assets/img/mascot-pre.webp" width="280" height="280" alt="" fetchpriority="high" onload="this.classList.add('is-in')">
+      <div class="pre__row"><span>Что</span><i class="pre__line"><b data-pre-line></b></i><span>поесть</span></div>
+    </div>
   </div>
 
   <a class="skip" href="#main">К&nbsp;содержанию</a>
@@ -87,7 +90,7 @@
     </button>
   </header>
 
-  <!-- меню: одна и та же панель под шапкой на всех экранах, открывается только по клику (анимация — CSS) -->
+  <!-- меню: одна и та же панель под шапкой на всех экранах, открывается только по клику и вытекает из шапки -->
   <nav class="menu" id="menu" aria-label="Разделы сайта" data-menu inert data-lay>
     <a href="#how">Как&nbsp;это&nbsp;работает</a>
     <a href="#why">Почему это&nbsp;работает</a>
@@ -357,9 +360,8 @@
 
   <div class="scrim" data-scrim hidden></div>
 
-  <div class="access sheet" id="access" role="dialog" aria-modal="true" aria-labelledby="access-title" data-access hidden>
-    <div class="access__inner" data-access-inner>
-      <span class="sheet__handle" data-drag-handle aria-hidden="true"></span>
+  <div class="access" id="access" role="dialog" aria-modal="true" aria-labelledby="access-title" data-access hidden>
+    <div class="access__inner">
       <button class="sheet__close" type="button" data-close aria-label="Закрыть"><svg><use href="#close"/></svg></button>
       <h2 class="access__title" id="access-title">Выбери&nbsp;доступ</h2>
       <!-- цены и ссылки берутся из карточек блока #pricing, срок общий; у каждого тарифа своя кнопка -->
@@ -398,7 +400,7 @@
   </div>
 
   <!-- все отзывы: боттом-шит -->
-  <div class="rsheet sheet" id="all-reviews" role="dialog" aria-modal="true" aria-labelledby="rsheet-title" data-rsheet hidden>
+  <div class="rsheet" id="all-reviews" role="dialog" aria-modal="true" aria-labelledby="rsheet-title" data-rsheet hidden>
     <span class="sheet__handle" data-drag-handle aria-hidden="true"></span>
     <div class="rsheet__head">
       <h2 class="rsheet__title" id="rsheet-title">Все&nbsp;отзывы</h2>
