@@ -41,6 +41,8 @@
   --vh: 100vh;
   --nav-h: 58px;
   --dock: 74px;                       /* кнопка внизу экрана вместе с отступом под ней */
+  --over: min(60px, 7vh);             /* насколько размытие выступает за шапку и за кнопку */
+  --under: calc(14px + var(--nav-h) + var(--over)); /* докуда размыто под шапкой: ниже этой линии текст чёткий */
   --g: clamp(16px, 4vw, 56px);        /* поля страницы */
   --inset: 12px;                      /* отступ секций-контейнеров от края экрана */
   --pad: clamp(72px, 12vh, 128px);    /* воздух сверху и снизу секций */
@@ -258,21 +260,30 @@ html.boot.boot-fast { background: var(--milk); }
 .dock .goo { fill: var(--ink); transition: fill .2s; }
 .dock.is-light .goo, .dock.is-source .goo { fill: var(--paper); }
 
-/* ПРОГРЕССИВНЫЙ БЛЮР под шапкой и под кнопкой: три слоя, у каждого своя сила и своя круглая маска от края экрана —
-   чем ближе к краю, тем сильнее размыто. Над первым экраном его нет: размывать живое видео дорого (is-past ставит main.js,
-   когда карточка с видео ушла). Над тёмными блоками под кнопкой его тоже нет: там рядом с ней переключатель шагов и реквизиты.
-   Прозрачность — у самих слоёв: на общей обёртке она выключает размытие */
-.haze { --rx: 50%; --w: 520px; position: fixed; z-index: 55; left: max(0px, 50% - var(--w)); right: max(0px, 50% - var(--w)); pointer-events: none; }
-.haze--top { --y: 0%; top: 0; height: 150px; }
-.haze--low { --y: 100%; --w: 420px; bottom: 0; height: calc(170px + env(safe-area-inset-bottom)); }
+/* ПРОГРЕССИВНЫЙ БЛЮР под шапкой и под кнопкой: три слоя, у каждого своя сила и своя маска — чем ближе к краю экрана, тем
+   сильнее размыто. На компьютере это ровная полоса во всю ширину экрана, на телефоне — круглая. Каждый слой не выше своей
+   маски (--k — его доля высоты): видеокарте не достаётся лишней работы.
+   Над первым экраном блюра нет: размывать живое видео дорого (is-past ставит main.js, когда карточка с видео ушла).
+   Под кнопкой его нет над тёмными блоками: там рядом с ней переключатель шагов и реквизиты. Под шапкой — пока у самого верха
+   экрана стоит кромка тёмного блока шагов или следующего за ним (is-still, метки .edge): скруглённые углы расплывались бы пятнами.
+   Прозрачность — у самих слоёв: на общей обёртке она выключает размытие. no-haze — страховка для слабой видеокарты (main.js) */
+.haze { position: fixed; z-index: 55; left: 0; right: 0; pointer-events: none; }
+.haze--top { --to: bottom; top: 0; height: var(--under); }
+.haze--low { --to: top; bottom: 0; height: calc(var(--dock) + var(--over) + env(safe-area-inset-bottom)); }
+.no-haze .haze { display: none; }
+@media (max-height: 480px) { .haze { display: none; } } /* телефон боком: шапка и кнопка и так занимают треть высоты */
 .haze i {
-  --m: radial-gradient(var(--rx) 100% at 50% var(--y), #000 var(--a), transparent var(--b));
-  position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s .35s; -webkit-mask-image: var(--m); mask-image: var(--m);
+  --m: linear-gradient(to var(--to), #000 var(--a), transparent);
+  position: absolute; left: 0; right: 0; height: calc(100% * var(--k)); opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s .35s; -webkit-mask-image: var(--m); mask-image: var(--m);
 }
-.haze i:nth-child(1) { --a: 58%; --b: 100%; -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
-.haze i:nth-child(2) { --a: 32%; --b: 82%; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.haze i:nth-child(3) { --a: 6%; --b: 60%; -webkit-backdrop-filter: blur(15px); backdrop-filter: blur(15px); }
-.is-past .haze--top i, .is-past:not(.ck-over) .dock.is-docked:not(.is-away):not(.is-light) ~ .haze--low i { opacity: 1; visibility: visible; transition: opacity .35s, visibility 0s; }
+.haze--top i { top: 0; }
+.haze--low i { bottom: 0; }
+.haze i:nth-child(1) { --k: 1; --a: 58%; -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+.haze i:nth-child(2) { --k: .82; --a: 39%; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.haze i:nth-child(3) { --k: .6; --a: 10%; -webkit-backdrop-filter: blur(15px); backdrop-filter: blur(15px); }
+.is-past .nav:not(.is-still) ~ .haze--top i, .is-past:not(.ck-over) .dock.is-docked:not(.is-away):not(.is-light) ~ .haze--low i { opacity: 1; visibility: visible; transition: opacity .35s, visibility 0s; }
+
+.edge { position: absolute; top: 0; left: 0; width: 1px; height: calc(var(--r-xl) / 2); pointer-events: none; }
 
 .sheet__handle { display: none; }
 .sheet__close { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; flex: none; border: 0; border-radius: 50%; background: var(--cream); cursor: pointer; transition: background-color .25s; }
@@ -539,7 +550,7 @@ html.boot.boot-fast { background: var(--milk); }
 /* =========================================================
    4. ЧТО ВНУТРИ — секция-контейнер, шесть одинаковых карточек
    ========================================================= */
-.inside { margin: 0 var(--inset); padding: clamp(40px, 6vw, 88px) calc(var(--g) - var(--inset)); border-radius: var(--r-xl); background: var(--cream); }
+.inside { --top: clamp(40px, 6vw, 88px); margin: 0 var(--inset); padding: var(--top) calc(var(--g) - var(--inset)); border-radius: var(--r-xl); background: var(--cream); scroll-margin-top: calc(var(--under) - var(--top)); }
 .inside__wrap { max-width: var(--wrap); margin: 0 auto; }
 .inside__head { margin-bottom: clamp(28px, 5vh, 52px); }
 .inside__title { font-size: clamp(46px, min(6vw, 10vh), 104px); }
@@ -573,7 +584,7 @@ html.boot.boot-fast { background: var(--milk); }
    6. ОТЗЫВЫ
    ========================================================= */
 .reviews { padding-block: var(--pad); }
-.reviews__titlewrap { position: sticky; top: calc(var(--nav-h) + 40px); z-index: 0; padding: 0 var(--g); text-align: center; }
+.reviews__titlewrap { position: sticky; top: calc(var(--under) - 16px); z-index: 0; padding: 0 var(--g); text-align: center; }
 .reviews__title { font-size: clamp(56px, min(10vw, 17vh), 190px); line-height: .9; }
 .reviews__title em { color: var(--olive); }
 .rv { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: clamp(16px, 2.6vw, 40px); max-width: 1360px; margin: clamp(40px, 7vh, 72px) auto 0; padding: 0 var(--g); }
@@ -611,7 +622,7 @@ html.boot.boot-fast { background: var(--milk); }
    ========================================================= */
 .faq { padding: var(--pad) var(--g); }
 .faq__grid { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); align-items: start; gap: clamp(32px, 5vw, 80px); max-width: var(--wrap); margin: 0 auto; }
-.faq__head { position: sticky; top: calc(var(--nav-h) + 48px); container-type: inline-size; }
+.faq__head { position: sticky; top: var(--under); container-type: inline-size; }
 .faq__title { font-size: clamp(46px, 21cqi, 104px); line-height: .92; }
 .faq__title em { display: block; color: var(--clay); }
 .faq__contact { margin-top: 18px; font-size: 16px; color: var(--ink-2); }
@@ -726,8 +737,9 @@ html.boot.boot-fast { background: var(--milk); }
   .float { display: none; }
 
   /* шапка здесь почти во всю ширину экрана, поэтому круг размытия шире самого экрана */
-  .haze--top { --rx: 100%; height: 124px; }
-  .haze--low { --rx: 66%; height: calc(168px + env(safe-area-inset-bottom)); }
+  .haze i { --m: radial-gradient(calc(var(--rx) * var(--k)) 100% at 50% var(--y), #000 var(--a), transparent); }
+  .haze--top { --rx: 100%; --y: 0%; height: 124px; }
+  .haze--low { --rx: 66%; --y: 100%; height: calc(168px + env(safe-area-inset-bottom)); }
 
   /* шаги: текст сверху, фото под ним, кнопки внизу; фото занимает всё оставшееся место */
   .steps { --tw: 48px; --low: calc(var(--dock) + 12px + var(--home)); height: calc(max(var(--vh), 560px) + var(--r-xl)); }

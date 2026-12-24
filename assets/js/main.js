@@ -386,6 +386,14 @@
     };
     watchTone();
 
+    // кромка тёмного блока или следующего за ним у самого верха экрана: размытие под шапкой гаснет, уехала — появляется
+    const edges = new Set();
+    const still = new IntersectionObserver((list) => {
+      list.forEach((en) => { if (en.isIntersecting) edges.add(en.target); else edges.delete(en.target); });
+      nav.classList.toggle('is-still', edges.size > 0);
+    }, { rootMargin: '0px 0px -92% 0px' });
+    $$('[data-edge]').forEach((el) => still.observe(el));
+
     // плавно на новое место, когда причина не прокрутка
     let gliding = 0;
     const glide = () => { if (docked) return; clearTimeout(gliding); dock.classList.add('is-gliding'); gliding = setTimeout(() => dock.classList.remove('is-gliding'), 520); renderHero(); };
@@ -398,6 +406,29 @@
       dock.style.setProperty('--up', -n + 'px');
       liftHero(); glide(); watchTone();
     });
+
+    /* Размытие (.haze) дорогое, если видеокарта слабая или её нет совсем. Смотрим кадры во время прокрутки: за полторы секунды
+       три четверти из них дольше 50 мс — оно выключается до конца визита. Разовые замирания, когда на экран впервые выходят
+       фото, и 30 кадров в режиме экономии айфона сюда не попадают. Три нормальных отрезка — и проверка заканчивается */
+    const checkHaze = () => {
+      let on = false, at = 0, end = 0, n = 0, slow = 0, sum = 0, ok = 0;
+      const tick = (t) => {
+        const d = t - at;
+        at = t;
+        if (past && d > 0 && d < 400) { n++; sum += d; if (d > 50) slow++; } // дольше — это пауза страницы, а не отрисовка
+        if (sum > 1500) {
+          const heavy = slow > n * 0.75;
+          if (heavy) root.classList.add('no-haze');
+          if (heavy || ++ok === 3) { window.removeEventListener('scroll', go); return; }
+          n = slow = sum = 0;
+        }
+        on = t < end;
+        if (on) requestAnimationFrame(tick);
+      };
+      const go = () => { end = performance.now() + 150; if (!on) { on = true; at = performance.now(); requestAnimationFrame(tick); } };
+      window.addEventListener('scroll', go, passive);
+    };
+    checkHaze();
 
     /* =====================================================
        МЕНЮ: только по клику, панель вытекает из шапки
