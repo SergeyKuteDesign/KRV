@@ -522,17 +522,11 @@ html.boot.boot-fast { background: var(--milk); }
 .step h3 { font-size: clamp(40px, min(12.2cqi, 11vh), 88px); line-height: .92; }
 .step p { max-width: 34ch; margin-top: clamp(14px, 2.6vh, 26px); font-size: clamp(17px, 1.4vw, 21px); line-height: 1.5; color: rgba(247, 245, 236, .86); }
 .step__img { height: min(calc(var(--vh) - 258px), 780px); min-height: 340px; aspect-ratio: 4 / 5; border-radius: var(--r-l); overflow: hidden; }
-/* Фото всегда целиком. Компьютер: рамка 4:5, как сам снимок. Телефон: вертикальный кадр (-tall) с запасом фона сверху и снизу.
-   Вертикальный планшет: широкий кадр (-wide), снимок в середине. Рамка отрезает только этот запас */
+/* Фото всегда целиком: рамка 4:5, как сам снимок. На телефоне свой кадр (-phone): снимок сверху, под ним запас ровного стола —
+   там лежит текст, а рамка отрезает только этот запас */
 .step__img picture { display: contents; }
 .step__img img { width: 100%; height: 100%; object-fit: cover; }
 .step p + p { margin-top: .6em; }
-/* чек к рациону — настоящий текст поверх фото: читается на любом экране. Размер — от высоты фото (--s — высота строки) */
-.step__img:has(.bill) { position: relative; container-type: size; }
-.bill { --s: min(22px, max(2.8cqh, min(15.6px, 3.9cqh))); position: absolute; left: 2.6cqw; bottom: 2.6cqw; padding: calc(.9 * var(--s)); border-radius: calc(1.25 * var(--s)); background: var(--paper); color: var(--ink); box-shadow: 0 14px 34px -14px rgba(29, 27, 20, .55); font-size: calc(.765 * var(--s)); line-height: var(--s); }
-.bill .bill__t { max-width: none; margin: 0 0 calc(.5 * var(--s)); font-family: var(--display); font-stretch: 62.5%; font-size: calc(1.24 * var(--s)); line-height: 1.1; color: var(--olive); }
-.bill li { display: flex; justify-content: space-between; gap: calc(.9 * var(--s)); white-space: nowrap; }
-.bill b { font-weight: 600; }
 
 .steps__stage { touch-action: pan-y; }
 .steps__tabs { position: absolute; z-index: 2; left: 0; right: 0; bottom: calc(var(--r-xl) + var(--low)); display: flex; gap: 8px; padding: 0 var(--g); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
@@ -696,12 +690,15 @@ html:not(.js) .more__btn { display: none; }
 .tariff__name { font-size: 34px; }
 .tariff__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin-top: 18px; }
 .tariff__price b { font-family: var(--display); font-stretch: 62.5%; font-weight: 400; font-size: clamp(60px, 6vw, 84px); line-height: .9; letter-spacing: -.01em; white-space: nowrap; }
+/* оплата частями: логотип и чёрный цвет — с dolyame.ru, сумму считает main.js (цена / 4) */
+.dolya { display: flex; align-items: center; gap: 9px; width: fit-content; height: 36px; margin-top: 16px; padding: 0 15px 0 14px; border-radius: 99px; background: #000; color: #fff; font-size: 14px; font-weight: 500; line-height: 1; white-space: nowrap; }
+.dolya svg { flex: none; width: 76px; height: 11.4px; }
+.offer .dolya { grid-column: 1 / -1; margin-top: 0; }
 .tariff__incl { display: grid; gap: 12px; margin: 28px 0 32px; font-size: 16px; line-height: 1.4; }
 .tariff__incl li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; }
 .tariff__incl svg { width: 20px; height: 20px; margin-top: 1px; color: var(--olive); }
 .tariff .btn { margin-top: auto; }
 .tariff .btn, .offer .btn { padding-inline: 12px; } /* «Оплатить в Telegram» помещается и на телефоне 320 px */
-.tariff--solo { background: var(--lime); color: var(--olive-deep); }
 .tariff--chat { background: var(--olive-deep); color: var(--milk); }
 .tariff--chat .tariff__incl svg, .tariff--chat .tariff__price b { color: var(--lime); }
 .tariffs__note { margin-top: 24px; font-size: 14px; line-height: 1.5; color: var(--ink-3); text-align: center; }
@@ -766,14 +763,8 @@ html:not(.js) .more__btn { display: none; }
   .step-tab__text { padding: 0 13px 0 var(--tp); font-size: 13px; }
   .step__img { height: auto; width: 40vw; min-height: 0; }
 }
-/* планшет вертикально: как на телефоне — текст сверху, фото на всё оставшееся место */
-@media (min-width: 768px) and (max-width: 1100px) and (orientation: portrait) {
-  .step { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-items: stretch; gap: 28px; }
-  .step__copy { min-height: 190px; }
-  .step h3 { font-size: 64px; }
-  .step p { max-width: 52ch; margin-top: 14px; font-size: 18px; }
-  .step__img { width: 100%; aspect-ratio: auto; }
-}
+/* планшет вертикально: фото чуть крупнее */
+@media (min-width: 768px) and (max-width: 1100px) and (orientation: portrait) { .step__img { width: 44vw; } }
 
 /* узкий планшет: четыре кнопки шагов помещаются в ряд без прокрутки */
 @media (min-width: 768px) and (max-width: 860px) {
@@ -808,7 +799,8 @@ html:not(.js) .more__btn { display: none; }
   .offer__name { font-size: 18px; }
   .offer__price { flex-direction: row; justify-content: flex-end; }
   .offer__price b { font-size: 36px; }
-  .offer .btn { grid-column: 1 / -1; height: 50px; margin-top: 0; }
+  .offer .btn { grid-column: 1 / -1; }
+  .offer .btn { height: 50px; margin-top: 0; }
   .offer__incl { gap: 5px; margin: 12px 10px 0; font-size: 14px; line-height: 1.35; }
   .access__note { margin: 12px 12px 6px; }
   /* невысокий экран (айфон с открытыми панелями браузера): окно плотнее, чтобы помещалось целиком, без прокрутки */
@@ -816,10 +808,10 @@ html:not(.js) .more__btn { display: none; }
     .access__inner { padding-top: 14px; }
     .access__title { margin-bottom: 10px; font-size: 32px; }
     .offer { padding-bottom: 14px; }
-    .offer__top { gap: 8px 12px; padding: 11px 10px 9px 14px; }
+    .offer__top { gap: 7px 12px; padding: 9px 10px 9px 14px; }
     .offer .btn { height: 48px; }
     .offer__incl { margin-top: 10px; }
-    .access__note { margin-top: 10px; }
+    .access__note { display: none; } /* то же написано под тарифами */
   }
   .rsheet__head { padding: 26px 14px 10px 18px; }
   .rsheet__body { padding: 8px 14px calc(28px + env(safe-area-inset-bottom)); }
@@ -849,19 +841,24 @@ html:not(.js) .more__btn { display: none; }
   .haze--in { display: none; }
   .is-first .haze--low { transform: translate3d(0, var(--text, 0px), 0); }
   .is-first .haze--top i,
-  :is(.is-first, .is-past):not(.ck-over) .nav ~ .dock:not(.is-away):not(.is-foot) ~ .haze--low i { opacity: 1; visibility: visible; transition: opacity .35s, visibility 0s; }
+  :is(.is-first, .is-past):not(.ck-over) .nav:not(.is-stand) ~ .dock:not(.is-away):not(.is-foot) ~ .haze--low i { opacity: 1; visibility: visible; transition: opacity .35s, visibility 0s; }
 
-  /* шаги: сверху кнопки с прогрессом, под ними крупное вертикальное фото, затем текст. Все четыре лежат в одной ячейке сетки,
-     поэтому высота блока одна — по самому длинному тексту; у остальных лишнее место забирает фото */
-  .steps { --tw: 48px; --ph: calc((100vw - 2 * var(--g)) * 1.28); --bar: calc(10px + var(--nav-h) + 18px); height: auto; }
+  /* шаги: всё на одном экране — кнопки с прогрессом, под ними фото, описание внутри фото на тёмной размытой подложке.
+     У всех четырёх фото один размер: --fh — высота от кнопок шагов до кнопки доступа, но не выше 3:2 к ширине */
+  .steps { --tw: 48px; --low: calc(var(--dock) + 10px + var(--home)); --bar: calc(10px + var(--nav-h) + 12px); --fh: clamp(300px, var(--vh) - var(--bar) - 56px - var(--low), (100vw - 2 * var(--g)) * 1.5); display: grid; height: auto; min-height: calc(var(--vh) + var(--r-xl)); }
   .steps__stage { display: grid; }
-  .step { grid-area: 1 / 1; position: relative; inset: auto; grid-template: minmax(var(--ph), 1fr) auto / minmax(0, 1fr); align-items: stretch; gap: 20px; padding: calc(var(--bar) + 46px + 14px) var(--g) calc(var(--r-xl) + 34px); }
-  .step__img { grid-row: 1; contain: size; width: 100%; height: auto; min-height: 0; aspect-ratio: auto; }
-  .step__img img { object-position: 50% 60%; }
-  .step__copy { grid-row: 2; }
-  .step__n { margin-bottom: 8px; font-size: 14px; }
-  .step h3 { font-size: clamp(36px, 10.6vw, 48px); }
-  .step p { max-width: none; margin-top: 10px; font-size: 16px; line-height: 1.45; }
+  .step { grid-area: 1 / 1; position: relative; inset: auto; grid-template: var(--fh) / min(100%, var(--fh) * .82); justify-content: center; align-content: center; gap: 0; padding: calc(var(--bar) + 56px) var(--g) calc(var(--r-xl) + var(--low)); }
+  .step__img, .step__copy { grid-area: 1 / 1; }
+  .step__img { width: 100%; height: 100%; min-height: 0; aspect-ratio: auto; }
+  .step__img img { object-position: 50% 0; }
+  .step__copy { position: relative; isolation: isolate; align-self: end; padding: 56px 17px 16px; font-size: 15px; line-height: 1.42; }
+  .step__copy::before, .step__copy::after { content: ""; position: absolute; z-index: -1; inset: 0 -1px -1px; border-radius: 0 0 var(--r-l) var(--r-l); -webkit-mask-image: var(--m); mask-image: var(--m); } /* первая строка — уже на полной подложке */
+  .step__copy::before { --m: linear-gradient(transparent, #000 38px); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .step__copy::after { --m: linear-gradient(transparent 5px, #000 56px); background: rgba(22, 26, 12, .62); -webkit-backdrop-filter: blur(15px); backdrop-filter: blur(15px); }
+  .no-haze .step__copy::before, .no-haze .step__copy::after { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .step__n, .step h3 { display: none; }
+  .step p { display: inline; max-width: none; margin: 0; font-size: inherit; line-height: inherit; color: var(--milk); }
+  .step p + p::before { content: " "; }
   .steps__tabs { top: var(--bar); bottom: auto; }
   .steps__tabs { gap: 6px; }
   .step-tab { height: 46px; }
@@ -944,6 +941,9 @@ html:not(.js) .more__btn { display: none; }
   .tariff { padding: 24px 20px 20px; border-radius: 26px; }
   .tariff .btn { font-size: clamp(20px, 6.1vw, 24px); }
   .tariff__price { margin-top: 14px; }
+  .dolya { gap: 8px; height: 34px; margin-top: 14px; padding: 0 13px 0 12px; font-size: 13px; }
+  .dolya svg { width: 68px; height: 10.2px; }
+  .offer .dolya { height: 30px; margin-top: 0; }
   .tariff__price b { font-size: 62px; }
   .tariff__incl { gap: 10px; margin: 20px 0 24px; }
 
@@ -963,6 +963,7 @@ html:not(.js) .more__btn { display: none; }
   .footer__legal { font-size: 12px; }
   .maker__go { margin-left: auto; }
 }
+@media (max-width: 345px) { .dolya__w { display: none; } } /* «4 по 247,50 ₽» */
 @media (max-height: 600px) {
   .hero__statement { padding-bottom: 100px; }
 }

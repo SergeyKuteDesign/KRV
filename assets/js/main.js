@@ -824,6 +824,7 @@
       const put = (el, d) => {
         const price = rub(d[term + 'Price']), pay = $('[data-pay]', el);
         $('[data-price]', el).textContent = price;
+        $('[data-part]', el).textContent = (d[term + 'Price'] / 4).toFixed(2).replace('.', ',').replace(',00', '') + '\u00A0₽'; // «Долями»: четыре равных платежа
         pay.href = d[term + 'Href'];
         pay.setAttribute('aria-label', `Оплатить в Telegram ${price}: ${TERM[term]}, ${d.name.toLowerCase()}`);
       };

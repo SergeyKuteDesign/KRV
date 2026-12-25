@@ -63,6 +63,7 @@
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="dolyami" viewBox="0 11 322 48"><path fill="currentColor" d="M57.118 12.098h-7.643v38.755h7.643zM40.696 14.266h-7.642v38.755h7.642zM24.275 16.687h-7.643V55.45h7.643zM7.853 19.135H.21v38.767h7.643zM258.97 32.746l-12.306-13.682h-7.194v31.678h7.512V30.53l11.234 11.974h1.388l11.042-11.974v20.21h7.511V19.065h-7.194zM313.941 19.064l-18.617 20.59v-20.59h-7.511v31.678h6.881l18.617-20.59v20.59h7.511V19.064zM199.014 30.655c0 5.044 2.758 9.017 6.991 10.683l-7.938 9.404h9.193l7.222-8.555h7.814v8.555h7.511V19.064h-19.122c-7.13 0-11.671 4.877-11.671 11.591m23.287-4.614v9.367h-10.223c-3.411 0-5.241-1.901-5.241-4.688s1.894-4.688 5.241-4.688zM164.11 25.4c-.46 10.894-2.758 17.927-7.259 17.927h-1.126v7.604l1.2.065c9.023.503 14.011-7.416 14.829-24.71h11.869v24.456h7.497V19.064h-26.757zM135.835 18.621c-10.158 0-17.467 7.033-17.467 16.28 0 9.566 7.952 16.349 17.467 16.349 9.911 0 17.611-7.162 17.611-16.349s-7.7-16.28-17.611-16.28m0 25.024c-5.741 0-9.653-3.737-9.653-8.744 0-5.131 3.917-8.767 9.653-8.767s9.782 3.802 9.782 8.767-4.1 8.744-9.782 8.744M110.402 19.124h-26.51l-.253 6.335c-.377 9.128-2.758 17.807-7.258 17.932l-2.082.065v14.446l7.575-.015v-7.14h26.317v7.14h7.639V43.39h-5.428zm-7.511 24.267h-16.03c2.713-4.116 4.165-10.073 4.418-17.041h11.612z"/></symbol>
     <symbol id="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
     <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -151,27 +152,27 @@
       </div>
     </section>
 
-    <!-- 2. КАК ЭТО РАБОТАЕТ — шаги переключают кнопки с прогрессом (как на browser.yandex.ru). Компьютер: один экран.
-         Телефон: кнопки сверху, под ними крупное вертикальное фото, затем текст. Чек (.bill) — текст поверх фото, а не часть картинки -->
+    <!-- 2. КАК ЭТО РАБОТАЕТ — один экран, шаги переключают кнопки с прогрессом (как на browser.yandex.ru).
+         Телефон: кнопки сверху, под ними фото одного формата, описание внутри фото (номер и заголовок шага скрыты — их заменяет кнопка) -->
     <section class="steps" id="how" data-steps aria-labelledby="how-title" data-lay>
       <h2 class="sr-only" id="how-title">Как&nbsp;это&nbsp;работает</h2>
       <span class="edge" data-edge aria-hidden="true"></span>
       <div class="steps__stage" data-steps-stage>
         <article class="step is-active" id="step-1" role="tabpanel" aria-labelledby="step-tab-1" data-step>
           <div class="step__copy"><span class="step__n">Шаг 1</span><h3>Выбираешь&nbsp;рацион</h3><p>60+ готовых рационов на&nbsp;2–&#8288;3&nbsp;дня с&nbsp;завтраками, обедами, ужинами и&nbsp;даже&nbsp;десертами. Выбирай блюда по&nbsp;вкусу и&nbsp;адаптируй порции под&nbsp;свою калорийность и&nbsp;цель.</p></div>
-          <figure class="step__img"><picture><source media="(max-width: 767px)" srcset="assets/img/step-1-tall.webp" width="1000" height="1621"><source media="(max-width: 1100px) and (orientation: portrait)" srcset="assets/img/step-1-wide.webp" width="1760" height="800"><img src="assets/img/step-1-1024.webp" srcset="assets/img/step-1-640.webp 640w, assets/img/step-1-840.webp 840w, assets/img/step-1-1024.webp 1024w" sizes="(max-width: 1100px) 40vw, min(calc(80vh - 189px), 624px)" alt="Готовый рацион: двенадцать контейнеров с салатами, бутербродами, омлетом и десертом" width="1024" height="1280" loading="lazy" decoding="async"></picture></figure>
+          <figure class="step__img"><picture><source media="(max-width: 767px)" srcset="assets/img/step-1-phone.webp" width="1100" height="1667"><img src="assets/img/step-1-1024.webp" srcset="assets/img/step-1-640.webp 640w, assets/img/step-1-840.webp 840w, assets/img/step-1-1024.webp 1024w" sizes="(max-width: 1100px) 40vw, min(calc(80vh - 189px), 624px)" alt="Готовый рацион: двенадцать контейнеров с салатами, бутербродами, омлетом и десертом" width="1024" height="1280" loading="lazy" decoding="async"></picture></figure>
         </article>
         <article class="step" id="step-2" role="tabpanel" aria-labelledby="step-tab-2" data-step>
           <div class="step__copy"><span class="step__n">Шаг 2</span><h3>Покупаешь или&nbsp;заказываешь<wbr> продукты</h3><p>К&nbsp;каждому рациону я&nbsp;подготовила готовый список покупок со&nbsp;ссылками на&nbsp;продукты из&nbsp;популярных магазинов: Пятёрочка, Перекрёсток, Лента и&nbsp;Магнит.</p></div>
-          <figure class="step__img"><picture><source media="(max-width: 767px)" srcset="assets/img/step-shop-tall.webp" width="1080" height="1666"><source media="(max-width: 1100px) and (orientation: portrait)" srcset="assets/img/step-shop-wide.webp" width="1760" height="800"><img src="assets/img/step-shop-1200.webp" srcset="assets/img/step-shop-640.webp 640w, assets/img/step-shop-840.webp 840w, assets/img/step-shop-1200.webp 1200w" sizes="(max-width: 1100px) 40vw, min(calc(80vh - 189px), 624px)" alt="Продукты для рациона на столешнице: яблоки, огурец, лук, мясо, творог, консервы и хлебцы" width="1200" height="1500" loading="lazy" decoding="async"></picture><div class="bill"><p class="bill__t">На&nbsp;3&nbsp;дня понадобится</p><ul><li><span>творог&nbsp;0,5%</span><b>360&nbsp;г</b></li><li><span>яйца</span><b>6&nbsp;шт</b></li><li><span>греческий&nbsp;йогурт&nbsp;2%</span><b>230&nbsp;г</b></li><li><span>пшеничная&nbsp;мука</span><b>105&nbsp;г</b></li><li><span>разрыхлитель</span></li><li><span>варёная&nbsp;сгущёнка</span><b>75&nbsp;г</b></li><li><span>бананы</span><b>3&nbsp;шт</b></li><li><span>куриное&nbsp;филе</span><b>600&nbsp;г</b></li><li><span>шампиньоны</span><b>200&nbsp;г</b></li><li><span>сыровяленая&nbsp;колбаса</span><b>60&nbsp;г</b></li><li><span>макароны</span><b>240&nbsp;г</b></li><li><span>соус&nbsp;терияки</span><b>90&nbsp;г</b></li><li><span>тунец</span><b>3&nbsp;банки</b></li><li><span>салатный&nbsp;микс</span><b>140&nbsp;г</b></li><li><span>огурцы</span><b>300&nbsp;г</b></li><li><span>помидоры&nbsp;черри</span><b>250&nbsp;г</b></li><li><span>корнишоны</span><b>около&nbsp;150&nbsp;г</b></li><li><span>зелёный&nbsp;горошек</span><b>1&nbsp;упаковка</b></li><li><span>лёгкий&nbsp;майонез</span><b>75&nbsp;г</b></li></ul></div></figure>
+          <figure class="step__img"><picture><source media="(max-width: 767px)" srcset="assets/img/step-2-phone.webp" width="1100" height="1667"><img src="assets/img/step-list-1280.webp" srcset="assets/img/step-list-640.webp 640w, assets/img/step-list-840.webp 840w, assets/img/step-list-1280.webp 1280w" sizes="(max-width: 1100px) 40vw, min(calc(80vh - 189px), 624px)" alt="Продукты для рациона на столешнице и список: сколько чего понадобится на 3 дня" width="1280" height="1600" loading="lazy" decoding="async"></picture></figure>
         </article>
         <article class="step" id="step-3" role="tabpanel" aria-labelledby="step-tab-3" data-step>
           <div class="step__copy"><span class="step__n">Шаг 3</span><h3>Готовишь по&nbsp;рецептам</h3><p>На&nbsp;приготовление одного рациона у&nbsp;меня уходит всего 1,5–&#8288;2&nbsp;часа!</p><p>К&nbsp;каждому рациону есть подробные видеорецепты и&nbsp;последовательность приготовления всех блюд, чтобы&nbsp;максимально сократить время на&nbsp;кухне. Даже&nbsp;если&nbsp;ты&nbsp;редко готовишь, всё&nbsp;получится!</p></div>
-          <figure class="step__img"><picture><source media="(max-width: 767px)" srcset="assets/img/step-cook-1120.webp" width="1120" height="1400"><source media="(max-width: 1100px) and (orientation: portrait)" srcset="assets/img/step-cook-wide.webp" width="1760" height="800"><img src="assets/img/step-cook-1120.webp" srcset="assets/img/step-cook-640.webp 640w, assets/img/step-cook-840.webp 840w, assets/img/step-cook-1120.webp 1120w" sizes="(max-width: 1100px) 40vw, min(calc(80vh - 189px), 624px)" alt="Готовые блюда в контейнерах и телефон с меню на день в приложении" width="1120" height="1400" loading="lazy" decoding="async"></picture></figure>
+          <figure class="step__img"><picture><source media="(max-width: 767px)" srcset="assets/img/step-3-phone.webp" width="1100" height="1667"><img src="assets/img/step-cook-1120.webp" srcset="assets/img/step-cook-640.webp 640w, assets/img/step-cook-840.webp 840w, assets/img/step-cook-1120.webp 1120w" sizes="(max-width: 1100px) 40vw, min(calc(80vh - 189px), 624px)" alt="Готовые блюда в контейнерах и телефон с меню на день в приложении" width="1120" height="1400" loading="lazy" decoding="async"></picture></figure>
         </article>
         <article class="step" id="step-4" role="tabpanel" aria-labelledby="step-tab-4" data-step>
           <div class="step__copy"><span class="step__n">Шаг 4</span><h3>Наслаждаешься вкусной&nbsp;едой</h3><p>Ближайшие 2–&#8288;3&nbsp;дня не&nbsp;нужно ничего готовить и&nbsp;придумывать, что&nbsp;поесть!</p><p>В&nbsp;холодильнике уже&nbsp;ждут вкусные завтраки, обеды, ужины и&nbsp;перекусы, а&nbsp;освободившееся время можно посвятить себе и&nbsp;своим близким.</p></div>
-          <figure class="step__img"><picture><source media="(max-width: 767px)" srcset="assets/img/step-4-tall.webp" width="1080" height="1742"><source media="(max-width: 1100px) and (orientation: portrait)" srcset="assets/img/step-4-wide.webp" width="1760" height="800"><img src="assets/img/step-4-1200.webp" srcset="assets/img/step-4-640.webp 640w, assets/img/step-4-840.webp 840w, assets/img/step-4-1200.webp 1200w" sizes="(max-width: 1100px) 40vw, min(calc(80vh - 189px), 624px)" alt="Стопки контейнеров с готовой едой на три дня" width="1200" height="1500" loading="lazy" decoding="async"></picture></figure>
+          <figure class="step__img"><picture><source media="(max-width: 767px)" srcset="assets/img/step-4-phone.webp" width="1100" height="1667"><img src="assets/img/step-4-1200.webp" srcset="assets/img/step-4-640.webp 640w, assets/img/step-4-840.webp 840w, assets/img/step-4-1200.webp 1200w" sizes="(max-width: 1100px) 40vw, min(calc(80vh - 189px), 624px)" alt="Стопки контейнеров с готовой едой на три дня" width="1200" height="1500" loading="lazy" decoding="async"></picture></figure>
         </article>
       </div>
       <div class="steps__tabs" role="tablist" aria-label="Шаги" data-steps-tabs>
@@ -339,6 +340,7 @@
                data-q-price="1190" data-q-href="https://t.me/VasKristiSub_Bot?start=sp_saxlV2XhHkm5o5Ot">
             <h3 class="tariff__name">С&nbsp;чатом</h3>
             <p class="tariff__price"><b data-price>2&nbsp;490&nbsp;₽</b></p>
+            <p class="dolya"><svg role="img" aria-label="Долями"><use href="#dolyami"/></svg><span>4&nbsp;<span class="dolya__w">платежа </span>по&nbsp;<span data-part>622,50&nbsp;₽</span></span></p>
             <ul class="tariff__incl">
               <li><svg aria-hidden="true"><use href="#check"/></svg>Всё, что&nbsp;в&nbsp;тарифе без&nbsp;чата</li>
               <li><svg aria-hidden="true"><use href="#check"/></svg>Общий чат с&nbsp;участницами</li>
@@ -351,6 +353,7 @@
                data-q-price="990" data-q-href="https://t.me/VasKristiSub_Bot?start=sp_xORmHB0ps6tOCYzK">
             <h3 class="tariff__name">Без&nbsp;чата</h3>
             <p class="tariff__price"><b data-price>1&nbsp;990&nbsp;₽</b></p>
+            <p class="dolya"><svg role="img" aria-label="Долями"><use href="#dolyami"/></svg><span>4&nbsp;<span class="dolya__w">платежа </span>по&nbsp;<span data-part>497,50&nbsp;₽</span></span></p>
             <ul class="tariff__incl">
               <li><svg aria-hidden="true"><use href="#check"/></svg>Приложение и&nbsp;закрытый Telegram-&#8288;канал</li>
               <li><svg aria-hidden="true"><use href="#check"/></svg>Все&nbsp;рационы и&nbsp;видеорецепты</li>
@@ -431,6 +434,7 @@
             <div class="offer__top">
               <h3 class="offer__name">С&nbsp;чатом</h3>
               <p class="offer__price"><b data-price>2&nbsp;490&nbsp;₽</b></p>
+              <p class="dolya"><svg role="img" aria-label="Долями"><use href="#dolyami"/></svg><span>4&nbsp;<span class="dolya__w">платежа </span>по&nbsp;<span data-part>622,50&nbsp;₽</span></span></p>
               <a class="btn btn--lime" href="https://t.me/VasKristiSub_Bot?start=sp_NYasJd9levx5D3ee" data-pay>Оплатить в&nbsp;Telegram</a>
             </div>
             <ul class="offer__incl">
@@ -442,6 +446,7 @@
             <div class="offer__top">
               <h3 class="offer__name">Без&nbsp;чата</h3>
               <p class="offer__price"><b data-price>1&nbsp;990&nbsp;₽</b></p>
+              <p class="dolya"><svg role="img" aria-label="Долями"><use href="#dolyami"/></svg><span>4&nbsp;<span class="dolya__w">платежа </span>по&nbsp;<span data-part>497,50&nbsp;₽</span></span></p>
               <a class="btn btn--clay" href="https://t.me/VasKristiSub_Bot?start=sp_0KZntD1ihu4YSkx8" data-pay>Оплатить в&nbsp;Telegram</a>
             </div>
             <ul class="offer__incl">
