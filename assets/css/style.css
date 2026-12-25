@@ -18,6 +18,8 @@
 @font-face { font-family: "Geist"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("../fonts/geist-rub.woff2") format("woff2"); unicode-range: U+20BD; }
 @font-face { font-family: "Geist"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("../fonts/geist-lat.woff2") format("woff2"); unicode-range: U+0020-007E, U+00A0-00BD, U+00D7, U+00F7, U+2009-2026, U+2032-2033, U+20AC, U+2122, U+2212; }
 @font-face { font-family: "Geist"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("../fonts/geist-cyrillic.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+/* Inter — только плашка дизайнера в подвале: буквы его подписи */
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("../fonts/inter-maker.woff2") format("woff2"); unicode-range: U+0020-007E; }
 
 :root {
   --milk: #F7F5EC;
@@ -108,7 +110,18 @@ p { text-wrap: pretty; }
 @media (hover: hover) { .btn--lime:hover { background: var(--paper); } }
 .btn--ink { background: var(--ink); color: var(--milk); }
 @media (hover: hover) { .btn--ink:hover { background: var(--olive-deep); } }
+.btn--soft { background: #E3DCC8; color: var(--ink); }
+@media (hover: hover) { .btn--soft:hover { background: var(--lime); } }
 .btn:focus-visible { border-radius: 999px; }
+
+/* стрелки у лент («Что входит», фото Кристины) — только на компьютере; на телефоне вместо них точки */
+.arrows { display: flex; gap: 8px; }
+.arrows button { display: grid; place-items: center; width: 54px; height: 54px; padding: 0; border: 0; border-radius: 50%; background: var(--ink); color: var(--milk); cursor: pointer; transition: background-color .25s, opacity .25s; }
+.arrows button:first-child svg { rotate: 180deg; }
+.arrows svg { width: 24px; height: 24px; }
+.arrows [aria-disabled="true"] { opacity: .22; cursor: default; }
+@media (hover: hover) { .arrows button:not([aria-disabled="true"]):hover { background: var(--olive); } }
+.arrows button:focus-visible { border-radius: 50%; }
 
 .js [data-reveal] { opacity: 0; }
 /* переход по меню (stopAt в main.js): блок встаёт чуть ниже края экрана, чтобы заголовок был виден целиком — ниже шапки
@@ -395,9 +408,9 @@ html.boot.boot-fast { background: var(--milk); }
 .lb__next { right: 20px; top: 42%; }
 .lb__thumbs { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding: 12px 20px calc(20px + env(safe-area-inset-bottom)); }
 .lb__thumbs::-webkit-scrollbar { display: none; }
-.lb__thumb { flex: none; width: 72px; height: 72px; padding: 0; border: 0; border-radius: 16px; overflow: hidden; background: rgba(247, 245, 236, .1); opacity: .42; cursor: pointer; transition: opacity .25s; }
+.lb__thumb { flex: none; height: 76px; padding: 0; border: 0; border-radius: 16px; overflow: hidden; background: rgba(247, 245, 236, .1); opacity: .42; cursor: pointer; transition: opacity .25s; }
 .lb__thumb:first-child { margin-left: auto; } .lb__thumb:last-child { margin-right: auto; }
-.lb__thumb img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.lb__thumb img { width: auto; height: 100%; }
 @media (hover: hover) { .lb__thumb:hover { opacity: .8; } }
 .lb__thumb[aria-current="true"] { opacity: 1; }
 .lb :focus-visible { outline-color: var(--lime); }
@@ -488,7 +501,7 @@ html.boot.boot-fast { background: var(--milk); }
 /* низ экрана занят кнопкой «получить доступ»: переключатель шагов стоит над ней, а следующий блок начинается сразу за краем
    экрана. --low — высота этого места; полоска «домой» у айфона добавляется, только если у браузера нет своей нижней панели */
 .steps {
-  --tw: 62px; --tp: 10px; /* ширина миниатюры в кнопке и отступ до надписи */
+  --tw: 62px; --tp: 11px; /* ширина овала с иконкой в кнопке и отступ до надписи */
   --home: 0px; --low: calc(var(--dock) + 16px + var(--home));
   z-index: 3; margin-top: calc(-1 * var(--vh)); height: calc(max(var(--vh), 620px) + var(--r-xl)); overflow: hidden;
   border-radius: var(--r-xl) var(--r-xl) 0 0; background: var(--olive-deep); color: var(--milk);
@@ -512,8 +525,10 @@ html.boot.boot-fast { background: var(--milk); }
 .step h3 { font-size: clamp(40px, min(12.2cqi, 11vh), 88px); line-height: .92; }
 .step p { max-width: 34ch; margin-top: clamp(14px, 2.6vh, 26px); font-size: clamp(17px, 1.4vw, 21px); line-height: 1.5; color: rgba(247, 245, 236, .86); }
 .step__img { height: min(calc(var(--vh) - 258px), 780px); min-height: 340px; aspect-ratio: 4 / 5; border-radius: var(--r-l); overflow: hidden; }
+/* Фото всегда целиком. Компьютер: рамка 4:5, как сам снимок. Телефон и вертикальный планшет: рамка разная, поэтому там широкий
+   кадр (-wide, 2,2:1): снимок 4:5 стоит в середине, по бокам продолжен его же фон — рамка отрезает только фон */
+.step__img picture { display: contents; }
 .step__img img { width: 100%; height: 100%; object-fit: cover; }
-.step__img--top img { object-position: 50% 0; }
 .step p + p { margin-top: .6em; }
 
 .steps__stage { touch-action: pan-y; }
@@ -522,7 +537,8 @@ html.boot.boot-fast { background: var(--milk); }
 .step-tab:first-child { margin-left: auto; } .step-tab:last-child { margin-right: auto; }
 .step-tab { position: relative; flex: none; display: flex; align-items: center; height: 48px; padding: 0; border: 0; border-radius: 99px; overflow: hidden; background: rgba(247, 245, 236, .2); color: var(--milk); font-size: 14px; font-weight: 500; line-height: 1; white-space: nowrap; cursor: pointer; transition: background-color .25s; -webkit-tap-highlight-color: transparent; }
 @media (hover: hover) { .step-tab:hover { background: rgba(247, 245, 236, .3); } }
-.step-tab img { position: relative; z-index: 2; width: var(--tw); height: 100%; object-fit: cover; border-radius: 99px; flex: none; }
+.step-tab__ico { position: relative; z-index: 2; flex: none; display: grid; place-items: center; width: var(--tw); height: 100%; border-radius: 99px; background: var(--cream); }
+.step-tab__ico svg { width: 35px; height: 35px; }
 .step-tab__text { padding: 0 20px 0 var(--tp); }
 /* белая заливка едет слева направо; внутри та же надпись тёмным — текст «перекрашивается» по ходу */
 .step-tab__fill { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; padding-left: var(--tw); background: var(--paper); color: var(--ink); overflow: hidden; border-radius: 99px; transform: translate3d(-101%, 0, 0); }
@@ -538,17 +554,35 @@ html.boot.boot-fast { background: var(--milk); }
 .steps :focus-visible { outline-color: var(--lime); outline-offset: -2px; border-radius: 99px; }
 
 /* =========================================================
-   3. ПОЧЕМУ РАБОТАЕТ — четыре причины в одном блоке
+   3. ПРИЛОЖЕНИЕ — большой заголовок, под ним карточка, на ней телефон: он заходит в просвет заголовка.
+   --u — единица сцены: 1% её ширины, а на низком экране меньше, чтобы блок помещался целиком
    ========================================================= */
-.why { z-index: 4; margin-top: calc(-1 * var(--r-xl)); padding: var(--pad) var(--g); border-radius: var(--r-xl) var(--r-xl) 0 0; background: var(--milk); }
+.app { z-index: 4; margin-top: calc(-1 * var(--r-xl)); padding: var(--pad) var(--g) 0; border-radius: var(--r-xl) var(--r-xl) 0 0; background: var(--milk); scroll-margin-top: calc(var(--under) - 14px - var(--pad)); }
+.app__stage { container-type: inline-size; max-width: var(--wrap); margin: 0 auto; }
+.app__scene { --u: clamp(.76cqi, (var(--vh) - 214px) / 60.3, 1cqi); position: relative; }
+.app__title { font-size: calc(10.2 * var(--u)); line-height: .93; text-align: center; white-space: nowrap; }
+.app__title em { display: block; color: var(--olive); }
+.app__gap { display: inline-block; width: calc(20.5 * var(--u)); }
+.app__card { position: relative; height: calc(38.9 * var(--u)); margin-top: calc(2.4 * var(--u)); border-radius: var(--r-xl); overflow: hidden; background: #7B8847; color: var(--milk); }
+/* тень под текстом — в самой картинке: полупрозрачный градиент поверх неё впервые собирался видеокартой 0,4 с, и прокрутка замирала */
+.app__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
+.app__copy { position: absolute; z-index: 1; left: calc(3.2 * var(--u)); bottom: calc(3 * var(--u)); width: min(27ch, 28 * var(--u)); font-size: clamp(15px, 1.42 * var(--u), 18px); }
+.app__name { margin-bottom: .22em; font: 400 calc(4.3 * var(--u)) / 1 var(--logo); white-space: nowrap; }
+.app__text { line-height: 1.42; }
+.app__phone { position: absolute; left: calc(50% - 41.4 * var(--u)); top: calc(5.3 * var(--u)); width: calc(58.6 * var(--u)); pointer-events: none; }
+
+/* =========================================================
+   4. ПОЧЕМУ РАБОТАЕТ — четыре причины в одном блоке
+   ========================================================= */
+.why { padding: var(--pad) var(--g); }
 .why__title { max-width: var(--wrap); margin: 0 auto clamp(28px, 5vh, 52px); font-size: clamp(46px, min(6vw, 10vh), 104px); }
 .why__title em { color: var(--olive); }
 .why__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: var(--wrap); margin: 0 auto; }
-/* фото сверху, под ним заголовок и текст: одна карточка — одна мысль */
-.why__card { padding: 12px 12px 34px; border-radius: var(--r-xl); }
-.why__img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 30px; }
-.why__card h3 { margin: 28px 20px 0; font-size: clamp(34px, 3.5vw, 50px); }
-.why__card p { max-width: 40ch; margin: 14px 20px 0; font-size: clamp(16px, 1.25vw, 18px); line-height: 1.5; opacity: .86; }
+/* одна карточка — одна мысль. Фото слева и целиком (4:5), справа заголовок сверху и текст снизу, вровень с краями фото */
+.why__card { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 47fr) minmax(0, 53fr); column-gap: 26px; padding: 12px 22px 12px 12px; border-radius: var(--r-xl); }
+.why__img { grid-row: 1 / 3; width: 100%; border-radius: 30px; }
+.why__card h3 { margin-top: 18px; font-size: clamp(33px, 3vw, 42px); }
+.why__card p { align-self: end; margin: 20px 0 16px; font-size: clamp(15px, 1.2vw, 17px); line-height: 1.45; opacity: .86; }
 .why__card--lime { background: var(--lime); color: var(--olive-deep); }
 .why__card--clay { background: var(--blush); color: #46281B; }
 .why__card--sage { background: var(--sage); color: var(--olive-deep); }
@@ -562,40 +596,74 @@ html.boot.boot-fast { background: var(--milk); }
 .ribbons__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 /* =========================================================
-   4. ЧТО ВНУТРИ — секция-контейнер, шесть одинаковых карточек
+   5. ЧТО ВНУТРИ — секция-контейнер, внутри лента карточек с крупными цифрами.
+   Лента идёт от края до края контейнера, а первая карточка стоит вровень с заголовком (--off)
    ========================================================= */
-.inside { --top: clamp(40px, 6vw, 88px); margin: 0 var(--inset); padding: var(--top) calc(var(--g) - var(--inset)); border-radius: var(--r-xl); background: var(--cream); scroll-margin-top: calc(var(--under) - var(--top)); }
+.inside { --top: clamp(40px, 6vw, 88px); container-type: inline-size; margin: 0 var(--inset); padding: var(--top) calc(var(--g) - var(--inset)); border-radius: var(--r-xl); overflow: clip; background: var(--cream); scroll-margin-top: calc(var(--under) - var(--top)); }
 .inside__wrap { max-width: var(--wrap); margin: 0 auto; }
-.inside__head { margin-bottom: clamp(28px, 5vh, 52px); }
+.inside__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: clamp(28px, 5vh, 52px); }
 .inside__title { font-size: clamp(46px, min(6vw, 10vh), 104px); }
 .inside__title em { color: var(--olive); white-space: nowrap; }
 .inside__note { max-width: 44ch; margin-top: clamp(14px, 2.4vh, 22px); font-size: clamp(16px, 1.25vw, 19px); color: var(--ink-2); }
-.feat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.feat__item { padding: 10px 10px 26px; border-radius: var(--r-l); background: var(--paper); }
-.feat__img { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; border-radius: var(--r-m); }
-.feat__name { margin: 20px 12px 0; font-family: var(--sans); font-stretch: normal; font-weight: 600; font-size: clamp(20px, 1.6vw, 24px); line-height: 1.2; letter-spacing: -.015em; text-wrap: balance; }
-.feat__desc { margin: 10px 12px 0; font-size: 16px; line-height: 1.45; color: var(--ink-2); }
+.feat__item { display: flex; flex-direction: column; min-width: 0; padding: 26px 26px 28px; border-radius: var(--r-l); background: var(--bg); color: var(--fg, var(--ink)); }
+.feat__name { font-family: var(--sans); font-stretch: normal; font-weight: 600; font-size: 21px; line-height: 1.2; letter-spacing: -.015em; }
+.feat__big { margin-top: auto; padding-top: 28px; font-family: var(--display); font-stretch: 62.5%; font-weight: 400; font-size: 156px; line-height: .8; letter-spacing: -.03em; white-space: nowrap; color: var(--num); }
+.feat__desc { min-height: 4.35em; margin-top: 32px; font-size: 16px; line-height: 1.45; opacity: .9; }
+.feat__item--deep { --bg: var(--olive-deep); --fg: var(--milk); --num: var(--lime); }
+.feat__item--lime { --bg: var(--lime); --fg: var(--olive-deep); --num: var(--olive-deep); }
+.feat__item--paper { --bg: var(--paper); --num: var(--clay); }
+.feat__item--blush { --bg: var(--blush); --fg: #46281B; --num: var(--clay-deep); }
+.feat__item--olive { --bg: var(--olive); --fg: var(--milk); --num: var(--lime); }
+.feat__item--sage { --bg: var(--sage); --fg: var(--olive-deep); --num: var(--olive-deep); }
+.feat__item--clay { --bg: var(--clay); --fg: var(--milk); --num: var(--paper); }
 /* точки под карточками есть только на телефоне (carousel в main.js) */
 .dots { display: none; }
+@media (min-width: 768px) {
+  .hs__track { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; cursor: grab; }
+  .hs__track::-webkit-scrollbar { display: none; }
+  .hs__track > * { scroll-snap-align: start; user-select: none; -webkit-user-drag: none; }
+  .hs__track.is-drag { scroll-snap-type: none; cursor: grabbing; }
+  .inside__listwrap { --off: calc((100cqi - min(100cqi, var(--wrap))) / 2 + var(--g) - var(--inset)); margin-inline: calc(-1 * var(--off)); }
+  .feat { gap: 12px; padding-inline: var(--off); scroll-padding-inline: var(--off); }
+  .feat__item { flex: none; width: 348px; min-height: 432px; }
+}
 
 /* =========================================================
-   5. КРИСТИНА
+   6. КРИСТИНА
    ========================================================= */
 .about { padding: var(--pad) var(--g); }
-.about__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(40px, 6vw, 100px); max-width: var(--wrap); margin: 0 auto; }
-.about__photo { justify-self: end; width: min(100%, 540px); aspect-ratio: 4 / 5; object-fit: cover; border-radius: 50% 50% var(--r-l) var(--r-l) / 40% 40% var(--r-l) var(--r-l); }
+.about__grid { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: clamp(36px, 6vw, 96px); max-width: var(--wrap); margin: 0 auto; }
+/* фото: одна высота на двоих (--ph), ширина у каждого своя — снимки видны целиком. На компьютере в рамке одно фото, листают стрелки */
+.about__pics { --ph: min(max(420px, var(--vh) - 238px), 690px, 50vw); position: sticky; top: var(--under); width: calc(var(--ph) * 2 / 3); }
+.about__track { gap: 12px; }
+.about__pic { flex: 0 0 100%; display: grid; justify-content: center; }
+.about__pic img { width: auto; height: var(--ph); max-width: none; border-radius: var(--r-l); }
+.about__pics .arrows { margin-top: 14px; }
 .about__copy { max-width: 600px; container-type: inline-size; }
-.about__title { margin-bottom: clamp(18px, 3vh, 30px); font-size: clamp(46px, 16cqi, 104px); line-height: .92; }
+.about__title { margin-bottom: clamp(18px, 3vh, 30px); font-size: clamp(44px, 15cqi, 88px); line-height: .92; }
 .about__title em { color: var(--clay); }
-.about__text { max-width: 40ch; font-size: clamp(17px, 1.35vw, 20px); line-height: 1.5; color: var(--ink-2); }
-.about__rule { margin-top: 12px; font-weight: 500; color: var(--olive-deep); }
+.about__text { max-width: 44ch; font-size: clamp(17px, 1.3vw, 19px); line-height: 1.5; color: var(--ink-2); }
+/* «Читать дальше» (main.js): пока закрыто, над кнопкой видны первые строки продолжения — размытая копия (.more__peek), тающая в фон.
+   По нажатию блок плавно растёт, копия растворяется, а чёткий текст проявляется. Само размытие не меняется: на каждую его
+   степень видеокарта собирает отдельную программу, и в первый раз раскрытие запиналось */
+.more { position: relative; margin-top: 14px; }
+.more__text { display: grid; gap: 14px; outline: none; }
+.more__btn { margin-top: 18px; padding-inline: 34px; }
+.more__peek { position: absolute; inset: 0 0 auto; height: 5.2em; overflow: hidden; filter: blur(3px); pointer-events: none; user-select: none; transition: opacity .4s; }
+.more__peek::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(247, 245, 236, .1), var(--milk) 94%); }
+.js .more:not(.is-open) .more__text { height: 5.2em; font-size: clamp(17px, 1.3vw, 19px); overflow: hidden; opacity: 0; }
+.more.is-open { overflow: clip; }
+.more.is-open .more__text { transition: opacity .5s; }
+.more.is-open .more__peek { opacity: 0; }
+.more.is-open .more__btn { position: absolute; left: 0; bottom: 0; opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
+html:not(.js) .more__btn { display: none; }
 .about__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: clamp(24px, 4vh, 38px) 0 clamp(20px, 3vh, 28px); }
 .about__stats div { padding: 16px clamp(11px, 3cqi, 18px) 18px; border-radius: var(--r-m); background: var(--cream); }
 .about__stats dt { font-family: var(--display); font-stretch: 62.5%; font-size: clamp(22px, 8cqi, 48px); line-height: 1; white-space: nowrap; color: var(--olive-deep); }
 .about__stats dd { margin-top: 8px; font-size: clamp(12px, 3.5cqi, 14px); line-height: 1.35; color: var(--ink-3); }
 
 /* =========================================================
-   6. ОТЗЫВЫ
+   7. ОТЗЫВЫ
    ========================================================= */
 .reviews { padding-block: var(--pad); }
 .reviews__titlewrap { position: sticky; top: calc(var(--under) - 16px); z-index: 0; padding: 0 var(--g); text-align: center; }
@@ -609,7 +677,7 @@ html.boot.boot-fast { background: var(--milk); }
 .reviews__more { position: relative; z-index: 2; display: flex; justify-content: center; padding-top: clamp(32px, 6vh, 64px); }
 
 /* =========================================================
-   7. ТАРИФЫ — срок сверху, две карточки, у каждой своя кнопка
+   8. ТАРИФЫ — срок сверху, две карточки, у каждой своя кнопка
    ========================================================= */
 .pricing { margin: 0 var(--inset); padding: var(--pad) calc(var(--g) - var(--inset)); border-radius: var(--r-xl); background: var(--cream); text-align: center; }
 .pricing__title { font-size: clamp(46px, min(6vw, 10vh), 104px); }
@@ -632,7 +700,7 @@ html.boot.boot-fast { background: var(--milk); }
 .tariffs__note a, .faq__contact a { text-underline-offset: 4px; text-decoration-color: rgba(29, 27, 20, .3); }
 
 /* =========================================================
-   8. ВОПРОСЫ
+   9. ВОПРОСЫ
    ========================================================= */
 .faq { padding: var(--pad) var(--g); }
 .faq__grid { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); align-items: start; gap: clamp(32px, 5vw, 80px); max-width: var(--wrap); margin: 0 auto; }
@@ -663,13 +731,28 @@ html.boot.boot-fast { background: var(--milk); }
 .footer__col a, .footer__col button { width: fit-content; padding: 0; border: 0; background: none; font: 400 15px/1.55 var(--sans); text-align: left; text-decoration: none; cursor: pointer; transition: color .25s; }
 @media (hover: hover) { .footer__col a:hover, .footer__col button:hover { color: var(--lime); } }
 .footer :focus-visible { outline-color: var(--lime); }
-.footer__legal { max-width: var(--wrap); margin: 44px auto 0; font-size: 13px; line-height: 1.5; color: rgba(247, 245, 236, .66); }
+.footer__foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; max-width: var(--wrap); margin: 44px auto 0; }
+.footer__legal { font-size: 13px; line-height: 1.5; color: rgba(247, 245, 236, .66); }
+/* плашка дизайнера сайта: цвета, шрифт и пропорции — с его сайта */
+.maker { flex: none; display: flex; align-items: center; gap: 11px; padding: 10px 12px 10px 10px; border-radius: 22px; background: #151412; color: #F4EFE7; font-family: "Inter", var(--sans); text-decoration: none; transition: background-color .35s cubic-bezier(.16, 1, .3, 1); }
+/* углы видео не обрезаны, а закрыты рамкой цвета плашки: для скруглённого видео видеокарта собирает отдельную программу (0,3 с) */
+.maker__ava { flex: none; position: relative; width: 42px; height: 42px; }
+.maker__ava video { display: block; width: 100%; height: 100%; }
+.maker__ava::after { content: ""; position: absolute; inset: -6px; border: 6px solid #151412; border-radius: 18px; transition: border-color .35s cubic-bezier(.16, 1, .3, 1); }
+.maker__who { display: grid; }
+.maker__who b { font-weight: 600; font-size: 15px; line-height: 18px; letter-spacing: -.03em; }
+.maker__who span { font-size: 12px; line-height: 16px; color: rgba(244, 239, 231, .56); }
+.maker__go { width: 20px; height: 20px; margin-left: 14px; color: rgba(244, 239, 231, .56); transition: transform .35s cubic-bezier(.16, 1, .3, 1), color .35s; }
+@media (hover: hover) { .maker:hover { background: #2B2927; } .maker:hover .maker__ava::after { border-color: #2B2927; } .maker:hover .maker__go { transform: translateX(3px); color: #F4EFE7; } }
+.maker:focus-visible { border-radius: 22px; }
 
 /* =========================================================
    АДАПТИВ
    ========================================================= */
 @media (min-width: 768px) and (max-width: 1100px) {
-  .feat { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .why__card { display: block; padding: 12px 12px 30px; }
+  .why__card h3 { margin: 24px 14px 0; }
+  .why__card p { margin: 12px 14px 0; }
   .steps { --tw: 48px; --tp: 7px; }
   .steps__tabs { gap: 6px; padding: 0 12px; }
   .step-tab__text { padding: 0 13px 0 var(--tp); font-size: 13px; }
@@ -686,7 +769,6 @@ html.boot.boot-fast { background: var(--milk); }
 
 /* узкий планшет: четыре кнопки шагов помещаются в ряд без прокрутки */
 @media (min-width: 768px) and (max-width: 860px) {
-  .why__card h3 { font-size: 30px; }
   .steps { --tp: 6px; }
   .steps__tabs { gap: 5px; padding-inline: 8px; }
   .step-tab__text { padding: 0 10px 0 var(--tp); }
@@ -738,7 +820,7 @@ html.boot.boot-fast { background: var(--milk); }
   .lb__slide { inset: 72px 12px 8px; }
   .lb__close { top: 12px; right: 12px; width: 48px; height: 48px; }
   .lb__prev, .lb__next { display: none; }
-  .lb__thumb { width: 60px; height: 60px; border-radius: 14px; }
+  .lb__thumb { height: 66px; border-radius: 13px; }
   .lb__thumbs { padding: 10px 12px calc(16px + env(safe-area-inset-bottom)); }
 
   .hero { height: calc(var(--vh) * 2.62); }
@@ -761,23 +843,36 @@ html.boot.boot-fast { background: var(--milk); }
   .is-first .haze--top i,
   :is(.is-first, .is-past):not(.ck-over) .nav:not(.is-stand) ~ .dock:not(.is-away):not(.is-foot) ~ .haze--low i { opacity: 1; visibility: visible; transition: opacity .35s, visibility 0s; }
 
-  /* шаги: текст сверху, фото под ним, кнопки внизу; фото занимает всё оставшееся место */
-  .steps { --tw: 48px; --low: calc(var(--dock) + 12px + var(--home)); height: calc(max(var(--vh), 560px) + var(--r-xl)); }
-  .step { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-items: stretch; gap: 18px; padding: calc(var(--nav-h) + 30px) var(--g) calc(var(--r-xl) + var(--low) + 46px + 16px); }
-  .step__copy { min-height: 148px; }
-  .step__n { margin-bottom: 8px; font-size: 14px; }
-  .step h3 { font-size: clamp(36px, 10.6vw, 48px); }
-  .step p { max-width: none; margin-top: 10px; font-size: 16px; line-height: 1.45; }
-  .step__img { width: 100%; height: auto; min-height: 0; aspect-ratio: auto; }
+  /* шаги: текст сверху, фото под ним, кнопки внизу; фото занимает всё оставшееся место. На невысоком экране (айфон с открытыми
+     панелями браузера) текст чуть плотнее — иначе целому снимку остаётся узкая полоска. Размеры считаются от --vh, а не через
+     @media: высота экрана меняется вместе с панелями браузера, и вёрстка прыгала бы на ходу */
+  .steps { --tw: 48px; --low: calc(var(--dock) + 12px + var(--home)); height: calc(max(var(--vh), 610px) + var(--r-xl)); }
+  .step { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-items: stretch; gap: clamp(14px, 2.1 * var(--vh) / 100, 18px); padding: calc(var(--nav-h) + clamp(18px, 3.5 * var(--vh) / 100, 30px)) var(--g) calc(var(--r-xl) + var(--low) + 46px + 16px); }
+  .step__copy { min-height: min(148px, 18 * var(--vh) / 100); }
+  .step__n { margin-bottom: clamp(4px, var(--vh) / 100, 8px); font-size: 14px; }
+  .step h3 { font-size: clamp(33px, min(10.6vw, 5.6 * var(--vh) / 100), 48px); }
+  .step p { max-width: none; margin-top: clamp(8px, 1.2 * var(--vh) / 100, 10px); font-size: clamp(15px, 2.1 * var(--vh) / 100, 16px); line-height: 1.43; }
+  .step__img { width: 100%; height: auto; min-height: 0; max-height: calc((100vw - 2 * var(--g)) * 1.25); aspect-ratio: auto; } /* не уже 4:5 — иначе срезало бы сам снимок */
   .steps__tabs { gap: 6px; }
   .step-tab { height: 46px; }
   .step-tab__text { padding: 0 18px 0 var(--tp); }
+  .step-tab__ico svg { width: 32px; height: 32px; }
+
+  .app { scroll-margin-top: calc(var(--under) - var(--pad)); }
+  .app__scene { --u: 1cqi; }
+  .app__title { margin-inline: -10px; font-size: calc(11.2 * var(--u)); }
+  .app__gap { width: calc(15 * var(--u)); }
+  .app__card { height: calc(128 * var(--u)); margin-top: calc(4 * var(--u)); }
+  .app__bg { object-position: 50% 50%; }
+  .app__copy { left: 20px; right: 20px; bottom: 20px; width: auto; font-size: 16px; }
+  .app__name { margin-bottom: 8px; font-size: 34px; }
+  .app__phone { left: calc(-15.7 * var(--u)); top: calc(-1.3 * var(--u)); width: calc(112 * var(--u)); }
 
   .why__title, .inside__title, .pricing__title, .faq__title { font-size: clamp(40px, 11.6vw, 54px); }
   .why__title { margin-bottom: 22px; }
   .why__grid { grid-template-columns: 1fr; gap: 8px; }
-  .why__card { padding: 8px 8px 24px; border-radius: var(--r-xl); }
-  .why__img { aspect-ratio: 3 / 2; border-radius: 22px; }
+  .why__card { display: block; padding: 8px 8px 24px; }
+  .why__img { border-radius: 22px; }
   .why__card h3 { margin: 20px 12px 0; font-size: 32px; }
   .why__card p { margin: 10px 12px 0; font-size: 16px; line-height: 1.45; }
   .ribbons { height: 170px; margin: 0 0 48px; }
@@ -787,30 +882,30 @@ html.boot.boot-fast { background: var(--milk); }
   .hs__track, .rv { display: flex; gap: 4px; margin-inline: calc(-1 * var(--g)); padding: 0 var(--g); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .hs__track::-webkit-scrollbar, .rv::-webkit-scrollbar { display: none; }
   .hs__track > *, .rv__item, .rv__all { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; }
-  /* карточки разной высоты: лента внутри контейнера всегда одна и та же, а сам он подстраивается под ту, что на экране */
   .hs { margin-inline: calc(-1 * var(--g)); padding-inline: var(--g); overflow: hidden; overflow: clip; }
-  .hs .hs__track { align-items: flex-start; }
+  .arrows { display: none; }
   /* белая точка не видна ни на кремовом, ни на молочном, поэтому под точками едва заметная прозрачная подложка; нажать можно и рядом с ней */
   .dots { position: relative; display: flex; align-items: center; gap: 6px; width: fit-content; height: 22px; margin: 14px auto 0; padding: 0 7px; border-radius: 99px; background: rgba(29, 27, 20, .18); -webkit-tap-highlight-color: transparent; }
   .dots::after { content: ""; position: absolute; inset: -11px -12px; }
   .dots i { flex: none; width: 8px; height: 8px; border-radius: 4px; background: #fff; opacity: .4; }
 
-  /* высота «Что входит» меняется прямо под пальцем, и всё, что ниже, сдвигается. contain отгораживает эти блоки:
-     браузер двигает их целиком, а не обходит заново каждый элемент (без него пропадал каждый четвёртый кадр) */
+  /* когда раскрывается рассказ Кристины или ответ на вопрос, всё, что ниже, сдвигается. contain отгораживает эти блоки:
+     браузер двигает их целиком, а не обходит заново каждый элемент */
   .about, .reviews, .pricing, .faq, .footer { contain: layout paint; }
 
   .inside { padding-top: 40px; padding-bottom: 18px; scroll-margin-top: 72px; }
   .inside__head { margin-bottom: 24px; }
   .inside__note { font-size: 16px; }
-  .feat__item { padding: 8px 8px 22px; overflow: hidden; }
-  .feat__img { aspect-ratio: 4 / 3; max-height: 70vh; border-radius: 20px; }
-  .feat__name { font-size: 21px; margin-top: 16px; }
-  .feat__desc { font-size: 15px; }
+  .feat__item { min-height: 392px; padding: 22px 22px 24px; }
+  .feat__big { font-size: min((100vw - 76px) / 1.86, 184px); } /* самое широкое — «ккал»: 1,82 кегля */
 
   .about__grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  .about__photo { justify-self: stretch; width: 100%; }
+  .about__pics { position: static; --ph: min((100vw - 2 * var(--g)) * 1.5, 82svh); width: auto; }
+  .about__track { gap: 4px; }
+  .about__track > .about__pic { flex: none; }
   .about__title { font-size: clamp(42px, 12.4vw, 58px); }
   .about__text { font-size: 17px; }
+  .more__btn { width: 100%; }
   .about__stats { gap: 6px; }
   .about__stats div { padding-block: 14px; border-radius: 18px; }
   .about__stats dd { margin-top: 6px; font-size: 12.5px; }
@@ -850,16 +945,12 @@ html.boot.boot-fast { background: var(--milk); }
   .footer__cols { grid-template-columns: 1fr 1fr; gap: 24px 16px; }
   .footer__cols .logo { grid-column: 1 / -1; }
   .footer__col a, .footer__col button { font-size: 14px; }
-  .footer__legal { margin-top: 32px; font-size: 12px; }
+  .footer__foot { flex-direction: column-reverse; align-items: stretch; gap: 24px; margin-top: 32px; }
+  .footer__legal { font-size: 12px; }
+  .maker__go { margin-left: auto; }
 }
 @media (max-height: 600px) {
   .hero__statement { padding-bottom: 100px; }
-}
-@media (max-width: 767px) and (max-height: 640px) {
-  .step { gap: 12px; padding-top: calc(var(--nav-h) + 22px); }
-  .step__copy { min-height: 136px; }
-  .step h3 { font-size: 34px; }
-  .step p { font-size: 15px; }
 }
 
 /* скрипты не загрузились: шаги идут списком, всё видно */

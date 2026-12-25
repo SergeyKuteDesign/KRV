@@ -389,7 +389,7 @@
     new IntersectionObserver(([en]) => dock.classList.toggle('is-away', en.isIntersecting), { rootMargin: '-30% 0px -25% 0px' }).observe($('#pricing'));
 
     // над тёмным блоком она светлая. Какой блок под ней, говорят их верхние края: последний, кто поднялся выше её середины
-    const tones = ['[data-steps]', '#why', '[data-footer]'].map((s) => $(s));
+    const tones = ['[data-steps]', '#app', '[data-footer]'].map((s) => $(s));
     let tone = null;
     const watchTone = () => {
       const above = new Set();
@@ -593,7 +593,7 @@
         const b = document.createElement('button');
         b.type = 'button'; b.className = 'lb__thumb';
         b.setAttribute('aria-label', `Отзыв ${i + 1} из ${shots.length}`);
-        const im = new Image(160, 160); im.alt = ''; im.decoding = 'async'; im.src = `assets/img/rv/${s.id}-s.webp`;
+        const im = new Image(Math.round(168 * s.ar), 168); im.alt = ''; im.decoding = 'async'; im.src = `assets/img/rv/${s.id}-t.webp`;
         b.appendChild(im);
         b.addEventListener('click', () => showShot(i, Math.sign(i - lbI)));
         lbThumbs.appendChild(b);
@@ -848,24 +848,17 @@
     }
 
     /* ---------- КАРУСЕЛИ НА ТЕЛЕФОНЕ ----------
-       Листает сам браузер (scroll-snap). Скрипт смотрит, сколько пролистано, и ведёт за пальцем точки, а у карточек
-       разной высоты — ещё и высоту контейнера (box): соседняя карточка растёт или сжимается вместе с ним. Сама лента
-       при этом всегда одной высоты: если менять её на ходу, Safari посреди свайпа заново притягивает карточку. */
-    const carousel = (track, cards, box) => {
+       Листает сам браузер (scroll-snap). Скрипт смотрит, сколько пролистано, и ведёт за пальцем точки под лентой. */
+    const carousel = (track, cards) => {
       const n = cards.length, dots = document.createElement('div');
       dots.className = 'dots';
       dots.setAttribute('aria-hidden', 'true');
       const pips = cards.map(() => dots.appendChild(document.createElement('i')));
-      (box || track).after(dots);
-      let hs = [], max = 0, width = 0;
+      track.after(dots);
+      let max = 0, width = 0;
       const put = () => {
         if (isDesk() || max < 8) return;
-        const p = clamp(track.scrollLeft / max) * (n - 1), i = Math.min(n - 2, Math.floor(p));
-        if (box) {
-          const h = lerp(hs[i], hs[i + 1], smooth(p - i));
-          css(box, 'height', h.toFixed(1) + 'px');
-          cards.forEach((c, k) => { if (Math.abs(k - p) < 2) css(c, 'height', hs[k] > h + 0.1 ? h.toFixed(1) + 'px' : ''); });
-        }
+        const p = clamp(track.scrollLeft / max) * (n - 1);
         pips.forEach((el, k) => {
           const a = Math.max(0, 1 - Math.abs(p - k)); // 1 — точка текущей карточки: белая и вытянутая
           css(el, 'width', (8 + 14 * a).toFixed(1) + 'px');
@@ -879,17 +872,79 @@
         const at = pips.map((el) => { const r = el.getBoundingClientRect(); return Math.abs(r.left + r.width / 2 - e.clientX); });
         track.scrollTo({ left: (max * at.indexOf(Math.min(...at))) / (n - 1), behavior: reduce ? 'auto' : 'smooth' });
       });
-      const measure = () => {
-        if (box) [box, track, ...cards].forEach((el) => css(el, 'height', ''));
-        width = track.clientWidth; max = track.scrollWidth - width;
-        if (box && !isDesk()) { hs = cards.map((c) => c.offsetHeight); css(track, 'height', Math.max(...hs) + 'px'); }
-        put();
-      };
+      const measure = () => { width = track.clientWidth; max = track.scrollWidth - width; put(); };
       new ResizeObserver(() => { if (track.clientWidth !== width) measure(); }).observe(track);
     };
-    carousel($('[data-feat]'), $$('[data-feat] > *'), $('[data-hs]'));
+    carousel($('[data-feat]'), $$('[data-feat] > *'));
+    carousel($('[data-about-pics]'), $$('[data-about-pics] > *'));
     carousel($('[data-rv]'), $$('[data-rv] .rv__item:not(.rv__item--desk), [data-rv] .rv__all'));
     carousel($('[data-tariffs-track]'), $$('[data-tariffs-track] > *'));
+
+    /* ---------- ТЕ ЖЕ ЛЕНТЫ НА КОМПЬЮТЕРЕ ----------
+       Тачпад и shift+колесо листают ленту сами. Здесь — стрелки, перетаскивание мышью и щелчок по карточке,
+       которая выглядывает из-за края. data-arrows — id ленты. */
+    $$('[data-arrows]').forEach((box) => {
+      const track = document.getElementById(box.dataset.arrows), cards = [...track.children], [prev, next] = box.children;
+      const at = () => cards.map((c) => c.offsetLeft - cards[0].offsetLeft), max = () => track.scrollWidth - track.clientWidth;
+      const go = (left) => track.scrollTo({ left: clamp(left, 0, max()), behavior: reduce ? 'auto' : 'smooth' });
+      // за одно нажатие — столько карточек, сколько видно целиком, минус одна: она остаётся на экране ориентиром
+      const page = (d) => { const step = at()[1]; go((Math.round(track.scrollLeft / step) + d * Math.max(1, Math.floor(track.clientWidth / step) - 1)) * step); };
+      const mark = () => { const x = track.scrollLeft; prev.setAttribute('aria-disabled', String(x < 4)); next.setAttribute('aria-disabled', String(x > max() - 4)); };
+      prev.addEventListener('click', () => page(-1));
+      next.addEventListener('click', () => page(1));
+      track.addEventListener('scroll', mark, passive);
+      new ResizeObserver(mark).observe(track);
+      let id = null, moved = false, x0 = 0, s0 = 0, x = 0, v = 0, t = 0;
+      track.addEventListener('pointerdown', (e) => {
+        moved = false;
+        if (e.pointerType !== 'mouse' || e.button || max() < 8) return;
+        id = e.pointerId; x0 = x = e.clientX; s0 = track.scrollLeft; v = 0; t = performance.now();
+      });
+      track.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== id) return;
+        if (!moved) {
+          if (Math.abs(e.clientX - x0) < 6) return;
+          moved = true; track.setPointerCapture(id); track.classList.add('is-drag');
+        }
+        const n = performance.now();
+        v = lerp(v, (e.clientX - x) / Math.max(4, n - t), 0.5); x = e.clientX; t = n;
+        track.scrollLeft = s0 - (x - x0);
+      });
+      const drop = (e) => {
+        if (e.pointerId !== id) return;
+        id = null;
+        if (!moved) return;
+        // отпустили — лента докатывается до ближайшей карточки по ходу движения, потом снова держится сама
+        const to = track.scrollLeft - (performance.now() - t < 80 ? v * 240 : 0);
+        go(at().reduce((a, b) => (Math.abs(b - to) < Math.abs(a - to) ? b : a)));
+        setTimeout(() => { if (id === null) track.classList.remove('is-drag'); }, 650);
+      };
+      track.addEventListener('pointerup', drop);
+      track.addEventListener('pointercancel', drop);
+      track.addEventListener('dragstart', (e) => e.preventDefault());
+      track.addEventListener('click', (e) => {
+        const c = !moved && isDesk() && cards.find((el) => el.contains(e.target));
+        if (!c) return;
+        const r = c.getBoundingClientRect(), b = track.getBoundingClientRect();
+        if (r.right > b.right + 8) page(1); else if (r.left < b.left - 8) page(-1);
+      });
+    });
+
+    /* ---------- «ЧИТАТЬ ДАЛЬШЕ»: рассказ раскрывается один раз — блок растёт, размытые строки сменяет чёткий текст, кнопка гаснет ---------- */
+    {
+      const more = $('[data-more]'), text = $('[data-more-text]', more), btn = $('[data-more-btn]', more);
+      const peek = text.firstElementChild.cloneNode(true); // размытая копия начала
+      peek.classList.add('more__peek');
+      peek.setAttribute('aria-hidden', 'true');
+      more.prepend(peek);
+      btn.addEventListener('click', () => {
+        const from = more.offsetHeight;
+        more.classList.add('is-open');
+        btn.setAttribute('aria-expanded', 'true');
+        text.focus({ preventScroll: true }); // кнопки сейчас не станет: с клавиатуры продолжаем с открывшегося текста
+        play(more, [{ height: from + 'px' }, { height: more.offsetHeight + 'px' }], 720, INOUT, () => { btn.remove(); peek.remove(); });
+      });
+    }
 
     /* ---------- FAQ: ответы раскрываются независимо — соседние не схлопываются и страница не прыгает ---------- */
     $$('[data-faq] details').forEach((d) => {
@@ -927,7 +982,7 @@
       els.forEach((el) => io.observe(el));
     };
     {
-      const els = [...$$('[data-reveal]'), ...$$('.why__card'), ...$$('.tariff'), ...(isDesk() ? [...$$('.rv__item'), ...$$('.feat__item')] : [$('[data-rv]')])];
+      const els = [...$$('[data-reveal]'), ...$$('.why__card'), ...$$('.tariff'), ...(isDesk() ? $$('.rv__item') : [$('[data-rv]')])];
       els.forEach((el) => { el.style.opacity = reduce ? 1 : 0; });
       if (!reduce) seen(els, '0px 0px -12% 0px', (el, i) => {
         el.style.opacity = 1;
@@ -954,6 +1009,17 @@
       const title = $('[data-reviews-title]'), rv = $('[data-rv]');
       const fade = () => css(title, 'opacity', isDesk() ? lerp(1, 0.1, clamp((0.36 - rv.getBoundingClientRect().top / H.vh) / 0.24)).toFixed(3) : '1');
       new IntersectionObserver(([en]) => { window[en.isIntersecting ? 'addEventListener' : 'removeEventListener']('scroll', fade, passive); fade(); }).observe($('#reviews'));
+    }
+
+    /* ---------- плашка дизайнера в подвале: видео аватара грузится и играет, только когда подвал рядом ---------- */
+    {
+      const ava = $('[data-maker]');
+      if (!reduce && eager) new IntersectionObserver(([en]) => {
+        if (!en.isIntersecting) { ava.pause(); return; }
+        if (!ava.src) ava.src = ava.dataset.src;
+        const p = ava.play();
+        if (p) p.catch(() => {});
+      }, { rootMargin: '200px 0px' }).observe(ava);
     }
 
     /* ---------- ленты: собираем, только когда блок близко ---------- */
