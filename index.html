@@ -151,26 +151,27 @@
       </div>
     </section>
 
-    <!-- 2. КАК ЭТО РАБОТАЕТ — один экран, шаги переключают кнопки с прогрессом (как на browser.yandex.ru) -->
+    <!-- 2. КАК ЭТО РАБОТАЕТ — шаги переключают кнопки с прогрессом (как на browser.yandex.ru). Компьютер: один экран.
+         Телефон: кнопки сверху, под ними крупное вертикальное фото, затем текст. Чек (.bill) — текст поверх фото, а не часть картинки -->
     <section class="steps" id="how" data-steps aria-labelledby="how-title" data-lay>
       <h2 class="sr-only" id="how-title">Как&nbsp;это&nbsp;работает</h2>
       <span class="edge" data-edge aria-hidden="true"></span>
       <div class="steps__stage" data-steps-stage>
         <article class="step is-active" id="step-1" role="tabpanel" aria-labelledby="step-tab-1" data-step>
           <div class="step__copy"><span class="step__n">Шаг 1</span><h3>Выбираешь&nbsp;рацион</h3><p>60+ готовых рационов на&nbsp;2–&#8288;3&nbsp;дня с&nbsp;завтраками, обедами, ужинами и&nbsp;даже&nbsp;десертами. Выбирай блюда по&nbsp;вкусу и&nbsp;адаптируй порции под&nbsp;свою калорийность и&nbsp;цель.</p></div>
-          <figure class="step__img"><picture><source media="(max-width: 767px), (max-width: 1100px) and (orientation: portrait)" srcset="assets/img/step-1-wide.webp" width="1760" height="800"><img src="assets/img/step-1-1024.webp" srcset="assets/img/step-1-640.webp 640w, assets/img/step-1-840.webp 840w, assets/img/step-1-1024.webp 1024w" sizes="(max-width: 1100px) 40vw, min(calc(80vh - 189px), 624px)" alt="Готовый рацион: двенадцать контейнеров с салатами, бутербродами, омлетом и десертом" width="1024" height="1280" loading="lazy" decoding="async"></picture></figure>
+          <figure class="step__img"><picture><source media="(max-width: 767px)" srcset="assets/img/step-1-tall.webp" width="1000" height="1621"><source media="(max-width: 1100px) and (orientation: portrait)" srcset="assets/img/step-1-wide.webp" width="1760" height="800"><img src="assets/img/step-1-1024.webp" srcset="assets/img/step-1-640.webp 640w, assets/img/step-1-840.webp 840w, assets/img/step-1-1024.webp 1024w" sizes="(max-width: 1100px) 40vw, min(calc(80vh - 189px), 624px)" alt="Готовый рацион: двенадцать контейнеров с салатами, бутербродами, омлетом и десертом" width="1024" height="1280" loading="lazy" decoding="async"></picture></figure>
         </article>
         <article class="step" id="step-2" role="tabpanel" aria-labelledby="step-tab-2" data-step>
           <div class="step__copy"><span class="step__n">Шаг 2</span><h3>Покупаешь или&nbsp;заказываешь<wbr> продукты</h3><p>К&nbsp;каждому рациону я&nbsp;подготовила готовый список покупок со&nbsp;ссылками на&nbsp;продукты из&nbsp;популярных магазинов: Пятёрочка, Перекрёсток, Лента и&nbsp;Магнит.</p></div>
-          <figure class="step__img"><picture><source media="(max-width: 767px), (max-width: 1100px) and (orientation: portrait)" srcset="assets/img/step-buy-wide.webp" width="1760" height="800"><img src="assets/img/step-buy-1200.webp" srcset="assets/img/step-buy-640.webp 640w, assets/img/step-buy-840.webp 840w, assets/img/step-buy-1200.webp 1200w" sizes="(max-width: 1100px) 40vw, min(calc(80vh - 189px), 624px)" alt="Продукты на столешнице и список: сколько чего понадобится на 3 дня" width="1200" height="1500" loading="lazy" decoding="async"></picture></figure>
+          <figure class="step__img"><picture><source media="(max-width: 767px)" srcset="assets/img/step-shop-tall.webp" width="1080" height="1666"><source media="(max-width: 1100px) and (orientation: portrait)" srcset="assets/img/step-shop-wide.webp" width="1760" height="800"><img src="assets/img/step-shop-1200.webp" srcset="assets/img/step-shop-640.webp 640w, assets/img/step-shop-840.webp 840w, assets/img/step-shop-1200.webp 1200w" sizes="(max-width: 1100px) 40vw, min(calc(80vh - 189px), 624px)" alt="Продукты для рациона на столешнице: яблоки, огурец, лук, мясо, творог, консервы и хлебцы" width="1200" height="1500" loading="lazy" decoding="async"></picture><div class="bill"><p class="bill__t">На&nbsp;3&nbsp;дня понадобится</p><ul><li><span>творог&nbsp;0,5%</span><b>360&nbsp;г</b></li><li><span>яйца</span><b>6&nbsp;шт</b></li><li><span>греческий&nbsp;йогурт&nbsp;2%</span><b>230&nbsp;г</b></li><li><span>пшеничная&nbsp;мука</span><b>105&nbsp;г</b></li><li><span>разрыхлитель</span></li><li><span>варёная&nbsp;сгущёнка</span><b>75&nbsp;г</b></li><li><span>бананы</span><b>3&nbsp;шт</b></li><li><span>куриное&nbsp;филе</span><b>600&nbsp;г</b></li><li><span>шампиньоны</span><b>200&nbsp;г</b></li><li><span>сыровяленая&nbsp;колбаса</span><b>60&nbsp;г</b></li><li><span>макароны</span><b>240&nbsp;г</b></li><li><span>соус&nbsp;терияки</span><b>90&nbsp;г</b></li><li><span>тунец</span><b>3&nbsp;банки</b></li><li><span>салатный&nbsp;микс</span><b>140&nbsp;г</b></li><li><span>огурцы</span><b>300&nbsp;г</b></li><li><span>помидоры&nbsp;черри</span><b>250&nbsp;г</b></li><li><span>корнишоны</span><b>около&nbsp;150&nbsp;г</b></li><li><span>зелёный&nbsp;горошек</span><b>1&nbsp;упаковка</b></li><li><span>лёгкий&nbsp;майонез</span><b>75&nbsp;г</b></li></ul></div></figure>
         </article>
         <article class="step" id="step-3" role="tabpanel" aria-labelledby="step-tab-3" data-step>
           <div class="step__copy"><span class="step__n">Шаг 3</span><h3>Готовишь по&nbsp;рецептам</h3><p>На&nbsp;приготовление одного рациона у&nbsp;меня уходит всего 1,5–&#8288;2&nbsp;часа!</p><p>К&nbsp;каждому рациону есть подробные видеорецепты и&nbsp;последовательность приготовления всех блюд, чтобы&nbsp;максимально сократить время на&nbsp;кухне. Даже&nbsp;если&nbsp;ты&nbsp;редко готовишь, всё&nbsp;получится!</p></div>
-          <figure class="step__img"><picture><source media="(max-width: 767px), (max-width: 1100px) and (orientation: portrait)" srcset="assets/img/step-cook-wide.webp" width="1760" height="800"><img src="assets/img/step-cook-1120.webp" srcset="assets/img/step-cook-640.webp 640w, assets/img/step-cook-840.webp 840w, assets/img/step-cook-1120.webp 1120w" sizes="(max-width: 1100px) 40vw, min(calc(80vh - 189px), 624px)" alt="Готовые блюда в контейнерах и телефон с меню на день в приложении" width="1120" height="1400" loading="lazy" decoding="async"></picture></figure>
+          <figure class="step__img"><picture><source media="(max-width: 767px)" srcset="assets/img/step-cook-1120.webp" width="1120" height="1400"><source media="(max-width: 1100px) and (orientation: portrait)" srcset="assets/img/step-cook-wide.webp" width="1760" height="800"><img src="assets/img/step-cook-1120.webp" srcset="assets/img/step-cook-640.webp 640w, assets/img/step-cook-840.webp 840w, assets/img/step-cook-1120.webp 1120w" sizes="(max-width: 1100px) 40vw, min(calc(80vh - 189px), 624px)" alt="Готовые блюда в контейнерах и телефон с меню на день в приложении" width="1120" height="1400" loading="lazy" decoding="async"></picture></figure>
         </article>
         <article class="step" id="step-4" role="tabpanel" aria-labelledby="step-tab-4" data-step>
           <div class="step__copy"><span class="step__n">Шаг 4</span><h3>Наслаждаешься вкусной&nbsp;едой</h3><p>Ближайшие 2–&#8288;3&nbsp;дня не&nbsp;нужно ничего готовить и&nbsp;придумывать, что&nbsp;поесть!</p><p>В&nbsp;холодильнике уже&nbsp;ждут вкусные завтраки, обеды, ужины и&nbsp;перекусы, а&nbsp;освободившееся время можно посвятить себе и&nbsp;своим близким.</p></div>
-          <figure class="step__img"><picture><source media="(max-width: 767px), (max-width: 1100px) and (orientation: portrait)" srcset="assets/img/step-4-wide.webp" width="1760" height="800"><img src="assets/img/step-4-1200.webp" srcset="assets/img/step-4-640.webp 640w, assets/img/step-4-840.webp 840w, assets/img/step-4-1200.webp 1200w" sizes="(max-width: 1100px) 40vw, min(calc(80vh - 189px), 624px)" alt="Стопки контейнеров с готовой едой на три дня" width="1200" height="1500" loading="lazy" decoding="async"></picture></figure>
+          <figure class="step__img"><picture><source media="(max-width: 767px)" srcset="assets/img/step-4-tall.webp" width="1080" height="1742"><source media="(max-width: 1100px) and (orientation: portrait)" srcset="assets/img/step-4-wide.webp" width="1760" height="800"><img src="assets/img/step-4-1200.webp" srcset="assets/img/step-4-640.webp 640w, assets/img/step-4-840.webp 840w, assets/img/step-4-1200.webp 1200w" sizes="(max-width: 1100px) 40vw, min(calc(80vh - 189px), 624px)" alt="Стопки контейнеров с готовой едой на три дня" width="1200" height="1500" loading="lazy" decoding="async"></picture></figure>
         </article>
       </div>
       <div class="steps__tabs" role="tablist" aria-label="Шаги" data-steps-tabs>
@@ -181,8 +182,8 @@
       </div>
     </section>
 
-    <!-- 3. ПРИЛОЖЕНИЕ — главное отличие: весь путь от рациона до трекера в одном месте. Телефон лежит на карточке и верхним
-         краем заходит в просвет заголовка (.app__gap). Все размеры сцены — в долях её ширины, поэтому она не разъезжается -->
+    <!-- 3. ПРИЛОЖЕНИЕ — главное отличие: весь путь от рациона до трекера в одном месте. Телефон лежит на карточке; на компьютере
+         его верх заходит в просвет заголовка (.app__gap), на телефоне заголовок целиком над ним. Все размеры сцены — в долях её ширины, поэтому она не разъезжается -->
     <section class="app" id="app" aria-labelledby="app-title" data-lay>
       <span class="edge" data-edge aria-hidden="true"></span>
       <div class="app__stage">
@@ -233,7 +234,7 @@
       <p class="sr-only">В&nbsp;рационах есть паста, пицца, хачапури, лазанья, супы, брауни, креветки, роллы с&nbsp;манго и&nbsp;шоколадки&nbsp;— это&nbsp;не&nbsp;диета и&nbsp;не&nbsp;марафон.</p>
     </section>
 
-    <!-- 5. ЧТО ВНУТРИ — карточки с крупными цифрами в одной ленте: на компьютере её листают стрелки, мышь и тачпад, на телефоне палец -->
+    <!-- 5. ЧТО ВНУТРИ — сверху что это, крупно — выгода, ниже пояснение. Карточки в одной ленте: на компьютере её листают стрелки, мышь и тачпад, на телефоне палец -->
     <section class="inside" id="inside" aria-labelledby="inside-title" data-lay>
       <div class="inside__wrap">
         <header class="inside__head">
@@ -245,15 +246,15 @@
         </header>
         <div class="inside__listwrap hs" data-reveal>
           <ul class="feat hs__track" id="feat" data-feat>
-            <li class="feat__item feat__item--deep"><h3 class="feat__name">Приложение с&nbsp;рационами</h3><b class="feat__big">1</b><p class="feat__desc">Рационы, рецепты, покупки и&nbsp;трекер&nbsp;— всё&nbsp;в&nbsp;одном месте</p></li>
-            <li class="feat__item feat__item--lime"><h3 class="feat__name">Трекер&nbsp;калорий</h3><b class="feat__big">ккал</b><p class="feat__desc">Блюда из&nbsp;рационов можно добавлять сразу в&nbsp;счётчик</p></li>
-            <li class="feat__item feat__item--paper"><h3 class="feat__name">Рационы</h3><b class="feat__big">60+</b><p class="feat__desc">Меню на&nbsp;2–&#8288;3&nbsp;дня за&nbsp;1,5–&#8288;2&nbsp;часа готовки</p></li>
-            <li class="feat__item feat__item--blush"><h3 class="feat__name">Видеорецепты</h3><b class="feat__big">220+</b><p class="feat__desc">Пошагово&nbsp;— справится даже&nbsp;новичок</p></li>
-            <li class="feat__item feat__item--olive"><h3 class="feat__name">Праздничные&nbsp;столы</h3><b class="feat__big">4</b><p class="feat__desc">варианта: к&nbsp;праздникам я&nbsp;подготавливаю отдельные меню</p></li>
-            <li class="feat__item feat__item--sage"><h3 class="feat__name">Списки&nbsp;покупок</h3><b class="feat__big">2–&#8288;3</b><p class="feat__desc">дня одним списком, с&nbsp;граммовками и&nbsp;ссылками на&nbsp;магазины</p></li>
-            <li class="feat__item feat__item--paper"><h3 class="feat__name">КБЖУ и&nbsp;граммовки</h3><b class="feat__big">0</b><p class="feat__desc">подсчётов: всё&nbsp;уже&nbsp;посчитано за&nbsp;тебя на&nbsp;каждое блюдо</p></li>
-            <li class="feat__item feat__item--lime"><h3 class="feat__name">Пересчёт&nbsp;порций</h3><b class="feat__big">3</b><p class="feat__desc">цели на&nbsp;выбор: похудение, поддержание или&nbsp;набор</p></li>
-            <li class="feat__item feat__item--clay"><h3 class="feat__name">Регулярное пополнение&nbsp;рационов</h3><b class="feat__big">Ещё</b><p class="feat__desc">Я&nbsp;постоянно придумываю новые блюда и&nbsp;делюсь рационами: это&nbsp;уже&nbsp;входит в&nbsp;стоимость доступа</p></li>
+            <li class="feat__item feat__item--deep"><h3 class="feat__name">Приложение с&nbsp;рационами</h3><p class="feat__val"><b>Всё</b> <span>под&nbsp;рукой</span></p><p class="feat__desc">Рационы, рецепты, покупки и&nbsp;трекер в&nbsp;одном месте</p></li>
+            <li class="feat__item feat__item--lime"><h3 class="feat__name">Трекер&nbsp;калорий</h3><p class="feat__val"><b>1</b> <span>клик</span></p><p class="feat__desc">и&nbsp;меню на&nbsp;весь день уже&nbsp;в&nbsp;трекере</p></li>
+            <li class="feat__item feat__item--paper"><h3 class="feat__name">Рационы</h3><p class="feat__val"><b>60+</b> <span>готовых меню</span></p><p class="feat__desc">Каждое на&nbsp;2–&#8288;3&nbsp;дня, на&nbsp;готовку уходит 1,5–&#8288;2&nbsp;часа</p></li>
+            <li class="feat__item feat__item--blush"><h3 class="feat__name">Видеорецепты</h3><p class="feat__val"><b>220+</b> <span>пошаговых видео</span></p><p class="feat__desc">Справится даже&nbsp;новичок</p></li>
+            <li class="feat__item feat__item--olive"><h3 class="feat__name">Праздничные&nbsp;столы</h3><p class="feat__val"><b>4</b> <span>готовых варианта</span></p><p class="feat__desc">К&nbsp;праздникам я&nbsp;подготавливаю отдельные меню</p></li>
+            <li class="feat__item feat__item--sage"><h3 class="feat__name">Списки&nbsp;покупок</h3><p class="feat__val"><b>2–&#8288;3</b> <span>дня одним списком</span></p><p class="feat__desc">С&nbsp;граммовками и&nbsp;ссылками на&nbsp;магазины</p></li>
+            <li class="feat__item feat__item--paper"><h3 class="feat__name">КБЖУ и&nbsp;граммовки</h3><p class="feat__val"><b>0</b> <span>подсчётов</span></p><p class="feat__desc">Всё&nbsp;уже&nbsp;посчитано за&nbsp;тебя на&nbsp;каждое блюдо</p></li>
+            <li class="feat__item feat__item--lime"><h3 class="feat__name">Пересчёт&nbsp;порций</h3><p class="feat__val"><b>3</b> <span>цели на&nbsp;выбор</span></p><p class="feat__desc">Похудение, поддержание или&nbsp;набор</p></li>
+            <li class="feat__item feat__item--clay"><h3 class="feat__name">Регулярное пополнение</h3><p class="feat__val"><b>Ещё</b> <span>больше рационов</span></p><p class="feat__desc">Я&nbsp;постоянно придумываю новые блюда, и&nbsp;это&nbsp;уже&nbsp;входит в&nbsp;стоимость доступа</p></li>
           </ul>
         </div>
       </div>
@@ -262,6 +263,7 @@
     <!-- 6. КРИСТИНА -->
     <section class="about" id="about" aria-labelledby="about-title" data-lay>
       <div class="about__grid">
+        <h2 class="about__title" id="about-title" data-reveal>Привет, я&nbsp;<em>Кристина<wbr> Василиу!</em></h2>
         <!-- два снимка в ленте: каждый в своих пропорциях, целиком -->
         <div class="about__pics hs" data-reveal>
           <div class="about__track hs__track" id="about-pics" data-about-pics>
@@ -271,7 +273,6 @@
           <div class="arrows" data-arrows="about-pics"><button type="button" aria-label="Предыдущее фото"><svg aria-hidden="true"><use href="#chev"/></svg></button><button type="button" aria-label="Следующее фото"><svg aria-hidden="true"><use href="#chev"/></svg></button></div>
         </div>
         <div class="about__copy">
-          <h2 class="about__title" id="about-title" data-reveal>Привет, я&nbsp;<em>Кристина<wbr> Василиу!</em></h2>
           <p class="about__text" data-reveal>Я&nbsp;пищевой технолог и&nbsp;нутрициолог с&nbsp;4-летним опытом. Знаю, как&nbsp;сделать питание не&nbsp;только&nbsp;сбалансированным, но&nbsp;и&nbsp;по-настоящему вкусным, не&nbsp;отказываясь от&nbsp;любимых блюд.</p>
           <!-- продолжение рассказа: пока закрыто, над кнопкой видны его первые строки — размытые и тающие -->
           <div class="more" data-more data-reveal>
@@ -404,9 +405,9 @@
     </div>
     <div class="footer__foot">
       <p class="footer__legal">© 2026&nbsp;ИП Серая Кристина Александровна · ИНН 272391244662 · ОГРНИП 324237500082711</p>
-      <!-- дизайнер сайта: та же плашка, что в шапке его сайта; видео аватара грузится, когда подвал рядом (data-maker) -->
+      <!-- дизайнер сайта; видео аватара (в тонах подвала) грузится, когда подвал рядом (data-maker) -->
       <a class="maker" href="http://pisarevsm-design.ru/" target="_blank" rel="noopener" aria-label="Дизайн сайта: Sergey Pisarev, Product / UX Designer. Откроется в новой вкладке">
-        <span class="maker__ava"><video data-maker data-src="assets/video/maker.mp4" poster="assets/img/maker.webp" width="42" height="42" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"></video></span>
+        <span class="maker__ava"><video data-maker data-src="assets/video/maker-olive.mp4" poster="assets/img/maker-olive.webp" width="42" height="42" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"></video></span>
         <span class="maker__who" aria-hidden="true"><b>Sergey Pisarev</b><span>Product / UX Designer</span></span>
         <svg class="maker__go" aria-hidden="true"><use href="#chev"/></svg>
       </a>

@@ -794,11 +794,13 @@
           e.preventDefault(); manual(now + d); tabs[now].focus();
         });
       });
-      // прогресс идёт, только пока блок на экране; при «уменьшить движение» шаги меняются лишь по клику
+      // прогресс идёт, только пока блок на экране, а на телефоне — пока видны сами кнопки: они сверху, и если человек
+      // пролистал ниже и читает текст, шаг под ним не сменится. При «уменьшить движение» шаги меняются лишь по клику
       if (!reduce) {
         sec.classList.add('is-auto', 'is-paused');
         sec.addEventListener('animationend', (e) => { if (e.animationName === 'step-fill') show(now + 1); });
-        new IntersectionObserver(([en]) => sec.classList.toggle('is-paused', en.intersectionRatio < 0.45), { threshold: [0, 0.45, 0.9] }).observe(sec);
+        const part = isDesk() ? 0.45 : 0.8;
+        new IntersectionObserver(([en]) => sec.classList.toggle('is-paused', en.intersectionRatio < part), { threshold: [0, part, 0.95], rootMargin: isDesk() ? '0px' : '-64px 0px 0px 0px' }).observe(isDesk() ? sec : strip);
       }
       // фото всех шагов — заранее, чтобы первая смена была без загрузки на глазах
       new IntersectionObserver(([en], ob) => {
@@ -944,6 +946,20 @@
         text.focus({ preventScroll: true }); // кнопки сейчас не станет: с клавиатуры продолжаем с открывшегося текста
         play(more, [{ height: from + 'px' }, { height: more.offsetHeight + 'px' }], 720, INOUT, () => { btn.remove(); peek.remove(); });
       });
+    }
+
+    /* ---------- ТАРИФЫ НА ТЕЛЕФОНЕ: когда карточки впервые на экране, лента один раз чуть сдвигается и возвращается —
+       видно, что её можно листать. Уже листали — подсказка не нужна ---------- */
+    {
+      const track = $('[data-tariffs-track]');
+      if (!isDesk() && !reduce && track.animate) {
+        const io = new IntersectionObserver(([en]) => {
+          if (!en.isIntersecting) return;
+          io.disconnect();
+          if (track.scrollLeft < 2) [...track.children].forEach((c) => c.animate([{ transform: 'translateX(0px)' }, { transform: 'translateX(-34px)' }, { transform: 'translateX(0px)' }], { duration: 1000, delay: 700, easing: INOUT }));
+        }, { threshold: 0.6 });
+        io.observe(track);
+      }
     }
 
     /* ---------- FAQ: ответы раскрываются независимо — соседние не схлопываются и страница не прыгает ---------- */

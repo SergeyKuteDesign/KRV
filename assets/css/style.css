@@ -18,9 +18,6 @@
 @font-face { font-family: "Geist"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("../fonts/geist-rub.woff2") format("woff2"); unicode-range: U+20BD; }
 @font-face { font-family: "Geist"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("../fonts/geist-lat.woff2") format("woff2"); unicode-range: U+0020-007E, U+00A0-00BD, U+00D7, U+00F7, U+2009-2026, U+2032-2033, U+20AC, U+2122, U+2212; }
 @font-face { font-family: "Geist"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("../fonts/geist-cyrillic.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
-/* Inter — только плашка дизайнера в подвале: буквы его подписи */
-@font-face { font-family: "Inter"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("../fonts/inter-maker.woff2") format("woff2"); unicode-range: U+0020-007E; }
-
 :root {
   --milk: #F7F5EC;
   --paper: #FFFDF6;
@@ -525,11 +522,17 @@ html.boot.boot-fast { background: var(--milk); }
 .step h3 { font-size: clamp(40px, min(12.2cqi, 11vh), 88px); line-height: .92; }
 .step p { max-width: 34ch; margin-top: clamp(14px, 2.6vh, 26px); font-size: clamp(17px, 1.4vw, 21px); line-height: 1.5; color: rgba(247, 245, 236, .86); }
 .step__img { height: min(calc(var(--vh) - 258px), 780px); min-height: 340px; aspect-ratio: 4 / 5; border-radius: var(--r-l); overflow: hidden; }
-/* Фото всегда целиком. Компьютер: рамка 4:5, как сам снимок. Телефон и вертикальный планшет: рамка разная, поэтому там широкий
-   кадр (-wide, 2,2:1): снимок 4:5 стоит в середине, по бокам продолжен его же фон — рамка отрезает только фон */
+/* Фото всегда целиком. Компьютер: рамка 4:5, как сам снимок. Телефон: вертикальный кадр (-tall) с запасом фона сверху и снизу.
+   Вертикальный планшет: широкий кадр (-wide), снимок в середине. Рамка отрезает только этот запас */
 .step__img picture { display: contents; }
 .step__img img { width: 100%; height: 100%; object-fit: cover; }
 .step p + p { margin-top: .6em; }
+/* чек к рациону — настоящий текст поверх фото: читается на любом экране. Размер — от высоты фото (--s — высота строки) */
+.step__img:has(.bill) { position: relative; container-type: size; }
+.bill { --s: min(22px, max(2.8cqh, min(15.6px, 3.9cqh))); position: absolute; left: 2.6cqw; bottom: 2.6cqw; padding: calc(.9 * var(--s)); border-radius: calc(1.25 * var(--s)); background: var(--paper); color: var(--ink); box-shadow: 0 14px 34px -14px rgba(29, 27, 20, .55); font-size: calc(.765 * var(--s)); line-height: var(--s); }
+.bill .bill__t { max-width: none; margin: 0 0 calc(.5 * var(--s)); font-family: var(--display); font-stretch: 62.5%; font-size: calc(1.24 * var(--s)); line-height: 1.1; color: var(--olive); }
+.bill li { display: flex; justify-content: space-between; gap: calc(.9 * var(--s)); white-space: nowrap; }
+.bill b { font-weight: 600; }
 
 .steps__stage { touch-action: pan-y; }
 .steps__tabs { position: absolute; z-index: 2; left: 0; right: 0; bottom: calc(var(--r-xl) + var(--low)); display: flex; gap: 8px; padding: 0 var(--g); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
@@ -554,22 +557,22 @@ html.boot.boot-fast { background: var(--milk); }
 .steps :focus-visible { outline-color: var(--lime); outline-offset: -2px; border-radius: 99px; }
 
 /* =========================================================
-   3. ПРИЛОЖЕНИЕ — большой заголовок, под ним карточка, на ней телефон: он заходит в просвет заголовка.
+   3. ПРИЛОЖЕНИЕ — большой заголовок, под ним карточка, на ней телефон: он заходит в просвет заголовка, не задевая букв.
    --u — единица сцены: 1% её ширины, а на низком экране меньше, чтобы блок помещался целиком
    ========================================================= */
 .app { z-index: 4; margin-top: calc(-1 * var(--r-xl)); padding: var(--pad) var(--g) 0; border-radius: var(--r-xl) var(--r-xl) 0 0; background: var(--milk); scroll-margin-top: calc(var(--under) - 14px - var(--pad)); }
 .app__stage { container-type: inline-size; max-width: var(--wrap); margin: 0 auto; }
 .app__scene { --u: clamp(.76cqi, (var(--vh) - 214px) / 60.3, 1cqi); position: relative; }
-.app__title { font-size: calc(10.2 * var(--u)); line-height: .93; text-align: center; white-space: nowrap; }
+.app__title { font-size: calc(10 * var(--u)); line-height: .95; text-align: center; white-space: nowrap; }
 .app__title em { display: block; color: var(--olive); }
-.app__gap { display: inline-block; width: calc(20.5 * var(--u)); }
+.app__gap { display: inline-block; width: calc(22 * var(--u)); }
 .app__card { position: relative; height: calc(38.9 * var(--u)); margin-top: calc(2.4 * var(--u)); border-radius: var(--r-xl); overflow: hidden; background: #7B8847; color: var(--milk); }
 /* тень под текстом — в самой картинке: полупрозрачный градиент поверх неё впервые собирался видеокартой 0,4 с, и прокрутка замирала */
 .app__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
 .app__copy { position: absolute; z-index: 1; left: calc(3.2 * var(--u)); bottom: calc(3 * var(--u)); width: min(27ch, 28 * var(--u)); font-size: clamp(15px, 1.42 * var(--u), 18px); }
 .app__name { margin-bottom: .22em; font: 400 calc(4.3 * var(--u)) / 1 var(--logo); white-space: nowrap; }
 .app__text { line-height: 1.42; }
-.app__phone { position: absolute; left: calc(50% - 41.4 * var(--u)); top: calc(5.3 * var(--u)); width: calc(58.6 * var(--u)); pointer-events: none; }
+.app__phone { position: absolute; left: calc(50% - 40.6 * var(--u)); top: calc(5.4 * var(--u)); width: calc(58.6 * var(--u)); pointer-events: none; }
 
 /* =========================================================
    4. ПОЧЕМУ РАБОТАЕТ — четыре причины в одном блоке
@@ -607,8 +610,11 @@ html.boot.boot-fast { background: var(--milk); }
 .inside__note { max-width: 44ch; margin-top: clamp(14px, 2.4vh, 22px); font-size: clamp(16px, 1.25vw, 19px); color: var(--ink-2); }
 .feat__item { display: flex; flex-direction: column; min-width: 0; padding: 26px 26px 28px; border-radius: var(--r-l); background: var(--bg); color: var(--fg, var(--ink)); }
 .feat__name { font-family: var(--sans); font-stretch: normal; font-weight: 600; font-size: 21px; line-height: 1.2; letter-spacing: -.015em; }
-.feat__big { margin-top: auto; padding-top: 28px; font-family: var(--display); font-stretch: 62.5%; font-weight: 400; font-size: 156px; line-height: .8; letter-spacing: -.03em; white-space: nowrap; color: var(--num); }
-.feat__desc { min-height: 4.35em; margin-top: 32px; font-size: 16px; line-height: 1.45; opacity: .9; }
+/* крупно — выгода: число и сразу под ним, что оно значит («0 подсчётов», «1 клик») */
+.feat__val { margin-top: auto; padding-top: 28px; font-family: var(--display); font-stretch: 62.5%; letter-spacing: -.02em; white-space: nowrap; color: var(--num); }
+.feat__val b { display: block; font-weight: 400; font-size: 156px; line-height: .8; }
+.feat__val span { display: block; margin-top: 26px; font-style: italic; font-size: 36px; line-height: 1.05; }
+.feat__desc { min-height: 4.35em; margin-top: 14px; font-size: 16px; line-height: 1.45; opacity: .9; }
 .feat__item--deep { --bg: var(--olive-deep); --fg: var(--milk); --num: var(--lime); }
 .feat__item--lime { --bg: var(--lime); --fg: var(--olive-deep); --num: var(--olive-deep); }
 .feat__item--paper { --bg: var(--paper); --num: var(--clay); }
@@ -625,22 +631,23 @@ html.boot.boot-fast { background: var(--milk); }
   .hs__track.is-drag { scroll-snap-type: none; cursor: grabbing; }
   .inside__listwrap { --off: calc((100cqi - min(100cqi, var(--wrap))) / 2 + var(--g) - var(--inset)); margin-inline: calc(-1 * var(--off)); }
   .feat { gap: 12px; padding-inline: var(--off); scroll-padding-inline: var(--off); }
-  .feat__item { flex: none; width: 348px; min-height: 432px; }
+  .feat__item { flex: none; width: 348px; min-height: 456px; }
 }
 
 /* =========================================================
    6. КРИСТИНА
    ========================================================= */
 .about { padding: var(--pad) var(--g); }
-.about__grid { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: clamp(36px, 6vw, 96px); max-width: var(--wrap); margin: 0 auto; }
+/* в разметке по порядку: заголовок, фото, рассказ — так и на телефоне; на компьютере фото стоит слева на всю высоту */
+.about__grid { display: grid; grid-template: "pics title" auto "pics copy" 1fr / auto minmax(0, 1fr); align-items: start; column-gap: clamp(36px, 6vw, 96px); max-width: var(--wrap); margin: 0 auto; }
 /* фото: одна высота на двоих (--ph), ширина у каждого своя — снимки видны целиком. На компьютере в рамке одно фото, листают стрелки */
-.about__pics { --ph: min(max(420px, var(--vh) - 238px), 690px, 50vw); position: sticky; top: var(--under); width: calc(var(--ph) * 2 / 3); }
+.about__pics { --ph: min(max(420px, var(--vh) - 238px), 690px, 50vw); grid-area: pics; position: sticky; top: var(--under); width: calc(var(--ph) * 2 / 3); }
 .about__track { gap: 12px; }
 .about__pic { flex: 0 0 100%; display: grid; justify-content: center; }
 .about__pic img { width: auto; height: var(--ph); max-width: none; border-radius: var(--r-l); }
 .about__pics .arrows { margin-top: 14px; }
-.about__copy { max-width: 600px; container-type: inline-size; }
-.about__title { margin-bottom: clamp(18px, 3vh, 30px); font-size: clamp(44px, 15cqi, 88px); line-height: .92; }
+.about__copy { grid-area: copy; max-width: 600px; container-type: inline-size; }
+.about__title { grid-area: title; margin-bottom: clamp(18px, 3vh, 30px); font-size: clamp(44px, 6.1vw, 88px); line-height: .92; }
 .about__title em { color: var(--clay); }
 .about__text { max-width: 44ch; font-size: clamp(17px, 1.3vw, 19px); line-height: 1.5; color: var(--ink-2); }
 /* «Читать дальше» (main.js): пока закрыто, над кнопкой видны первые строки продолжения — размытая копия (.more__peek), тающая в фон.
@@ -694,6 +701,7 @@ html:not(.js) .more__btn { display: none; }
 .tariff__incl svg { width: 20px; height: 20px; margin-top: 1px; color: var(--olive); }
 .tariff .btn { margin-top: auto; }
 .tariff .btn, .offer .btn { padding-inline: 12px; } /* «Оплатить в Telegram» помещается и на телефоне 320 px */
+.tariff--solo { background: var(--lime); color: var(--olive-deep); }
 .tariff--chat { background: var(--olive-deep); color: var(--milk); }
 .tariff--chat .tariff__incl svg, .tariff--chat .tariff__price b { color: var(--lime); }
 .tariffs__note { margin-top: 24px; font-size: 14px; line-height: 1.5; color: var(--ink-3); text-align: center; }
@@ -733,17 +741,17 @@ html:not(.js) .more__btn { display: none; }
 .footer :focus-visible { outline-color: var(--lime); }
 .footer__foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; max-width: var(--wrap); margin: 44px auto 0; }
 .footer__legal { font-size: 13px; line-height: 1.5; color: rgba(247, 245, 236, .66); }
-/* плашка дизайнера сайта: цвета, шрифт и пропорции — с его сайта */
-.maker { flex: none; display: flex; align-items: center; gap: 11px; padding: 10px 12px 10px 10px; border-radius: 22px; background: #151412; color: #F4EFE7; font-family: "Inter", var(--sans); text-decoration: none; transition: background-color .35s cubic-bezier(.16, 1, .3, 1); }
-/* углы видео не обрезаны, а закрыты рамкой цвета плашки: для скруглённого видео видеокарта собирает отдельную программу (0,3 с) */
-.maker__ava { flex: none; position: relative; width: 42px; height: 42px; }
+/* плашка дизайнера сайта — в тонах подвала. Углы видео не обрезаны, а закрыты рамкой цвета плашки: для скруглённого видео
+   видеокарта собирает отдельную программу (0,3 с) */
+.maker { --bg: #3E4730; flex: none; display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; border-radius: 22px; background: var(--bg); color: var(--milk); text-decoration: none; }
+.maker__ava { flex: none; position: relative; width: 44px; height: 44px; }
 .maker__ava video { display: block; width: 100%; height: 100%; }
-.maker__ava::after { content: ""; position: absolute; inset: -6px; border: 6px solid #151412; border-radius: 18px; transition: border-color .35s cubic-bezier(.16, 1, .3, 1); }
+.maker__ava::after { content: ""; position: absolute; inset: -6px; border: 6px solid var(--bg); border-radius: 19px; }
 .maker__who { display: grid; }
-.maker__who b { font-weight: 600; font-size: 15px; line-height: 18px; letter-spacing: -.03em; }
-.maker__who span { font-size: 12px; line-height: 16px; color: rgba(244, 239, 231, .56); }
-.maker__go { width: 20px; height: 20px; margin-left: 14px; color: rgba(244, 239, 231, .56); transition: transform .35s cubic-bezier(.16, 1, .3, 1), color .35s; }
-@media (hover: hover) { .maker:hover { background: #2B2927; } .maker:hover .maker__ava::after { border-color: #2B2927; } .maker:hover .maker__go { transform: translateX(3px); color: #F4EFE7; } }
+.maker__who b { font-weight: 500; font-size: 15px; line-height: 20px; letter-spacing: -.01em; }
+.maker__who span { font-size: 13px; line-height: 17px; color: rgba(247, 245, 236, .66); }
+.maker__go { width: 20px; height: 20px; margin-left: 12px; color: var(--lime); transition: transform .3s var(--ease); }
+@media (hover: hover) { .maker:hover { --bg: #4A5439; } .maker:hover .maker__go { transform: translateX(3px); } }
 .maker:focus-visible { border-radius: 22px; }
 
 /* =========================================================
@@ -841,18 +849,20 @@ html:not(.js) .more__btn { display: none; }
   .haze--in { display: none; }
   .is-first .haze--low { transform: translate3d(0, var(--text, 0px), 0); }
   .is-first .haze--top i,
-  :is(.is-first, .is-past):not(.ck-over) .nav:not(.is-stand) ~ .dock:not(.is-away):not(.is-foot) ~ .haze--low i { opacity: 1; visibility: visible; transition: opacity .35s, visibility 0s; }
+  :is(.is-first, .is-past):not(.ck-over) .nav ~ .dock:not(.is-away):not(.is-foot) ~ .haze--low i { opacity: 1; visibility: visible; transition: opacity .35s, visibility 0s; }
 
-  /* шаги: текст сверху, фото под ним, кнопки внизу; фото занимает всё оставшееся место. На невысоком экране (айфон с открытыми
-     панелями браузера) текст чуть плотнее — иначе целому снимку остаётся узкая полоска. Размеры считаются от --vh, а не через
-     @media: высота экрана меняется вместе с панелями браузера, и вёрстка прыгала бы на ходу */
-  .steps { --tw: 48px; --low: calc(var(--dock) + 12px + var(--home)); height: calc(max(var(--vh), 610px) + var(--r-xl)); }
-  .step { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-items: stretch; gap: clamp(14px, 2.1 * var(--vh) / 100, 18px); padding: calc(var(--nav-h) + clamp(18px, 3.5 * var(--vh) / 100, 30px)) var(--g) calc(var(--r-xl) + var(--low) + 46px + 16px); }
-  .step__copy { min-height: min(148px, 18 * var(--vh) / 100); }
-  .step__n { margin-bottom: clamp(4px, var(--vh) / 100, 8px); font-size: 14px; }
-  .step h3 { font-size: clamp(33px, min(10.6vw, 5.6 * var(--vh) / 100), 48px); }
-  .step p { max-width: none; margin-top: clamp(8px, 1.2 * var(--vh) / 100, 10px); font-size: clamp(15px, 2.1 * var(--vh) / 100, 16px); line-height: 1.43; }
-  .step__img { width: 100%; height: auto; min-height: 0; max-height: calc((100vw - 2 * var(--g)) * 1.25); aspect-ratio: auto; } /* не уже 4:5 — иначе срезало бы сам снимок */
+  /* шаги: сверху кнопки с прогрессом, под ними крупное вертикальное фото, затем текст. Все четыре лежат в одной ячейке сетки,
+     поэтому высота блока одна — по самому длинному тексту; у остальных лишнее место забирает фото */
+  .steps { --tw: 48px; --ph: calc((100vw - 2 * var(--g)) * 1.28); --bar: calc(10px + var(--nav-h) + 18px); height: auto; }
+  .steps__stage { display: grid; }
+  .step { grid-area: 1 / 1; position: relative; inset: auto; grid-template: minmax(var(--ph), 1fr) auto / minmax(0, 1fr); align-items: stretch; gap: 20px; padding: calc(var(--bar) + 46px + 14px) var(--g) calc(var(--r-xl) + 34px); }
+  .step__img { grid-row: 1; contain: size; width: 100%; height: auto; min-height: 0; aspect-ratio: auto; }
+  .step__img img { object-position: 50% 60%; }
+  .step__copy { grid-row: 2; }
+  .step__n { margin-bottom: 8px; font-size: 14px; }
+  .step h3 { font-size: clamp(36px, 10.6vw, 48px); }
+  .step p { max-width: none; margin-top: 10px; font-size: 16px; line-height: 1.45; }
+  .steps__tabs { top: var(--bar); bottom: auto; }
   .steps__tabs { gap: 6px; }
   .step-tab { height: 46px; }
   .step-tab__text { padding: 0 18px 0 var(--tp); }
@@ -860,13 +870,13 @@ html:not(.js) .more__btn { display: none; }
 
   .app { scroll-margin-top: calc(var(--under) - var(--pad)); }
   .app__scene { --u: 1cqi; }
-  .app__title { margin-inline: -10px; font-size: calc(11.2 * var(--u)); }
-  .app__gap { width: calc(15 * var(--u)); }
-  .app__card { height: calc(128 * var(--u)); margin-top: calc(4 * var(--u)); }
+  .app__title { font-size: calc(12.7 * var(--u)); }
+  .app__gap { display: none; }
+  .app__card { height: calc(134 * var(--u)); margin-top: calc(13 * var(--u)); }
   .app__bg { object-position: 50% 50%; }
   .app__copy { left: 20px; right: 20px; bottom: 20px; width: auto; font-size: 16px; }
   .app__name { margin-bottom: 8px; font-size: 34px; }
-  .app__phone { left: calc(-15.7 * var(--u)); top: calc(-1.3 * var(--u)); width: calc(112 * var(--u)); }
+  .app__phone { left: calc(-13 * var(--u)); top: calc(14.4 * var(--u)); width: calc(112 * var(--u)); } /* верх телефона — под строкой заголовка */
 
   .why__title, .inside__title, .pricing__title, .faq__title { font-size: clamp(40px, 11.6vw, 54px); }
   .why__title { margin-bottom: 22px; }
@@ -896,14 +906,15 @@ html:not(.js) .more__btn { display: none; }
   .inside { padding-top: 40px; padding-bottom: 18px; scroll-margin-top: 72px; }
   .inside__head { margin-bottom: 24px; }
   .inside__note { font-size: 16px; }
-  .feat__item { min-height: 392px; padding: 22px 22px 24px; }
-  .feat__big { font-size: min((100vw - 76px) / 1.86, 184px); } /* самое широкое — «ккал»: 1,82 кегля */
+  .feat__item { min-height: 416px; padding: 22px 22px 24px; }
+  .feat__val b { font-size: min((100vw - 76px) / 1.82, 176px); }
+  .feat__val span { font-size: min((100vw - 76px) / 8.2, 42px); } /* самое длинное — «дня одним списком» */
 
-  .about__grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  .about__pics { position: static; --ph: min((100vw - 2 * var(--g)) * 1.5, 82svh); width: auto; }
+  .about__grid { grid-template: "title" "pics" "copy" / minmax(0, 1fr); gap: 0; }
+  .about__pics { margin-bottom: 26px; position: static; --ph: min((100vw - 2 * var(--g)) * 1.5, 82svh); width: auto; }
   .about__track { gap: 4px; }
   .about__track > .about__pic { flex: none; }
-  .about__title { font-size: clamp(42px, 12.4vw, 58px); }
+  .about__title { margin-bottom: 22px; font-size: clamp(42px, 12.4vw, 58px); }
   .about__text { font-size: 17px; }
   .more__btn { width: 100%; }
   .about__stats { gap: 6px; }
@@ -927,8 +938,11 @@ html:not(.js) .more__btn { display: none; }
   .pricing { padding-bottom: 26px; }
   .tariffs__note { margin-top: 18px; }
   .pricing .term-switch { display: flex; }
-  .tariffs__cards { gap: 4px; margin-top: 8px; }
+  /* соседняя карточка заметно выглядывает из-за края, поэтому видно, что тарифов два */
+  .tariffs__cards { gap: 8px; margin-top: 8px; }
+  .tariffs__cards > * { flex-basis: calc(100% - clamp(30px, 11.5vw, 48px)); }
   .tariff { padding: 24px 20px 20px; border-radius: 26px; }
+  .tariff .btn { font-size: clamp(20px, 6.1vw, 24px); }
   .tariff__price { margin-top: 14px; }
   .tariff__price b { font-size: 62px; }
   .tariff__incl { gap: 10px; margin: 20px 0 24px; }
