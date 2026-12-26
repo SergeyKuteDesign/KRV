@@ -279,7 +279,7 @@ html.boot.boot-fast { background: var(--milk); }
    из-под шапки (is-past вместо is-first), нижняя — когда кнопка встала внизу экрана (is-docked).
    Ненадолго блюр гаснет там, где размывал бы нужное. Под шапкой — пока у самого верха экрана стоит кромка тёмного блока шагов
    или следующего за ним (is-still, метки .edge): скруглённые углы расплывались бы пятнами. Под кнопкой — пока шаги стоят
-   в экране (is-stand): над ней их переключатель; и в подвале (is-foot): там реквизиты.
+   в экране (is-stand): над ней их переключатель, на телефоне — пока он в нижней части экрана; и в подвале (is-foot): там реквизиты.
    Прозрачность — у самих слоёв: на общей обёртке она выключает размытие. no-haze — страховка для слабой видеокарты (main.js) */
 .haze { position: fixed; z-index: 55; left: 0; right: 0; pointer-events: none; }
 .haze--top { --to: bottom; top: 0; height: var(--under); }
@@ -844,19 +844,19 @@ html:not(.js) .more__btn { display: none; }
   .is-first .haze--top i,
   :is(.is-first, .is-past):not(.ck-over) .nav:not(.is-stand) ~ .dock:not(.is-away):not(.is-foot) ~ .haze--low i { opacity: 1; visibility: visible; transition: opacity .35s, visibility 0s; }
 
-  /* шаги: кнопки, под ними карточка одной высоты на всех телефонах (--card). Еда занимает её целиком, описание лежит внизу на
+  /* шаги: карточка одной высоты на всех телефонах (--card), под ней кнопки с прогрессом. Еда занимает её целиком, описание лежит внизу на
      чистом размытии. Размыта не страница под текстом, а сама картинка: .step__haze — мягкие копии того же фото (soft-a слабее,
      soft-b сильнее и с каплей молока), они проявляются под текстом через маски. Так подложка одинаковая во всех браузерах и
      ничего не стоит при прокрутке. Столы на фото светлые, поэтому текст тёмный: тёмная подложка давала на них серую муть.
      На 664px (айфон с панелями браузера) всё встаёт ровно в экран. До 760px лишнее место (--free) делят отступы, карточка не
-     растёт. Выше (--tall) блок уже не тянется на весь экран: сразу под карточкой начинается следующий, и кнопка доступа целиком
-     стоит на нём, а не на границе двух цветов */
+     растёт. Выше (--tall) блок уже не тянется на весь экран: сразу под кнопками шагов начинается следующий, и кнопка доступа
+     целиком стоит на нём, а не на границе двух цветов */
   .steps {
     --tw: 46px; --card: 460px; --tall: clamp(0px, 99 * (var(--vh) - 760px), 44px); --free: max(0px, min(var(--vh), 760px) - 664px - 9 * var(--tall));
-    --bar: calc(10px + var(--nav-h) + 8px + .35 * var(--free)); --low: calc(var(--dock) + 8px + var(--home) + .5 * var(--free) - var(--tall)); height: auto;
+    --at: calc(10px + var(--nav-h) + 8px + .35 * var(--free)); --low: calc(var(--dock) + 8px + var(--home) + .5 * var(--free) - var(--tall)); height: auto;
   }
   .steps__stage { display: grid; }
-  .step { grid-area: 1 / 1; position: relative; inset: auto; display: block; padding: calc(var(--bar) + 44px + 8px + .15 * var(--free)) var(--g) calc(var(--r-xl) + var(--low)); }
+  .step { grid-area: 1 / 1; position: relative; inset: auto; display: block; padding: var(--at) var(--g) calc(var(--r-xl) + var(--low) + 44px + 8px + .15 * var(--free)); } /* снизу — место под кнопки шагов */
   .step__card { position: relative; display: block; width: min(100%, 400px); height: var(--card); margin: 0 auto; border-radius: var(--r-l); overflow: hidden; background: #E9E6DE; color: var(--ink); } /* пока фото грузится, карточка уже видна, и текст читается */
   .step__img { position: absolute; inset: 0; width: auto; height: auto; min-height: 0; border-radius: 0; aspect-ratio: auto; overflow: visible; }
   .step__img img { object-position: 50% 0; }
@@ -870,7 +870,7 @@ html:not(.js) .more__btn { display: none; }
   .step__n, .step h3 { display: none; }
   .step p { display: inline; max-width: none; margin: 0; font-size: inherit; line-height: inherit; color: var(--ink); }
   .step p + p::before { content: " "; }
-  .steps__tabs { top: var(--bar); bottom: auto; gap: 6px; }
+  .steps__tabs { gap: 6px; }
   .step-tab { height: 44px; }
   .step-tab__text { padding: 0 18px 0 var(--tp); }
   .step-tab__ico svg { width: 31px; height: 31px; }

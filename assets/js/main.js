@@ -406,13 +406,16 @@
 
     // кромка тёмного блока или следующего за ним у самого верха экрана: размытие под шапкой гаснет, уехала — появляется.
     // Кромка самих шагов — значит, они стоят в экране: гаснет и размытие под кнопкой, рядом с ней их переключатель
+    // На телефоне переключатель стоит у самой кнопки, поэтому размытие под ней ждёт, пока он не уйдёт из нижней части экрана
     const edges = new Set(), marks = $$('[data-edge]');
+    let near = false;
+    const calm = () => { nav.classList.toggle('is-still', edges.size > 0); nav.classList.toggle('is-stand', edges.has(marks[0]) || (near && !isDesk())); };
     const still = new IntersectionObserver((list) => {
       list.forEach((en) => { if (en.isIntersecting) edges.add(en.target); else edges.delete(en.target); });
-      nav.classList.toggle('is-still', edges.size > 0);
-      nav.classList.toggle('is-stand', edges.has(marks[0]));
+      calm();
     }, { rootMargin: '0px 0px -92% 0px' });
     marks.forEach((el) => still.observe(el));
+    new IntersectionObserver(([en]) => { near = en.isIntersecting; calm(); }, { rootMargin: '-72% 0px 0px 0px' }).observe($('[data-steps-tabs]'));
 
     // плавно на новое место, когда причина не прокрутка
     let gliding = 0;
@@ -794,13 +797,13 @@
           e.preventDefault(); manual(now + d); tabs[now].focus();
         });
       });
-      // прогресс идёт, только пока блок на экране, а на телефоне — пока видны сами кнопки: они сверху, и если человек
-      // пролистал ниже и читает текст, шаг под ним не сменится. При «уменьшить движение» шаги меняются лишь по клику
+      // прогресс идёт, только пока блок на экране, а на телефоне — пока видны кнопки и описание над ними: сверху 64px шапки
+      // и 170px описания, снизу 72px кнопки доступа. При «уменьшить движение» шаги меняются лишь по клику
       if (!reduce) {
         sec.classList.add('is-auto', 'is-paused');
         sec.addEventListener('animationend', (e) => { if (e.animationName === 'step-fill') show(now + 1); });
         const part = isDesk() ? 0.45 : 0.8;
-        new IntersectionObserver(([en]) => sec.classList.toggle('is-paused', en.intersectionRatio < part), { threshold: [0, part, 0.95], rootMargin: isDesk() ? '0px' : '-64px 0px 0px 0px' }).observe(isDesk() ? sec : strip);
+        new IntersectionObserver(([en]) => sec.classList.toggle('is-paused', en.intersectionRatio < part), { threshold: [0, part, 0.95], rootMargin: isDesk() ? '0px' : '-234px 0px -72px 0px' }).observe(isDesk() ? sec : strip);
       }
       // фото всех шагов — заранее, чтобы первая смена была без загрузки на глазах (на телефоне — вместе с их мягкими копиями)
       new IntersectionObserver(([en], ob) => {
