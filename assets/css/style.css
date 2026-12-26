@@ -517,12 +517,13 @@ html.boot.boot-fast { background: var(--milk); }
 .step:nth-child(3) { background: #37402A; }
 .step:nth-child(4) { background: #4F5A30; }
 .step.is-active { z-index: 1; opacity: 1; visibility: visible; transition: opacity .55s ease, visibility 0s; }
+.step__card { display: contents; } .step__haze { display: none; } /* карточка с размытием — только на телефоне */
 .step__copy { max-width: 720px; container-type: inline-size; }
 .step__n { display: block; margin-bottom: clamp(10px, 2vh, 18px); font-size: 16px; font-weight: 500; color: var(--lime); }
 .step h3 { font-size: clamp(40px, min(12.2cqi, 11vh), 88px); line-height: .92; }
 .step p { max-width: 34ch; margin-top: clamp(14px, 2.6vh, 26px); font-size: clamp(17px, 1.4vw, 21px); line-height: 1.5; color: rgba(247, 245, 236, .86); }
 .step__img { height: min(calc(var(--vh) - 258px), 780px); min-height: 340px; aspect-ratio: 4 / 5; border-radius: var(--r-l); overflow: hidden; }
-/* Фото всегда целиком: рамка 4:5, как сам снимок. На телефоне свой кадр (-phone): снимок сверху, под ним запас ровного стола —
+/* Фото всегда целиком: рамка 4:5, как сам снимок. На телефоне свой кадр (-card): снимок сверху, под ним запас ровного стола —
    там лежит текст, а рамка отрезает только этот запас */
 .step__img picture { display: contents; }
 .step__img img { width: 100%; height: 100%; object-fit: cover; }
@@ -575,7 +576,7 @@ html.boot.boot-fast { background: var(--milk); }
 .why__title { max-width: var(--wrap); margin: 0 auto clamp(28px, 5vh, 52px); font-size: clamp(46px, min(6vw, 10vh), 104px); }
 .why__title em { color: var(--olive); }
 .why__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: var(--wrap); margin: 0 auto; }
-/* одна карточка — одна мысль. Фото слева и целиком (4:5), справа заголовок сверху и текст снизу, вровень с краями фото */
+/* одна карточка — одна мысль. Фото слева и целиком (3:4), справа заголовок сверху и текст снизу, вровень с краями фото */
 .why__card { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 47fr) minmax(0, 53fr); column-gap: 26px; padding: 12px 22px 12px 12px; border-radius: var(--r-xl); }
 .why__img { grid-row: 1 / 3; width: 100%; border-radius: 30px; }
 .why__card h3 { margin-top: 18px; font-size: clamp(33px, 3vw, 42px); }
@@ -843,27 +844,36 @@ html:not(.js) .more__btn { display: none; }
   .is-first .haze--top i,
   :is(.is-first, .is-past):not(.ck-over) .nav:not(.is-stand) ~ .dock:not(.is-away):not(.is-foot) ~ .haze--low i { opacity: 1; visibility: visible; transition: opacity .35s, visibility 0s; }
 
-  /* шаги: всё на одном экране — кнопки с прогрессом, под ними фото, описание внутри фото на тёмной размытой подложке.
-     У всех четырёх фото один размер: --fh — высота от кнопок шагов до кнопки доступа, но не выше 3:2 к ширине */
-  .steps { --tw: 48px; --low: calc(var(--dock) + 10px + var(--home)); --bar: calc(10px + var(--nav-h) + 12px); --fh: clamp(300px, var(--vh) - var(--bar) - 56px - var(--low), (100vw - 2 * var(--g)) * 1.5); display: grid; height: auto; min-height: calc(var(--vh) + var(--r-xl)); }
+  /* шаги: кнопки, под ними карточка одной высоты на всех телефонах (--card). Еда занимает её целиком, описание лежит внизу на
+     чистом размытии. Размыта не страница под текстом, а сама картинка: .step__haze — мягкие копии того же фото (soft-a слабее,
+     soft-b сильнее и с каплей молока), они проявляются под текстом через маски. Так подложка одинаковая во всех браузерах и
+     ничего не стоит при прокрутке. Столы на фото светлые, поэтому текст тёмный: тёмная подложка давала на них серую муть.
+     На 664px (айфон с панелями браузера) всё встаёт ровно в экран. До 760px лишнее место (--free) делят отступы, карточка не
+     растёт. Выше (--tall) блок уже не тянется на весь экран: сразу под карточкой начинается следующий, и кнопка доступа целиком
+     стоит на нём, а не на границе двух цветов */
+  .steps {
+    --tw: 46px; --card: 460px; --tall: clamp(0px, 99 * (var(--vh) - 760px), 44px); --free: max(0px, min(var(--vh), 760px) - 664px - 9 * var(--tall));
+    --bar: calc(10px + var(--nav-h) + 8px + .35 * var(--free)); --low: calc(var(--dock) + 8px + var(--home) + .5 * var(--free) - var(--tall)); height: auto;
+  }
   .steps__stage { display: grid; }
-  .step { grid-area: 1 / 1; position: relative; inset: auto; grid-template: var(--fh) / min(100%, var(--fh) * .82); justify-content: center; align-content: center; gap: 0; padding: calc(var(--bar) + 56px) var(--g) calc(var(--r-xl) + var(--low)); }
-  .step__img, .step__copy { grid-area: 1 / 1; }
-  .step__img { width: 100%; height: 100%; min-height: 0; aspect-ratio: auto; }
+  .step { grid-area: 1 / 1; position: relative; inset: auto; display: block; padding: calc(var(--bar) + 44px + 8px + .15 * var(--free)) var(--g) calc(var(--r-xl) + var(--low)); }
+  .step__card { position: relative; display: block; width: min(100%, 400px); height: var(--card); margin: 0 auto; border-radius: var(--r-l); overflow: hidden; }
+  .step__img { position: absolute; inset: 0; width: auto; height: auto; min-height: 0; border-radius: 0; aspect-ratio: auto; overflow: visible; }
   .step__img img { object-position: 50% 0; }
-  .step__copy { position: relative; isolation: isolate; align-self: end; padding: 56px 17px 16px; font-size: 15px; line-height: 1.42; }
-  .step__copy::before, .step__copy::after { content: ""; position: absolute; z-index: -1; inset: 0 -1px -1px; border-radius: 0 0 var(--r-l) var(--r-l); -webkit-mask-image: var(--m); mask-image: var(--m); } /* первая строка — уже на полной подложке */
-  .step__copy::before { --m: linear-gradient(transparent, #000 38px); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-  .step__copy::after { --m: linear-gradient(transparent 5px, #000 56px); background: rgba(22, 26, 12, .62); -webkit-backdrop-filter: blur(15px); backdrop-filter: blur(15px); }
-  .no-haze .step__copy::before, .no-haze .step__copy::after { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .step__copy { --ramp: 48px; position: absolute; z-index: 1; inset: auto 0 0; padding: var(--ramp) 16px 15px; font-size: 14px; line-height: 1.4; text-wrap: pretty; } /* --ramp — на каком расстоянии над текстом размытие набирает силу */
+  .step:nth-child(2) .step__copy { --ramp: 27px; } /* список покупок должен читаться почти до самого текста */
+  .step__haze { position: absolute; z-index: -1; inset: 0; display: block; }
+  .step__haze i { --m: linear-gradient(transparent var(--from), #000 var(--to)); position: absolute; inset: 0; overflow: hidden; -webkit-mask-image: var(--m); mask-image: var(--m); }
+  .step__haze i:nth-child(1) { --from: 0px; --to: calc(.55 * var(--ramp)); }
+  .step__haze i:nth-child(2) { --from: calc(.2 * var(--ramp)); --to: calc(1.05 * var(--ramp)); background: #E9E6DE; }
+  .step__haze img { position: absolute; left: 0; bottom: 0; width: 100%; height: var(--card); object-fit: cover; object-position: 50% 0; } /* тот же кадр, что у фото */
   .step__n, .step h3 { display: none; }
-  .step p { display: inline; max-width: none; margin: 0; font-size: inherit; line-height: inherit; color: var(--milk); }
+  .step p { display: inline; max-width: none; margin: 0; font-size: inherit; line-height: inherit; color: var(--ink); }
   .step p + p::before { content: " "; }
-  .steps__tabs { top: var(--bar); bottom: auto; }
-  .steps__tabs { gap: 6px; }
-  .step-tab { height: 46px; }
+  .steps__tabs { top: var(--bar); bottom: auto; gap: 6px; }
+  .step-tab { height: 44px; }
   .step-tab__text { padding: 0 18px 0 var(--tp); }
-  .step-tab__ico svg { width: 32px; height: 32px; }
+  .step-tab__ico svg { width: 31px; height: 31px; }
 
   .app { scroll-margin-top: calc(var(--under) - var(--pad)); }
   .app__scene { --u: 1cqi; }
@@ -971,7 +981,7 @@ html:not(.js) .more__btn { display: none; }
 /* скрипты не загрузились: шаги идут списком, всё видно */
 html:not(.js) .hero { height: auto; }
 html:not(.js) .steps { height: auto; margin-top: 0; }
-html:not(.js) .step { position: relative; opacity: 1; visibility: visible; }
+html:not(.js) .step { grid-area: auto; position: relative; opacity: 1; visibility: visible; }
 html:not(.js) .steps__tabs { display: none; }
 
 @media (prefers-reduced-motion: reduce) {

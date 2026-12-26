@@ -802,11 +802,11 @@
         const part = isDesk() ? 0.45 : 0.8;
         new IntersectionObserver(([en]) => sec.classList.toggle('is-paused', en.intersectionRatio < part), { threshold: [0, part, 0.95], rootMargin: isDesk() ? '0px' : '-64px 0px 0px 0px' }).observe(isDesk() ? sec : strip);
       }
-      // фото всех шагов — заранее, чтобы первая смена была без загрузки на глазах
+      // фото всех шагов — заранее, чтобы первая смена была без загрузки на глазах (на телефоне — вместе с их мягкими копиями)
       new IntersectionObserver(([en], ob) => {
         if (!en.isIntersecting) return;
         ob.disconnect();
-        $$('.step__img img', sec).forEach((im) => { im.loading = 'eager'; if (im.decode) im.decode().catch(() => {}); });
+        $$(isDesk() ? '.step__img img' : '.step__card img', sec).forEach((im) => { im.loading = 'eager'; if (im.decode) im.decode().catch(() => {}); });
       }, { rootMargin: '120% 0px' }).observe(sec);
       swipe($('[data-steps-stage]', sec), { end: (dx, quick) => { if (Math.abs(dx) > 50 || quick) manual(now + (dx < 0 ? 1 : -1)); } });
     }
