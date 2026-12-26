@@ -561,7 +561,7 @@ html.boot.boot-fast { background: var(--milk); }
 .app__title { font-size: calc(10 * var(--u)); line-height: .95; text-align: center; white-space: nowrap; }
 .app__title em { display: block; color: var(--olive); }
 .app__gap { display: inline-block; width: calc(22 * var(--u)); }
-.app__card { position: relative; height: calc(38.9 * var(--u)); margin-top: calc(2.4 * var(--u)); border-radius: var(--r-xl); overflow: hidden; background: #7B8847; color: var(--milk); }
+.app__card { position: relative; height: calc(38.9 * var(--u)); margin-top: calc(2.4 * var(--u)); border-radius: var(--r-xl); overflow: hidden; background: #66723D; color: var(--milk); }
 /* тень под текстом — в самой картинке: полупрозрачный градиент поверх неё впервые собирался видеокартой 0,4 с, и прокрутка замирала */
 .app__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
 .app__copy { position: absolute; z-index: 1; left: calc(3.2 * var(--u)); bottom: calc(3 * var(--u)); width: min(27ch, 28 * var(--u)); font-size: clamp(15px, 1.42 * var(--u), 18px); }
@@ -857,7 +857,7 @@ html:not(.js) .more__btn { display: none; }
   }
   .steps__stage { display: grid; }
   .step { grid-area: 1 / 1; position: relative; inset: auto; display: block; padding: calc(var(--bar) + 44px + 8px + .15 * var(--free)) var(--g) calc(var(--r-xl) + var(--low)); }
-  .step__card { position: relative; display: block; width: min(100%, 400px); height: var(--card); margin: 0 auto; border-radius: var(--r-l); overflow: hidden; }
+  .step__card { position: relative; display: block; width: min(100%, 400px); height: var(--card); margin: 0 auto; border-radius: var(--r-l); overflow: hidden; background: #E9E6DE; color: var(--ink); } /* пока фото грузится, карточка уже видна, и текст читается */
   .step__img { position: absolute; inset: 0; width: auto; height: auto; min-height: 0; border-radius: 0; aspect-ratio: auto; overflow: visible; }
   .step__img img { object-position: 50% 0; }
   .step__copy { --ramp: 48px; position: absolute; z-index: 1; inset: auto 0 0; padding: var(--ramp) 16px 15px; font-size: 14px; line-height: 1.4; text-wrap: pretty; } /* --ramp — на каком расстоянии над текстом размытие набирает силу */
