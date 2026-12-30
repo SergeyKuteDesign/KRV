@@ -79,7 +79,7 @@
   const media = $('[data-hero-media]'), video = $('[data-hero-video]');
   let videoOn = false, inView = true, warming = false; // warming — идёт прогрев сцены под заставкой
   const playVideo = () => { if (!videoOn || !inView) return; const p = video.play(); if (p && p.catch) p.catch(() => {}); };
-  video.addEventListener('playing', () => media.classList.add('is-playing'), { once: true });
+  if (video) video.addEventListener('playing', () => media.classList.add('is-playing'), { once: true });
   const loadVideo = () => new Promise((done) => {
     if (videoOn) { done(); return; }
     videoOn = true;
@@ -95,7 +95,7 @@
   const net = navigator.connection || {};
   const eager = !net.saveData && !/2g/.test(net.effectiveType || '');
 
-  start().catch((err) => { console.error(err); if (window.krvFail) krvFail(); });
+  (video ? start() : init()).catch((err) => { console.error(err); if (window.krvFail) krvFail(); });
 
   async function start() {
     if (late) root.classList.add('js');
@@ -187,15 +187,6 @@
     const rsheet = $('[data-rsheet]');
     const lb = $('[data-lb-modal]');
     const hero = $('[data-hero]');
-    const heroSticky = $('[data-hero-sticky]');
-    const frame = $('[data-hero-frame]');
-    const shade = $('[data-hero-shade]');
-    const content = $('[data-hero-content]');
-    const ctaSlot = $('[data-cta-slot]');
-    const floats = $$('[data-float]');
-    const statement = $('[data-statement]');
-    const [eyebrow, title, lead] = ['.hero__eyebrow', '.hero__title', '.hero__lead'].map((s) => $(s, content));
-    const [hazeTop, hazeLow] = $$('body > .haze'), [inTop, inLow] = $$('.haze--in');
     let menuOpen = false, accessOpen = false, rOpen = false, lbOpen = false;
 
     // пока открыто окно, страница под ним не листается (место под полосу прокрутки остаётся —
@@ -206,6 +197,49 @@
       root.classList.toggle('is-dark', lbOpen);
     };
 
+    let docked = !hero, up = 0;
+    if (!hero) {
+      // На внутренних страницах кнопка всегда внизу, без первого экрана и его прогрева.
+      root.classList.add('ready', 'is-past');
+      dock.classList.add('is-ready', 'is-docked');
+      const back = $('[data-back]');
+      back.addEventListener('click', (e) => {
+        if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        if (history.length > 1 && document.referrer && new URL(document.referrer).origin === location.origin) {
+          e.preventDefault();
+          history.back();
+        }
+      });
+      const foot = $('[data-footer]');
+      const tone = () => {
+        const light = foot.getBoundingClientRect().top <= dock.offsetTop + dock.offsetHeight / 2 - up;
+        dock.classList.toggle('is-light', light);
+        dock.classList.toggle('is-foot', light);
+      };
+      window.addEventListener('scroll', tone, passive);
+      window.addEventListener('resize', tone);
+      window.addEventListener('krv:ck', ({ detail }) => {
+        up = detail;
+        document.body.style.setProperty('--up', -up + 'px');
+        document.body.classList.toggle('dock-hidden', dock.offsetTop - up < nav.offsetTop + nav.offsetHeight + 12);
+        tone();
+      });
+      tone();
+      controls();
+      tariffs();
+      maker();
+      return;
+    }
+
+    const heroSticky = $('[data-hero-sticky]');
+    const frame = $('[data-hero-frame]');
+    const shade = $('[data-hero-shade]');
+    const content = $('[data-hero-content]');
+    const ctaSlot = $('[data-cta-slot]');
+    const floats = $$('[data-float]');
+    const statement = $('[data-statement]');
+    const [eyebrow, title, lead] = ['.hero__eyebrow', '.hero__title', '.hero__lead'].map((s) => $(s, content));
+    const [hazeTop, hazeLow] = $$('body > .haze'), [inTop, inLow] = $$('.haze--in');
     /* =====================================================
        HERO-сцена: видео → карточка → улетает → фраза и текст
        Карточка — один блок со скруглением, двигается только его transform: ничего не перерисовывается,
@@ -283,8 +317,8 @@
 
     // кнопка: в hero её двигает JS (от верха кадра), внизу экрана — CSS (bottom), чтобы
     // она ехала вместе с панелью браузера и не «телепортировалась» после resize
-    let docked = false, first = null; // first — карточка с видео ещё под шапкой
-    let up = 0, dockY = 0; // up — на сколько она поднята над окном cookie, dockY — где стоит на первом экране
+    let first = null; // first — карточка с видео ещё под шапкой
+    let dockY = 0; // up — на сколько она поднята над окном cookie, dockY — где стоит на первом экране
     const lowest = (n) => H.vh - H.dockH - DOCK_GAP - H.safe - n; // верх кнопки, когда она внизу экрана или над окном
     /* окно cookie закрыло низ первого экрана: текст поднимается вместе с кнопкой. Закрыл бы лицо — подзаголовок
        прячется, и заголовок встаёт сразу над кнопкой */
@@ -460,71 +494,7 @@
     };
     checkHaze();
 
-    /* =====================================================
-       МЕНЮ: только по клику, панель вытекает из шапки
-       ===================================================== */
-    const menuFlow = liquid({ pill: nav, panel: menu, dir: 1, neck: 22, from: burger, top: () => nav.offsetTop, parts: $$('a', menu) });
-    let menuY = 0;
-    function setMenu(on) {
-      if (on === menuOpen) return;
-      menuOpen = on;
-      menuY = scrollY;
-      menu.inert = !on;
-      burger.setAttribute('aria-expanded', String(on));
-      $('[data-menu-label]').textContent = on ? 'Закрыть меню' : 'Открыть меню';
-      if (on) { showScrim(); nav.classList.add('is-source'); menu.classList.add('is-open'); menuFlow.open(); }
-      else { hideScrim(); menuFlow.close(() => { menu.classList.remove('is-open'); nav.classList.remove('is-source'); }); }
-    }
-    burger.addEventListener('click', () => setMenu(!menuOpen));
-    document.addEventListener('pointerdown', (e) => { if (menuOpen && !menu.contains(e.target) && !nav.contains(e.target)) setMenu(false); });
-    window.addEventListener('scroll', () => { if (menuOpen && Math.abs(scrollY - menuY) > 80) setMenu(false); }, passive);
-
-    /* ---------- окна: затемнение и общие ходы ---------- */
-    const showScrim = () => { const from = scrim.hidden ? 0 : cur(scrim).opacity; scrim.hidden = false; scrim.style.opacity = 1; play(scrim, [{ opacity: from }, { opacity: 1 }], 300, 'ease'); };
-    const hideScrim = () => play(scrim, [{ opacity: cur(scrim).opacity }, { opacity: 0 }], 250, 'ease', () => { scrim.style.opacity = ''; if (!accessOpen && !rOpen && !menuOpen) scrim.hidden = true; });
-    scrim.addEventListener('click', () => { closeAccess(); closeReviews(); });
-
-    /* ---------- окно доступа: вытекает из кнопки, и она же его закрывает ---------- */
-    const accessFlow = liquid({
-      pill: dock, panel: access, dir: -1, neck: 34, top: () => (docked ? dock.offsetTop : dockY),
-      parts: [...$$('.access__title, .term-switch, .offer, .access__note', access)].reverse(),
-    });
-    // окно стоит над кнопкой, где бы она сейчас ни была: на первом экране — на своём месте, дальше — внизу
-    const placeAccess = () => {
-      const top = accessFlow.top();
-      access.style.bottom = (innerHeight - top + 8).toFixed(1) + 'px';
-      access.style.maxHeight = (top - 20).toFixed(1) + 'px';
-    };
-    function openAccess() {
-      if (accessOpen) return;
-      setMenu(false);
-      const fresh = access.hidden;
-      accessOpen = true; syncLock(); showScrim();
-      dock.setAttribute('aria-expanded', 'true');
-      access.hidden = false;
-      // кнопка спрятана (идут тарифы) или поднята над окном cookie — сначала она встаёт на своё место внизу
-      const back = fresh && (up > 0 || (docked && dock.classList.contains('is-away')));
-      dock.classList.add('is-source');
-      if (raf) follow(true); // сцена ещё догоняет прокрутку: ставим её на место, чтобы кнопка не уехала из-под окна
-      if (up) glide();
-      if (fresh) { access.scrollTop = 0; placeAccess(); }
-      accessFlow.open(back ? 240 : 40); // 40 мс кнопка светлеет
-      setTimeout(() => { if (accessOpen) $('.sheet__close', access).focus({ preventScroll: true }); }, 250);
-    }
-    function closeAccess() {
-      if (!accessOpen) return Promise.resolve();
-      accessOpen = false;
-      dock.setAttribute('aria-expanded', 'false');
-      hideScrim();
-      return new Promise((res) => accessFlow.close(() => {
-        dock.classList.remove('is-source'); access.hidden = true;
-        if (up) glide();
-        syncLock(); res();
-      }));
-    }
-    dock.addEventListener('click', () => { if (accessOpen) closeAccess(); else openAccess(); });
-    window.addEventListener('resize', () => { if (accessOpen) { placeAccess(); accessFlow.measure(); } if (menuOpen) menuFlow.measure(); });
-    $('[data-close]', access).addEventListener('click', () => closeAccess());
+    const { menuFlow, accessFlow, placeAccess, showScrim, hideScrim, setMenu, openAccess, closeAccess } = controls();
 
     /* =====================================================
        Все отзывы — боттом-шит с колонками
@@ -661,26 +631,6 @@
       },
     });
 
-    /* ---------- клавиатура: Esc закрывает верхнее окно, Tab не уходит под него ---------- */
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        if (lbOpen) closeLb();
-        else if (menuOpen) { setMenu(false); burger.focus({ preventScroll: true }); }
-        else { closeAccess(); closeReviews(); }
-        return;
-      }
-      if (lbOpen && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); const d = e.key === 'ArrowRight' ? 1 : -1; showShot(lbI + d, d); return; }
-      if (e.key !== 'Tab') return;
-      const box = lbOpen ? lb : accessOpen ? access : rOpen ? rsheet : null;
-      if (!box) return;
-      const list = $$('a[href], button:not([disabled]), [tabindex="0"]', box).filter((el) => el.offsetParent !== null);
-      if (!list.length) return;
-      const first = list[0], end = list[list.length - 1], a = document.activeElement;
-      if (!box.contains(a)) { e.preventDefault(); first.focus(); }
-      else if (e.shiftKey && a === first) { e.preventDefault(); end.focus(); }
-      else if (!e.shiftKey && a === end) { e.preventDefault(); first.focus(); }
-    });
-
     /* ---------- свайп влево/вправо (вертикальный жест остаётся прокрутке) ---------- */
     function swipe(el, { start: begin, move, end }) {
       let x0 = 0, y0 = 0, dx = 0, t0 = 0, id = null, on = false;
@@ -749,7 +699,6 @@
       handle.addEventListener('pointerup', mend);
       handle.addEventListener('pointercancel', mend);
     }
-    draggable(access, closeAccess, access, accessFlow);
     draggable(rsheet, closeReviews, rbody);
 
     /* ---------- якоря ---------- */
@@ -815,43 +764,7 @@
     }
     await pause();
 
-    /* ---------- ТАРИФЫ ----------
-       Источник цен и ссылок — data-атрибуты карточек [data-tariff] в #pricing.
-       Срок общий для блока и окна «Выбери доступ»; у каждого тарифа своя кнопка, она ведёт сразу в Telegram-бота. */
-    {
-      const box = $('[data-tariffs]'), sheet = $('[data-sheet-tariffs]');
-      const cards = $$('[data-tariff]', box), offers = $$('[data-offer]', sheet);
-      const TERM = { year: 'год', q: '3\u00A0месяца' };
-      const rub = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00A0') + '\u00A0₽';
-      let term = 'year';
-      const put = (el, d) => {
-        const price = rub(d[term + 'Price']), pay = $('[data-pay]', el);
-        $('[data-price]', el).textContent = price;
-        $('[data-part]', el).textContent = (d[term + 'Price'] / 4).toFixed(2).replace('.', ',').replace(',00', '') + '\u00A0₽'; // «Долями»: четыре равных платежа
-        pay.href = d[term + 'Href'];
-        pay.setAttribute('aria-label', `Оплатить в Telegram ${price}: ${TERM[term]}, ${d.name.toLowerCase()}`);
-      };
-      const render = () => {
-        [box, sheet].forEach((sc) => $$('[data-term-btn]', sc).forEach((b) => {
-          const on = b.dataset.termBtn === term;
-          b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1;
-        }));
-        cards.forEach((c) => put(c, c.dataset));
-        offers.forEach((o) => put(o, cards.find((c) => c.dataset.tariff === o.dataset.offer).dataset));
-      };
-      [box, sheet].forEach((sc) => {
-        $$('[data-term-btn]', sc).forEach((b) => b.addEventListener('click', () => { term = b.dataset.termBtn; render(); }));
-        // стрелки переключают радиогруппу, как у нативных радио
-        $$('[role="radiogroup"]', sc).forEach((g) => g.addEventListener('keydown', (e) => {
-          const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-          if (!d) return;
-          e.preventDefault();
-          const items = $$('[role="radio"]', g), n = items[(items.indexOf(document.activeElement) + d + items.length) % items.length];
-          n.click(); n.focus();
-        }));
-      });
-      render();
-    }
+    tariffs();
 
     /* ---------- КАРУСЕЛИ НА ТЕЛЕФОНЕ ----------
        Листает сам браузер (scroll-snap). Скрипт смотрит, сколько пролистано, и ведёт за пальцем точки под лентой. */
@@ -1031,16 +944,7 @@
       new IntersectionObserver(([en]) => { window[en.isIntersecting ? 'addEventListener' : 'removeEventListener']('scroll', fade, passive); fade(); }).observe($('#reviews'));
     }
 
-    /* ---------- плашка дизайнера в подвале: видео аватара грузится и играет, только когда подвал рядом ---------- */
-    {
-      const ava = $('[data-maker]');
-      if (!reduce && eager) new IntersectionObserver(([en]) => {
-        if (!en.isIntersecting) { ava.pause(); return; }
-        if (!ava.src) ava.src = ava.dataset.src;
-        const p = ava.play();
-        if (p) p.catch(() => {});
-      }, { rootMargin: '200px 0px' }).observe(ava);
-    }
+    maker();
 
     /* ---------- ленты: собираем, только когда блок близко ---------- */
     new IntersectionObserver(([en], ob) => { if (en.isIntersecting) { ob.disconnect(); initRibbons(); } }, { rootMargin: '100% 0px' }).observe($('[data-ribbons]'));
@@ -1162,6 +1066,150 @@
         evs.forEach((ev) => window.addEventListener(ev, go, passive));
       },
     };
+
+    function controls() {
+      /* =====================================================
+         МЕНЮ: только по клику, панель вытекает из шапки
+         ===================================================== */
+      const menuFlow = liquid({ pill: nav, panel: menu, dir: 1, neck: 22, from: burger, top: () => nav.offsetTop, parts: $$('a', menu) });
+      let menuY = 0;
+      function setMenu(on) {
+        if (on === menuOpen) return;
+        menuOpen = on;
+        menuY = scrollY;
+        menu.inert = !on;
+        burger.setAttribute('aria-expanded', String(on));
+        $('[data-menu-label]').textContent = on ? 'Закрыть меню' : 'Открыть меню';
+        if (on) { showScrim(); nav.classList.add('is-source'); menu.classList.add('is-open'); menuFlow.open(); }
+        else { hideScrim(); menuFlow.close(() => { menu.classList.remove('is-open'); nav.classList.remove('is-source'); }); }
+      }
+      burger.addEventListener('click', () => setMenu(!menuOpen));
+      document.addEventListener('pointerdown', (e) => { if (menuOpen && !menu.contains(e.target) && !nav.contains(e.target)) setMenu(false); });
+      window.addEventListener('scroll', () => { if (menuOpen && Math.abs(scrollY - menuY) > 80) setMenu(false); }, passive);
+
+      /* ---------- окна: затемнение и общие ходы ---------- */
+      const showScrim = () => { const from = scrim.hidden ? 0 : cur(scrim).opacity; scrim.hidden = false; scrim.style.opacity = 1; play(scrim, [{ opacity: from }, { opacity: 1 }], 300, 'ease'); };
+      const hideScrim = () => play(scrim, [{ opacity: cur(scrim).opacity }, { opacity: 0 }], 250, 'ease', () => { scrim.style.opacity = ''; if (!accessOpen && !rOpen && !menuOpen) scrim.hidden = true; });
+      scrim.addEventListener('click', () => { closeAccess(); closeReviews(); });
+
+      /* ---------- окно доступа: вытекает из кнопки, и она же его закрывает ---------- */
+      const accessFlow = liquid({
+        pill: dock, panel: access, dir: -1, neck: 34, top: () => (docked ? dock.offsetTop : dockY),
+        parts: [...$$('.access__title, .term-switch, .offer, .access__note', access)].reverse(),
+      });
+      // окно стоит над кнопкой, где бы она сейчас ни была: на первом экране — на своём месте, дальше — внизу
+      const placeAccess = () => {
+        const top = accessFlow.top();
+        access.style.bottom = (innerHeight - top + 8).toFixed(1) + 'px';
+        access.style.maxHeight = (top - 20).toFixed(1) + 'px';
+      };
+      function openAccess() {
+        if (accessOpen) return;
+        setMenu(false);
+        const fresh = access.hidden;
+        accessOpen = true; syncLock(); showScrim();
+        dock.setAttribute('aria-expanded', 'true');
+        access.hidden = false;
+        // кнопка спрятана (идут тарифы) или поднята над окном cookie — сначала она встаёт на своё место внизу
+        const back = fresh && (up > 0 || (docked && dock.classList.contains('is-away')));
+        dock.classList.add('is-source');
+        if (hero && raf) follow(true); // сцена ещё догоняет прокрутку: ставим её на место, чтобы кнопка не уехала из-под окна
+        if (hero && up) glide();
+        if (fresh) { access.scrollTop = 0; placeAccess(); }
+        accessFlow.open(back ? 240 : 40); // 40 мс кнопка светлеет
+        setTimeout(() => { if (accessOpen) $('.sheet__close', access).focus({ preventScroll: true }); }, 250);
+      }
+      function closeAccess() {
+        if (!accessOpen) return Promise.resolve();
+        accessOpen = false;
+        dock.setAttribute('aria-expanded', 'false');
+        hideScrim();
+        return new Promise((res) => accessFlow.close(() => {
+          dock.classList.remove('is-source'); access.hidden = true;
+          if (hero && up) glide();
+          syncLock();
+          if (access.contains(document.activeElement) || document.activeElement === document.body) dock.focus({ preventScroll: true });
+          res();
+        }));
+      }
+      dock.addEventListener('click', () => { if (accessOpen) closeAccess(); else openAccess(); });
+      window.addEventListener('resize', () => { if (accessOpen) { placeAccess(); accessFlow.measure(); } if (menuOpen) menuFlow.measure(); });
+      $('[data-close]', access).addEventListener('click', () => closeAccess());
+
+      /* ---------- клавиатура: Esc закрывает верхнее окно, Tab не уходит под него ---------- */
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (lbOpen) closeLb();
+          else if (menuOpen) { setMenu(false); burger.focus({ preventScroll: true }); }
+          else { closeAccess(); closeReviews(); }
+          return;
+        }
+        if (lbOpen && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); const d = e.key === 'ArrowRight' ? 1 : -1; showShot(lbI + d, d); return; }
+        if (e.key !== 'Tab') return;
+        const box = lbOpen ? lb : accessOpen ? access : rOpen ? rsheet : null;
+        if (!box) return;
+        const list = $$('a[href], button:not([disabled]), [tabindex="0"]', box).filter((el) => el.offsetParent !== null);
+        if (!list.length) return;
+        const first = list[0], end = list[list.length - 1], a = document.activeElement;
+        if (!box.contains(a)) { e.preventDefault(); first.focus(); }
+        else if (e.shiftKey && a === first) { e.preventDefault(); end.focus(); }
+        else if (!e.shiftKey && a === end) { e.preventDefault(); first.focus(); }
+      });
+
+      draggable(access, closeAccess, access, accessFlow);
+      return { menuFlow, accessFlow, placeAccess, showScrim, hideScrim, setMenu, openAccess, closeAccess };
+    }
+
+    /* ---------- ТАРИФЫ ----------
+       Источник цен и ссылок — data-атрибуты карточек [data-tariff] в #pricing.
+       Срок общий для блока и окна «Выбери доступ»; у каждого тарифа своя кнопка, она ведёт сразу в Telegram-бота. */
+    function tariffs() {
+      const box = $('[data-tariffs]'), sheet = $('[data-sheet-tariffs]');
+      const offers = $$('[data-offer]', sheet);
+      const cards = box ? $$('[data-tariff]', box) : [];
+      const groups = [box, sheet].filter(Boolean);
+      const TERM = { year: 'год', q: '3\u00A0месяца' };
+      const rub = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00A0') + '\u00A0₽';
+      let term = 'year';
+      const put = (el, d) => {
+        const price = rub(d[term + 'Price']), pay = $('[data-pay]', el);
+        $('[data-price]', el).textContent = price;
+        $('[data-part]', el).textContent = (d[term + 'Price'] / 4).toFixed(2).replace('.', ',').replace(',00', '') + '\u00A0₽'; // «Долями»: четыре равных платежа
+        pay.href = d[term + 'Href'];
+        pay.setAttribute('aria-label', `Оплатить в Telegram ${price}: ${TERM[term]}, ${d.name.toLowerCase()}`);
+      };
+      const render = () => {
+        groups.forEach((sc) => $$('[data-term-btn]', sc).forEach((b) => {
+          const on = b.dataset.termBtn === term;
+          b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1;
+        }));
+        cards.forEach((c) => put(c, c.dataset));
+        offers.forEach((o) => put(o, box ? cards.find((c) => c.dataset.tariff === o.dataset.offer).dataset : o.dataset));
+      };
+      groups.forEach((sc) => {
+        $$('[data-term-btn]', sc).forEach((b) => b.addEventListener('click', () => { term = b.dataset.termBtn; render(); }));
+        // стрелки переключают радиогруппу, как у нативных радио
+        $$('[role="radiogroup"]', sc).forEach((g) => g.addEventListener('keydown', (e) => {
+          const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+          if (!d) return;
+          e.preventDefault();
+          const items = $$('[role="radio"]', g), n = items[(items.indexOf(document.activeElement) + d + items.length) % items.length];
+          n.click(); n.focus();
+        }));
+      });
+      render();
+    }
+
+    /* ---------- плашка дизайнера в подвале: видео аватара грузится и играет, только когда подвал рядом ---------- */
+    function maker() {
+      const ava = $('[data-maker]');
+      if (!reduce && eager) new IntersectionObserver(([en]) => {
+        if (!en.isIntersecting) { ava.pause(); return; }
+        if (!ava.src) ava.src = ava.dataset.src;
+        const p = ava.play();
+        if (p) p.catch(() => {});
+      }, { rootMargin: '200px 0px' }).observe(ava);
+    }
   }
 
   /* =====================================================

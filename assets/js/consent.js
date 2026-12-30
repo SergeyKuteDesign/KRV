@@ -13,7 +13,7 @@
   const YM = 115276254; // номер счётчика Яндекс Метрики
   const TAG = `https://mc.yandex.ru/metrika/tag.js?id=${YM}`;
   const KEY = 'cookie-consent', VER = 1, YEAR = 365 * 864e5;
-  const POLICY = 'https://telegra.ph/Politika-obrabotki-personalnyh-dannyh-politika-konfidencialnosti-10-29';
+  const POLICY = '/privacy';
   const root = document.documentElement;
   const hero = document.querySelector('[data-hero]'); // есть только на главной
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -154,7 +154,7 @@
 <div class="ck__main">
   <p>Мы&nbsp;используем файлы cookie и&nbsp;сервисы веб-аналитики для&nbsp;корректной работы сайта, анализа посещаемости и&nbsp;улучшения сервиса.</p>
   <p>Обязательные cookie работают всегда, аналитические&nbsp;— только с&nbsp;твоего согласия.</p>
-  <p>Подробнее&nbsp;— в&nbsp;<a href="/cookies">Согласии на&nbsp;использование файлов cookie</a> и&nbsp;<a href="${POLICY}" target="_blank" rel="noopener">Политике обработки персональных данных</a>.</p>
+  <p>Подробнее&nbsp;— в&nbsp;<a href="/cookies">Согласии на&nbsp;использование файлов cookie</a> и&nbsp;<a href="${POLICY}">Политике обработки персональных данных</a>.</p>
   <div class="ck__row">
     <button class="ck__b ck__b--main" type="button" data-ck="all">Принять все</button>
     <button class="ck__b" type="button" data-ck="min">Только обязательные</button>
@@ -190,7 +190,9 @@
   const fit = () => {
     const phone = window.innerWidth < 768, low = !!hero && !phone && window.innerWidth / 2 - (window.innerHeight - 32) * 0.4 - 28 < 336;
     card.classList.toggle('ck--low', low);
-    over = !!hero && (phone || low);
+    // На внутренних страницах проверяем, осталось ли слева от кнопки «Назад» место под окно.
+    const backButton = document.querySelector('[data-back]');
+    over = hero ? phone || low : !!backButton && (phone || card.offsetLeft + card.offsetWidth + 8 > backButton.offsetLeft);
     root.classList.toggle('ck-over', shown && over);
     tell();
   };

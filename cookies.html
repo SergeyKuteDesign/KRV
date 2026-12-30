@@ -14,96 +14,64 @@
   <link rel="preload" as="font" href="/assets/fonts/noto-cyrillic.woff2" type="font/woff2" crossorigin>
   <link rel="preload" as="font" href="/assets/fonts/geist-cyrillic.woff2" type="font/woff2" crossorigin>
   <link rel="preload" as="font" href="/assets/fonts/geist-lat.woff2" type="font/woff2" crossorigin>
-  <style>
-    @font-face { font-family: "Lobster"; font-display: swap; src: url("/assets/fonts/lobster-logo.woff2") format("woff2"); unicode-range: U+0020, U+0415, U+041E, U+041F, U+0421, U+0422, U+0427, U+042C, U+0435, U+043E, U+043F, U+0441, U+0442, U+044C; }
-    @font-face { font-family: "Noto Serif Display"; font-stretch: 62.5%; font-display: swap; src: url("/assets/fonts/noto-rub.woff2") format("woff2"); unicode-range: U+20BD; }
-    @font-face { font-family: "Noto Serif Display"; font-stretch: 62.5%; font-display: swap; src: url("/assets/fonts/noto-lat.woff2") format("woff2"); unicode-range: U+0020-007E, U+00A0-00BD, U+2009-2026; }
-    @font-face { font-family: "Noto Serif Display"; font-stretch: 62.5%; font-display: swap; src: url("/assets/fonts/noto-cyrillic.woff2") format("woff2"); unicode-range: U+0400-045F; }
-    @font-face { font-family: "Noto Serif Display"; font-style: italic; font-stretch: 62.5%; font-display: swap; src: url("/assets/fonts/noto-italic-lat.woff2") format("woff2"); unicode-range: U+0020-007E, U+00A0-00BD, U+2009-2026; }
-    @font-face { font-family: "Noto Serif Display"; font-style: italic; font-stretch: 62.5%; font-display: swap; src: url("/assets/fonts/noto-italic-cyrillic.woff2") format("woff2"); unicode-range: U+0400-045F; }
-    @font-face { font-family: "Geist"; font-weight: 400 600; font-display: swap; src: url("/assets/fonts/geist-rub.woff2") format("woff2"); unicode-range: U+20BD; }
-    @font-face { font-family: "Geist"; font-weight: 400 600; font-display: swap; src: url("/assets/fonts/geist-lat.woff2") format("woff2"); unicode-range: U+0020-007E, U+00A0-00BD, U+2009-2026; }
-    @font-face { font-family: "Geist"; font-weight: 400 600; font-display: swap; src: url("/assets/fonts/geist-cyrillic.woff2") format("woff2"); unicode-range: U+0400-045F; }
-    :root { --milk: #F7F5EC; --paper: #FFFDF6; --cream: #EEE9DA; --ink: #1D1B14; --ink-2: #4B483B; --ink-3: #6B6754; --olive: #5E6A3A; --olive-deep: #2E3520; --lime: #DCE7A9; --clay: #96583F; --clay-deep: #7A4632;
-      --display: "Noto Serif Display", "Times New Roman", Georgia, serif; --sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; --g: clamp(16px, 4vw, 40px); --w: 1120px; }
-    *, *::before, *::after { box-sizing: border-box; }
-    html { -webkit-text-size-adjust: 100%; }
-    body { margin: 0; min-height: 100svh; display: flex; flex-direction: column; background: var(--cream); color: var(--ink); font: 400 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
-    h1, h2, p, ul { margin: 0; padding: 0; }
-    ul { list-style: none; }
-    a { color: inherit; }
-    [hidden] { display: none !important; }
-    :focus-visible { outline: 2px solid var(--clay); outline-offset: 3px; border-radius: 6px; }
-
-    .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: min(100%, calc(var(--w) + 2 * var(--g))); margin: 0 auto; padding: 18px var(--g); }
-    .logo { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
-    .logo img { width: 44px; height: 44px; }
-    .logo span { font-family: "Lobster", Georgia, serif; font-size: 26px; line-height: 1; color: var(--olive-deep); }
-    .back { font-size: 15px; font-weight: 500; text-underline-offset: 5px; text-decoration-color: rgba(29, 27, 20, .3); }
-
-    .wrap { flex: 1; width: min(100%, calc(var(--w) + 2 * var(--g))); margin: 0 auto; padding: clamp(8px, 3vh, 32px) var(--g) 48px; }
-    .name { font-family: var(--display); font-stretch: 62.5%; font-weight: 400; letter-spacing: -.01em; font-size: clamp(42px, 7vw, 84px); line-height: .95; text-wrap: balance; }
-    .name em { font-style: italic; color: var(--olive); }
-    .pay { display: flex; align-items: center; justify-content: center; width: 100%; height: 60px; padding: 0 30px 3px; border: 0; border-radius: 999px; background: var(--clay); color: var(--milk); text-decoration: none; font-family: var(--display); font-stretch: 62.5%; font-style: italic; font-size: 25px; line-height: 1; cursor: pointer; transition: background-color .25s; }
-    .pay:hover { background: var(--clay-deep); }
-    .pay:focus-visible { border-radius: 999px; }
-
-    .foot { width: min(100%, calc(var(--w) + 2 * var(--g))); margin: 0 auto; padding: 0 var(--g) calc(28px + env(safe-area-inset-bottom)); font-size: 13px; color: var(--ink-3); }
-    .foot nav { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 8px; }
-    .foot a, .foot button { text-underline-offset: 3px; text-decoration-color: rgba(29, 27, 20, .3); }
-    .foot button { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-decoration-line: underline; cursor: pointer; }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
-    .sup { max-width: 760px; margin: 0 auto; }
-    .sup__lead { margin-top: 16px; max-width: 46ch; font-size: clamp(16px, 1.4vw, 18px); color: var(--ink-2); }
-    .sup__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: clamp(24px, 4vh, 36px); }
-    .sup__c { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 14px; row-gap: 2px; padding: 24px; border-radius: 30px; background: var(--paper); text-decoration: none; }
-    .sup__c:focus-visible { border-radius: 30px; }
-    .sup__ic { grid-row: 1 / 3; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 18px; }
-    .sup__ic svg { width: 28px; height: 28px; }
-    .sup__ic--tg { background: var(--olive-deep); color: var(--lime); }
-    .sup__ic--tg svg path:last-child { stroke: var(--olive-deep); }
-    .sup__ic--mail { background: var(--lime); color: var(--olive-deep); }
-    .sup__t { font-size: 15px; color: var(--ink-3); }
-    .sup__v { font-family: var(--display); font-stretch: 62.5%; font-size: 28px; line-height: 1.05; white-space: nowrap; }
-    .sup__v--mail { font-size: clamp(22px, 2vw, 25px); }
-    .sup__go { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; height: 54px; margin-top: 20px; padding-bottom: 3px; border-radius: 999px; background: var(--clay); color: var(--milk); font-family: var(--display); font-stretch: 62.5%; font-style: italic; font-size: 24px; line-height: 1; transition: background-color .25s; }
-    .sup__c:hover .sup__go { background: var(--clay-deep); }
-    .sup__tip { margin-top: 12px; padding: 24px; border-radius: 30px; background: var(--milk); }
-    .sup__tip-t { font-weight: 500; }
-    .sup__tip li { position: relative; margin-top: 6px; padding-left: 18px; font-size: 15px; color: var(--ink-2); }
-    .sup__tip li::before { content: ""; position: absolute; left: 2px; top: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--olive); }
-    @media (max-width: 640px) { .sup__list { grid-template-columns: 1fr; } .sup__c, .sup__tip { padding: 18px; border-radius: 26px; } }
-    .doc .sup__lead { margin-bottom: clamp(24px, 4vh, 36px); }
-    .doc__b { margin-top: 12px; padding: clamp(20px, 3vw, 30px); border-radius: 30px; background: var(--paper); }
-    .doc__b h2 { font-family: var(--display); font-stretch: 62.5%; font-weight: 400; font-size: 34px; line-height: 1; letter-spacing: -.01em; }
-    .doc__b p { max-width: 62ch; margin-top: 12px; color: var(--ink-2); }
-    .doc__b dl { display: grid; gap: 6px; margin: 18px 0 0; }
-    .doc__b dl div { display: grid; grid-template-columns: minmax(0, 13em) minmax(0, 1fr); gap: 4px 16px; padding: 12px 16px; border-radius: 18px; background: var(--milk); font-size: 15px; line-height: 1.45; }
-    .doc__b dt { font-weight: 500; overflow-wrap: anywhere; }
-    .doc__b dd { margin: 0; color: var(--ink-2); }
-    .doc__b dd span { display: block; font-size: 14px; color: var(--ink-3); }
-    .doc__b--dark { background: var(--olive-deep); color: var(--milk); }
-    .doc__b--dark p, .doc__b--dark li { color: rgba(247, 245, 236, .86); }
-    .doc__b ul { display: grid; gap: 10px; margin-top: 14px; }
-    .doc__b b { font-weight: 600; color: var(--lime); }
-    .doc .nb { white-space: nowrap; }
-    .doc__date { margin: 18px 8px 0; font-size: 14px; color: var(--ink-3); }
-    .doc .res__go { max-width: 320px; margin-top: 20px; }
-    @media (max-width: 640px) { .doc__b { padding: 20px 16px; border-radius: 26px; } .doc__b dl div { grid-template-columns: minmax(0, 1fr); padding: 12px 14px; } }
-  </style>
-  <!-- окно cookie и Яндекс Метрика: счётчик загружается только после согласия -->
-  <script src="/assets/js/consent.js?v=dev" defer></script>
+  <link rel="stylesheet" href="assets/css/style.css?v=dev">
+  <link rel="stylesheet" href="assets/css/pages.css?v=dev">
+  <meta property="og:title" content="Согласие на использование файлов cookie · Что поесть">
+  <meta property="og:description" content="Какие файлы cookie использует сайт vaskristi.ru, зачем они нужны и как от них отказаться.">
+  <meta property="og:url" content="https://vaskristi.ru/cookies">
+  <meta property="og:image" content="https://vaskristi.ru/assets/img/og-image.jpg?v=3">
+  <script src="assets/js/main.js?v=dev" defer></script>
+  <script src="assets/js/consent.js?v=dev" defer></script>
 </head>
-<body>
-  <header class="top">
+<body class="inner-page">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="dolyami" viewBox="0 11 322 48"><path fill="currentColor" d="M57.118 12.098h-7.643v38.755h7.643zM40.696 14.266h-7.642v38.755h7.642zM24.275 16.687h-7.643V55.45h7.643zM7.853 19.135H.21v38.767h7.643zM258.97 32.746l-12.306-13.682h-7.194v31.678h7.512V30.53l11.234 11.974h1.388l11.042-11.974v20.21h7.511V19.065h-7.194zM313.941 19.064l-18.617 20.59v-20.59h-7.511v31.678h6.881l18.617-20.59v20.59h7.511V19.064zM199.014 30.655c0 5.044 2.758 9.017 6.991 10.683l-7.938 9.404h9.193l7.222-8.555h7.814v8.555h7.511V19.064h-19.122c-7.13 0-11.671 4.877-11.671 11.591m23.287-4.614v9.367h-10.223c-3.411 0-5.241-1.901-5.241-4.688s1.894-4.688 5.241-4.688zM164.11 25.4c-.46 10.894-2.758 17.927-7.259 17.927h-1.126v7.604l1.2.065c9.023.503 14.011-7.416 14.829-24.71h11.869v24.456h7.497V19.064h-26.757zM135.835 18.621c-10.158 0-17.467 7.033-17.467 16.28 0 9.566 7.952 16.349 17.467 16.349 9.911 0 17.611-7.162 17.611-16.349s-7.7-16.28-17.611-16.28m0 25.024c-5.741 0-9.653-3.737-9.653-8.744 0-5.131 3.917-8.767 9.653-8.767s9.782 3.802 9.782 8.767-4.1 8.744-9.782 8.744M110.402 19.124h-26.51l-.253 6.335c-.377 9.128-2.758 17.807-7.258 17.932l-2.082.065v14.446l7.575-.015v-7.14h26.317v7.14h7.639V43.39h-5.428zm-7.511 24.267h-16.03c2.713-4.116 4.165-10.073 4.418-17.041h11.612z"/></symbol>
+    <symbol id="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <a class="skip" href="#main">К&nbsp;содержанию</a>
+
+  <header class="nav" data-nav>
     <a class="logo" href="/" aria-label="Что поесть — на главную">
-      <img src="/assets/img/mascot-96.webp" width="96" height="96" alt="">
-      <span aria-hidden="true">Что&nbsp;поесть</span>
+      <img class="logo__mascot" src="assets/img/mascot-96.webp" width="96" height="96" alt="">
+      <span class="logo__word" aria-hidden="true">Что&nbsp;поесть</span>
     </a>
-    <a class="back" href="/">На&nbsp;главную</a>
+    <button class="burger" type="button" data-menu-open aria-expanded="false" aria-controls="menu">
+      <span class="burger__label" aria-hidden="true">меню</span>
+      <span class="burger__icon" aria-hidden="true"><i></i><i></i></span>
+      <span class="sr-only" data-menu-label>Открыть меню</span>
+    </button>
   </header>
 
-  <main class="wrap">
+  <!-- меню: одна и та же панель под шапкой на всех экранах, открывается только по клику и вытекает из шапки -->
+  <nav class="menu" id="menu" aria-label="Разделы сайта" data-menu inert>
+    <a href="/#how">Как&nbsp;это&nbsp;работает</a>
+    <a href="/#app">Приложение</a>
+    <a href="/#why">Почему это&nbsp;работает</a>
+    <a href="/#inside">Что&nbsp;входит в&nbsp;доступ</a>
+    <a href="/#about">Кристина</a>
+    <a href="/#reviews">Отзывы</a>
+    <a href="/#pricing">Тарифы</a>
+    <a href="/#faq">Вопросы</a>
+  </nav>
+
+  <!-- CTA: из hero «оседает» вниз и живёт там до конца страницы -->
+  <a class="page-back" href="/" data-back aria-label="Назад">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#arrow"/></svg>
+  </a>
+  <button class="dock" type="button" data-dock aria-haspopup="dialog" aria-controls="access" aria-expanded="false">
+    <span class="dock__label">получить доступ</span><span class="dock__label dock__label--x">закрыть</span>
+  </button>
+
+  <!-- прогрессивный блюр под шапкой и под кнопкой -->
+  <div class="haze haze--top" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="haze haze--low" aria-hidden="true"><i></i><i></i><i></i></div>
+
+
+  <main id="main" class="wrap">
     <article class="sup doc">
       <h1 class="name">Согласие на&nbsp;использование <em>файлов&nbsp;cookie</em></h1>
       <p class="sup__lead">Какие cookie использует сайт vaskristi.ru, зачем они&nbsp;нужны и&nbsp;как&nbsp;от&nbsp;них отказаться.</p>
@@ -159,19 +127,88 @@
         <p class="res__go"><button class="pay" type="button" data-cookie-settings><span>Настройки cookie</span></button></p>
       </section>
 
-      <p class="doc__date">Действует с&nbsp;23&nbsp;декабря 2026&nbsp;года. Подробнее об&nbsp;обработке данных&nbsp;— в&nbsp;<a href="https://telegra.ph/Politika-obrabotki-personalnyh-dannyh-politika-konfidencialnosti-10-29" target="_blank" rel="noopener">политике</a>.</p>
+      <p class="doc__date">Действует с&nbsp;23&nbsp;декабря 2026&nbsp;года. Подробнее об&nbsp;обработке данных&nbsp;— в&nbsp;<a href="/privacy">политике</a>.</p>
     </article>
   </main>
 
-  <footer class="foot">
-    <nav>
-      <a href="/support">Поддержка</a>
-      <a href="https://telegra.ph/Publichnaya-oferta-na-zaklyuchenie-abonentskogo-dogovora-na-okazanie-uslug-po-dostupu-k-informacionnym-materialam-v-Telegram-kan-08-24-3" target="_blank" rel="noopener">Публичная оферта</a>
-      <a href="https://telegra.ph/Politika-obrabotki-personalnyh-dannyh-politika-konfidencialnosti-10-29" target="_blank" rel="noopener">Политика обработки данных</a>
-      <a href="/cookies">Согласие на&nbsp;cookie</a>
-      <button type="button" data-cookie-settings>Настройки cookie</button>
-    </nav>
-    <p>© 2026&nbsp;ИП Серая Кристина Александровна · ИНН 272391244662 · ОГРНИП 324237500082711</p>
+  <footer class="footer" data-footer>
+    <div class="footer__cols">
+      <a class="logo logo--light" href="/" aria-label="Что поесть — на главную">
+        <img class="logo__mascot" src="assets/img/mascot-96.webp" width="96" height="96" alt="" loading="lazy" decoding="async">
+        <span class="logo__word" aria-hidden="true">Что&nbsp;поесть</span>
+      </a>
+      <nav class="footer__col" aria-label="Связь">
+        <a href="/support">Поддержка</a>
+        <a href="https://www.instagram.com/vas_kristi" target="_blank" rel="noopener">Instagram*</a>
+        <a href="mailto:kristina-vasiliu@mail.ru">kristina-vasiliu@mail.ru</a>
+      </nav>
+      <nav class="footer__col" aria-label="Документы">
+        <a href="/privacy">Политика обработки данных</a>
+        <a href="/offer">Публичная оферта</a>
+        <a href="/cookies">Согласие на&nbsp;cookie</a>
+        <button type="button" data-cookie-settings>Настройки cookie</button>
+      </nav>
+    </div>
+    <div class="footer__foot">
+      <div class="footer__legal">
+        <p>* Instagram принадлежит компании Meta Platforms Inc., деятельность которой признана экстремистской и&nbsp;запрещена в&nbsp;России.</p>
+        <p>© 2026&nbsp;ИП Серая Кристина Александровна · ИНН 272391244662 · ОГРНИП 324237500082711</p>
+      </div>
+      <!-- дизайнер сайта; видео аватара (в тонах подвала) грузится, когда подвал рядом (data-maker) -->
+      <a class="maker" href="http://pisarevsm-design.ru/" target="_blank" rel="noopener" aria-label="Дизайн сайта: Sergey Pisarev, Product / UX Designer. Откроется в новой вкладке">
+        <span class="maker__ava"><video data-maker data-src="assets/video/maker-olive.mp4" poster="assets/img/maker-olive.webp" width="42" height="42" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"></video></span>
+        <span class="maker__who" aria-hidden="true"><b>Sergey Pisarev</b><span>Product / UX Designer</span></span>
+        <svg class="maker__go" aria-hidden="true"><use href="#chev"/></svg>
+      </a>
+    </div>
   </footer>
+
+  <div class="scrim" data-scrim hidden></div>
+
+  <div class="access" id="access" role="dialog" aria-modal="true" aria-labelledby="access-title" data-access hidden>
+    <div class="access__inner">
+      <button class="sheet__close" type="button" data-close aria-label="Закрыть"><svg><use href="#close"/></svg></button>
+      <h2 class="access__title" id="access-title">Выбери&nbsp;доступ</h2>
+      <!-- цены и ссылки берутся из карточек блока #pricing, срок общий; у каждого тарифа своя кнопка -->
+      <div class="sheet-tariffs" data-sheet-tariffs>
+        <div class="term-switch" role="radiogroup" aria-label="Срок доступа">
+          <button type="button" role="radio" aria-checked="true" data-term-btn="year">Год</button>
+          <button type="button" role="radio" aria-checked="false" data-term-btn="q">3&nbsp;месяца</button>
+        </div>
+        <div class="offers">
+          <article class="offer offer--chat" data-offer="chat" data-name="С чатом"
+               data-year-price="2490" data-year-href="https://t.me/VasKristiSub_Bot?start=sp_NYasJd9levx5D3ee"
+               data-q-price="1190" data-q-href="https://t.me/VasKristiSub_Bot?start=sp_saxlV2XhHkm5o5Ot">
+            <div class="offer__top">
+              <h3 class="offer__name">С&nbsp;чатом</h3>
+              <p class="offer__price"><b data-price>2&nbsp;490&nbsp;₽</b></p>
+              <p class="dolya"><svg role="img" aria-label="Долями"><use href="#dolyami"/></svg><span>4&nbsp;<span class="dolya__w">платежа </span>по&nbsp;<span data-part>622,50&nbsp;₽</span></span></p>
+              <a class="btn btn--lime" href="https://t.me/VasKristiSub_Bot?start=sp_NYasJd9levx5D3ee" data-pay>Оплатить в&nbsp;Telegram</a>
+            </div>
+            <ul class="offer__incl">
+              <li><svg aria-hidden="true"><use href="#check"/></svg>Всё, что&nbsp;в&nbsp;тарифе без&nbsp;чата</li>
+              <li><svg aria-hidden="true"><use href="#check"/></svg>Общий чат и&nbsp;мои&nbsp;ответы на&nbsp;вопросы</li>
+            </ul>
+          </article>
+          <article class="offer offer--solo" data-offer="solo" data-name="Без чата"
+               data-year-price="1990" data-year-href="https://t.me/VasKristiSub_Bot?start=sp_0KZntD1ihu4YSkx8"
+               data-q-price="990" data-q-href="https://t.me/VasKristiSub_Bot?start=sp_xORmHB0ps6tOCYzK">
+            <div class="offer__top">
+              <h3 class="offer__name">Без&nbsp;чата</h3>
+              <p class="offer__price"><b data-price>1&nbsp;990&nbsp;₽</b></p>
+              <p class="dolya"><svg role="img" aria-label="Долями"><use href="#dolyami"/></svg><span>4&nbsp;<span class="dolya__w">платежа </span>по&nbsp;<span data-part>497,50&nbsp;₽</span></span></p>
+              <a class="btn btn--neutral" href="https://t.me/VasKristiSub_Bot?start=sp_0KZntD1ihu4YSkx8" data-pay>Оплатить в&nbsp;Telegram</a>
+            </div>
+            <ul class="offer__incl">
+              <li><svg aria-hidden="true"><use href="#check"/></svg>Приложение и&nbsp;закрытый Telegram-&#8288;канал</li>
+              <li><svg aria-hidden="true"><use href="#check"/></svg>Рационы, видеорецепты и&nbsp;списки покупок</li>
+            </ul>
+          </article>
+        </div>
+        <p class="access__note">Доступ пришлём в&nbsp;Telegram после оплаты.</p>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>

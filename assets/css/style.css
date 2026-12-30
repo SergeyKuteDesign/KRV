@@ -103,6 +103,8 @@ p { text-wrap: pretty; }
 }
 .btn--clay { background: var(--clay); color: var(--milk); }
 @media (hover: hover) { .btn--clay:hover { background: var(--clay-deep); } }
+.btn--neutral { background: #EAE9E4; color: var(--ink); }
+@media (hover: hover) { .btn--neutral:hover { background: #DCDAD3; } }
 .btn--lime { background: var(--lime); color: var(--olive-deep); }
 @media (hover: hover) { .btn--lime:hover { background: var(--paper); } }
 .btn--ink { background: var(--ink); color: var(--milk); }
@@ -733,11 +735,12 @@ html:not(.js) .more__btn { display: none; }
    ========================================================= */
 .footer { padding: 56px var(--g) calc(var(--dock) + 28px + env(safe-area-inset-bottom)); border-radius: var(--r-xl) var(--r-xl) 0 0; background: var(--olive-deep); color: var(--milk); }
 .footer__cols { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; max-width: var(--wrap); margin: 0 auto; }
-.footer__col { display: flex; flex-direction: column; gap: 8px; }
+.footer__col { min-width: 0; overflow-wrap: anywhere; display: flex; flex-direction: column; gap: 8px; }
 .footer__col a, .footer__col button { width: fit-content; padding: 0; border: 0; background: none; font: 400 15px/1.55 var(--sans); text-align: left; text-decoration: none; cursor: pointer; transition: color .25s; }
 @media (hover: hover) { .footer__col a:hover, .footer__col button:hover { color: var(--lime); } }
 .footer :focus-visible { outline-color: var(--lime); }
-.footer__foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; max-width: var(--wrap); margin: 44px auto 0; }
+.footer__foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; max-width: var(--wrap); margin: 36px auto 0; padding-top: 24px; border-top: 1px solid rgba(247, 245, 236, .22); }
+.footer__legal p + p { margin-top: 8px; }
 .footer__legal { font-size: 13px; line-height: 1.5; color: rgba(247, 245, 236, .66); }
 /* плашка дизайнера сайта — в тонах подвала. Углы видео не обрезаны, а закрыты рамкой цвета плашки: для скруглённого видео
    видеокарта собирает отдельную программу (0,3 с) */
@@ -973,6 +976,8 @@ html:not(.js) .more__btn { display: none; }
   .footer__legal { font-size: 12px; }
   .maker__go { margin-left: auto; }
 }
+@media (max-width: 480px) { .footer__cols { grid-template-columns: 1fr; } }
+@media (max-width: 365px) { .access__title { font-size: 8.5vw; } }
 @media (max-width: 345px) { .dolya__w { display: none; } } /* «4 по 247,50 ₽» */
 @media (max-height: 600px) {
   .hero__statement { padding-bottom: 100px; }
